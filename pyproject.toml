@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "hwtool"
+dynamic = ["version"]
+description = "Embedded hardware schematic/layout generator and design reviewer (KiCad, Altium, OrCAD, PADS, EAGLE)"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = []          # standard library only
+
+[project.scripts]
+hwtool = "hwtool.cli:main"
+
+[tool.setuptools.dynamic]
+version = { attr = "hwtool.__version__" }
+
+[tool.setuptools.packages.find]
+include = ["hwtool*"]
+
+[tool.setuptools.package-data]
+hwtool = ["data/*.json"]

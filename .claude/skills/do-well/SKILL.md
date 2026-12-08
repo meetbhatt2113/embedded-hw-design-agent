@@ -1,0 +1,68 @@
+---
+name: do-well
+description: Full design flow - make the schematic from a requirement, review it independently, fix every issue, review again until it is clean, then prepare the layout plan. Usage - /do-well <what to build> (e.g. /do-well STM32G0 board, 24V input, 2x RS485, 4 relays, USB-C debug)
+---
+
+<!-- engine -->
+**Engine:** run `hwtool <command>` (installed once with `pip install -e .` in the AI_Embedded folder). If `hwtool` is not found, run `python hw.py <command>` from the AI_Embedded folder instead. Paths like `designs/` and `reviews/` are relative to the current working folder.
+<!-- /engine -->
+
+# /do-well - design, review, fix, repeat
+
+Requirement: `$ARGUMENTS`
+
+The designer and the reviewer are separate agents, so the review is an independent second opinion, not a self-check.
+
+## Step 1 - Design
+Delegate to **hw-schematic-designer** (Agent tool, subagent_type `hw-schematic-designer`) with the full
+requirement. It must:
+- research first: `hwtool kb for` the parts, reuse proven blocks (`hwtool blocks list`), look up datasheets/app notes for anything new, cite sources in design_notes.md and save new findings to `knowledge/` (`hwtool kb lint` clean),
+- state its assumptions, then write `designs/<project>/design_notes.md` (architecture, power budget, part choices,
+  VERIFY list),
+- write `designs/<project>/spec.json` using datasheet pin numbers,
+- run `hwtool generate designs/<project>/spec.json` and fix its own hwtool errors,
+- return the project name and the output folder.
+
+If the requirement leaves out something that changes the architecture (supply source, MCU family, key
+interfaces), ask the user one short question first. Otherwise go ahead with stated defaults.
+
+## Step 2 - Independent review
+Delegate to **hw-design-reviewer** (subagent_type `hw-design-reviewer`) with
+`designs/<project>/output/<project>.kicad_sch`, `designs/<project>/spec.json`, `design_notes.md` and the original
+requirement. Ask for a schematic review that also checks **that the design meets the requirement** (every
+requested feature is present, voltages and currents are adequate). It writes
+`designs/<project>/reviews/round<N>.md`.
+
+## Step 3 - Fix loop (at most 3 rounds)
+If the review has any Critical or Major finding:
+1. Send the findings to **hw-schematic-designer** (continue the same agent with SendMessage if available)
+   and have it fix `spec.json`, regenerate, and list what changed for each finding (or why a finding is a false
+   positive).
+2. Run Step 2 again with round N+1.
+Stop when there are no Critical/Major findings left, or after 3 rounds. In that case list what is still open and
+why.
+
+## Step 4 - Layout preparation
+Delegate to **hw-layout-designer** (subagent_type `hw-layout-designer`) for `designs/<project>/` to produce
+`designs/<project>/layout/layout_plan.md` (stackup, net classes, rules, floorplan, placement table, routing
+order) and adjust the `.kicad_dru`. Skip this step if the user only asked for a schematic.
+
+## Step 5 - Final answer to the user
+- **Result:** project folder, number of review rounds, final verdict.
+- **Files:** `.kicad_pro`/`.kicad_sch` (KiCad; Altium can import via File > Import Wizard > KiCad),
+  `.kicad_pcb` (initial board: real footprints, nets, block placement, outline, GND pour; not routed),
+  `_protel.NET` (Altium/PADS/OrCAD/EasyEDA), `.net`, `_bom.csv`, `.kicad_dru`, `design_notes.md`,
+  `layout/layout_plan.md`, review reports, **plus PDFs**: `<project>_schematic.pdf`, `design_notes.pdf`,
+  `layout/layout_plan.pdf`, `reviews/round<N>.pdf` (and `<board>_layout.pdf` once a `.kicad_pcb` exists).
+  Before answering, run `hwtool pdf designs/<project>` to (re)create every PDF.
+- **Design summary:** the blocks and the key parts with the reason for each.
+- **Fixed during review:** a short list of the problems the review found and how each was fixed.
+- **Sources used:** the knowledge topics, datasheets and app notes the design follows (with URLs), and any new `knowledge/` files or blocks created.
+- **Still open / VERIFY before ordering:** pinouts and footprints to check against datasheets, remaining Minor
+  items.
+- **Checks run:** results of `hwtool pins` (pinouts vs KiCad library), `hwtool bom-check` (sourcing), and
+  `hwtool verify` (KiCad ERC) if KiCad is installed.
+- **Next steps:** open in KiCad, refine the placement, route, press B to fill zones, run DRC, save; then
+  `hwtool gerber designs/<project>/output/<project>.kicad_pcb --spec designs/<project>/spec.json`
+  for the JLCPCB zip + BOM/CPL. Then run
+  `/review` (or `/hw-layout <board>.kicad_pcb`) on the routed board.

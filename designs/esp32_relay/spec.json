@@ -1,0 +1,2687 @@
+{
+ "project": "esp32_relay",
+ "title": "ESP32 4-relay (mains) controller, 12 V input, USB-C programming, RS485 + CAN",
+ "rev": "A",
+ "fab": "jlcpcb_2layer",
+ "notes": "12V terminal -> fuse -> TVS -> PMOS reverse protection -> +12V (relay coils) -> AP63205 buck -> +5V_BUCK; USB-C VBUS -> PTC -> +5V_USB; OR-ed into +5V by SS34 (buck) and DMG2305UX ideal diode (USB) -> AP2114H-3.3 -> +3V3. ESP32-WROOM-32E, CH340C + DTR/RTS auto-program, 4x Finder 40.61 reinforced mains relays on AO3400A, THVD1410 RS485, SN65HVD230 CAN (TWAI).",
+ "components": [
+  {
+   "ref": "J1",
+   "value": "12V DC IN",
+   "footprint": "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal",
+   "mpn": "1715721",
+   "manufacturer": "Phoenix Contact",
+   "description": "12 V DC input, pin1 +12V, pin2 GND",
+   "pins": [
+    {
+     "num": "1",
+     "name": "+12V",
+     "net": "+12V_IN",
+     "type": "passive"
+    },
+    {
+     "num": "2",
+     "name": "GND",
+     "net": "GND",
+     "type": "passive"
+    }
+   ]
+  },
+  {
+   "ref": "F1",
+   "value": "Fuse 2A slow",
+   "footprint": "Fuse:Fuse_Littelfuse-NANO2-451_453",
+   "mpn": "0452002.MRL",
+   "manufacturer": "Littelfuse",
+   "description": "12 V input fuse, 2 A time-lag (NANO2 452), 125 V; rides through ~130 uF inrush",
+   "nets": [
+    "+12V_IN",
+    "+12V_F"
+   ]
+  },
+  {
+   "ref": "D1",
+   "value": "SMBJ15CA",
+   "footprint": "Diode_SMD:D_SMB",
+   "mpn": "SMBJ15CA",
+   "description": "Bidirectional TVS on 12 V input (15 V standoff, ~24 V clamp), protects vs surge in both polarities",
+   "pins": [
+    {
+     "num": "1",
+     "name": "A1",
+     "net": "+12V_F",
+     "type": "passive"
+    },
+    {
+     "num": "2",
+     "name": "A2",
+     "net": "GND",
+     "type": "passive"
+    }
+   ]
+  },
+  {
+   "ref": "Q1",
+   "value": "AO3401A",
+   "footprint": "Package_TO_SOT_SMD:SOT-23",
+   "mpn": "AO3401A",
+   "manufacturer": "Alpha & Omega",
+   "lcsc": "C15127",
+   "datasheet": "https://www.aosmd.com/res/datasheets/AO3401A.pdf",
+   "description": "Reverse-polarity P-MOSFET ideal diode (-30 V, 4 A)",
+   "pins": [
+    {
+     "num": "1",
+     "name": "G",
+     "net": "RP_GATE",
+     "type": "passive"
+    },
+    {
+     "num": "2",
+     "name": "S",
+     "net": "+12V",
+     "type": "passive"
+    },
+    {
+     "num": "3",
+     "name": "D",
+     "net": "+12V_F",
+     "type": "passive"
+    }
+   ]
+  },
+  {
+   "ref": "R1",
+   "value": "100k",
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "description": "Q1 gate pull-down (turns PMOS on); 1% 0603",
+   "nets": [
+    "RP_GATE",
+    "GND"
+   ],
+   "lcsc": "C25803",
+   "mpn": "100k 1% 0603 thick film (generic)"
+  },
+  {
+   "ref": "D2",
+   "value": "BZT52C10",
+   "footprint": "Diode_SMD:D_SOD-123",
+   "mpn": "BZT52C10",
+   "description": "Q1 gate clamp 10 V (AO3401A VGS max +/-12 V)",
+   "pins": [
+    {
+     "num": "1",
+     "name": "K",
+     "net": "+12V",
+     "type": "passive"
+    },
+    {
+     "num": "2",
+     "name": "A",
+     "net": "RP_GATE",
+     "type": "passive"
+    }
+   ]
+  },
+  {
+   "ref": "C1",
+   "value": "100uF 35V",
+   "footprint": "Capacitor_SMD:CP_Elec_8x10.5",
+   "mpn": "EEE-FK1V101P",
+   "manufacturer": "Panasonic",
+   "description": "12 V bulk electrolytic, 35 V (TVS clamps ~24 V), 8x10.2 mm",
+   "pins": [
+    {
+     "num": "1",
+     "name": "+",
+     "net": "+12V",
+     "type": "passive"
+    },
+    {
+     "num": "2",
+     "name": "-",
+     "net": "GND",
+     "type": "passive"
+    }
+   ]
+  },
+  {
+   "ref": "C2",
+   "value": "100nF 50V X7R",
+   "footprint": "Capacitor_SMD:C_0603_1608Metric",
+   "description": "12 V HF decoupling",
+   "nets": [
+    "+12V",
+    "GND"
+   ],
+   "lcsc": "C14663",
+   "mpn": "100nF 50V X7R 0603 MLCC (generic)"
+  },
+  {
+   "ref": "U1",
+   "value": "AP63205WU-7",
+   "footprint": "Package_TO_SOT_SMD:SOT-23-6",
+   "mpn": "AP63205WU-7",
+   "manufacturer": "Diodes Inc",
+   "datasheet": "https://www.diodes.com/assets/Datasheets/AP63200-AP63201-AP63203-AP63205.pdf",
+   "description": "Sync buck 3.8-32 V in, fixed 5 V / 2 A, 1.1 MHz (pins per DS41326 table: 1 FB 2 EN 3 VIN 4 GND 5 SW 6 BST)",
+   "pins": [
+    {
+     "num": "1",
+     "name": "FB",
+     "net": "+5V_BUCK",
+     "type": "input"
+    },
+    {
+     "num": "2",
+     "name": "EN",
+     "net": "+12V",
+     "type": "input"
+    },
+    {
+     "num": "3",
+     "name": "VIN",
+     "net": "+12V",
+     "type": "power_in"
+    },
+    {
+     "num": "4",
+     "name": "GND",
+     "net": "GND",
+     "type": "power_in"
+    },
+    {
+     "num": "5",
+     "name": "SW",
+     "net": "BUCK_SW",
+     "type": "power_out"
+    },
+    {
+     "num": "6",
+     "name": "BST",
+     "net": "BUCK_BST",
+     "type": "passive"
+    }
+   ]
+  },
+  {
+   "ref": "C3",
+   "value": "10uF 25V X7R",
+   "footprint": "Capacitor_SMD:C_1206_3216Metric",
+   "description": "Buck input cap (datasheet C1)",
+   "nets": [
+    "+12V",
+    "GND"
+   ],
+   "lcsc": "C13585",
+   "mpn": "10uF 25V X7R 1206 MLCC (generic)"
+  },
+  {
+   "ref": "C4",
+   "value": "10uF 25V X7R",
+   "footprint": "Capacitor_SMD:C_1206_3216Metric",
+   "description": "Buck input cap #2 (DC-bias derating at 12 V)",
+   "nets": [
+    "+12V",
+    "GND"
+   ],
+   "lcsc": "C13585",
+   "mpn": "10uF 25V X7R 1206 MLCC (generic)"
+  },
+  {
+   "ref": "C5",
+   "value": "100nF 50V X7R",
+   "footprint": "Capacitor_SMD:C_0603_1608Metric",
+   "description": "Bootstrap cap BST-SW (datasheet C3)",
+   "nets": [
+    "BUCK_BST",
+    "BUCK_SW"
+   ],
+   "lcsc": "C14663",
+   "mpn": "100nF 50V X7R 0603 MLCC (generic)"
+  },
+  {
+   "ref": "L1",
+   "value": "4.7uH",
+   "footprint": "Inductor_SMD:L_Sunlord_SWPA5040S",
+   "mpn": "SWPA5040S4R7MT",
+   "manufacturer": "Sunlord",
+   "description": "Buck inductor 4.7 uH (datasheet Table 3), shielded 5x5x4 mm, Isat >= 2 A",
+   "nets": [
+    "BUCK_SW",
+    "+5V_BUCK"
+   ]
+  },
+  {
+   "ref": "C6",
+   "value": "22uF 10V X5R",
+   "footprint": "Capacitor_SMD:C_1206_3216Metric",
+   "description": "Buck output cap (datasheet 2x22uF)",
+   "nets": [
+    "+5V_BUCK",
+    "GND"
+   ],
+   "mpn": "22uF 10V X5R 1206 MLCC (generic)"
+  },
+  {
+   "ref": "C7",
+   "value": "22uF 10V X5R",
+   "footprint": "Capacitor_SMD:C_1206_3216Metric",
+   "description": "Buck output cap #2",
+   "nets": [
+    "+5V_BUCK",
+    "GND"
+   ],
+   "mpn": "22uF 10V X5R 1206 MLCC (generic)"
+  },
+  {
+   "ref": "D3",
+   "value": "SS34",
+   "footprint": "Diode_SMD:D_SMA",
+   "mpn": "SS34",
+   "lcsc": "C8678",
+   "description": "5 V OR-ing Schottky, buck path (3 A)",
+   "pins": [
+    {
+     "num": "1",
+     "name": "K",
+     "net": "+5V",
+     "type": "passive"
+    },
+    {
+     "num": "2",
+     "name": "A",
+     "net": "+5V_BUCK",
+     "type": "passive"
+    }
+   ]
+  },
+  {
+   "ref": "J2",
+   "value": "USB_C_Receptacle_USB2.0_16P",
+   "footprint": "Connector_USB:USB_C_Receptacle_HRO_TYPE-C-31-M-12",
+   "mpn": "TYPE-C-31-M-12",
+   "manufacturer": "HRO (Korean Hroparts)",
+   "lcsc": "C165948",
+   "datasheet": "https://datasheet.lcsc.com/lcsc/1811131825_Korean-Hroparts-Elec-TYPE-C-31-M-12_C165948.pdf",
+   "description": "USB-C sink: programming/debug + bench 5 V",
+   "pins": [
+    {
+     "num": "A1",
+     "name": "GND",
+     "net": "GND",
+     "type": "passive"
+    },
+    {
+     "num": "A4",
+     "name": "VBUS",
+     "net": "VBUS",
+     "type": "passive"
+    },
+    {
+     "num": "A5",
+     "name": "CC1",
+     "net": "USB_CC1",
+     "type": "passive"
+    },
+    {
+     "num": "A6",
+     "name": "DP1",
+     "net": "USB_DP",
+     "type": "passive"
+    },
+    {
+     "num": "A7",
+     "name": "DN1",
+     "net": "USB_DN",
+     "type": "passive"
+    },
+    {
+     "num": "A8",
+     "name": "SBU1",
+     "net": "NC",
+     "type": "passive"
+    },
+    {
+     "num": "A9",
+     "name": "VBUS",
+     "net": "VBUS",
+     "type": "passive"
+    },
+    {
+     "num": "A12",
+     "name": "GND",
+     "net": "GND",
+     "type": "passive"
+    },
+    {
+     "num": "B1",
+     "name": "GND",
+     "net": "GND",
+     "type": "passive"
+    },
+    {
+     "num": "B4",
+     "name": "VBUS",
+     "net": "VBUS",
+     "type": "passive"
+    },
+    {
+     "num": "B5",
+     "name": "CC2",
+     "net": "USB_CC2",
+     "type": "passive"
+    },
+    {
+     "num": "B6",
+     "name": "DP2",
+     "net": "USB_DP",
+     "type": "passive"
+    },
+    {
+     "num": "B7",
+     "name": "DN2",
+     "net": "USB_DN",
+     "type": "passive"
+    },
+    {
+     "num": "B8",
+     "name": "SBU2",
+     "net": "NC",
+     "type": "passive"
+    },
+    {
+     "num": "B9",
+     "name": "VBUS",
+     "net": "VBUS",
+     "type": "passive"
+    },
+    {
+     "num": "B12",
+     "name": "GND",
+     "net": "GND",
+     "type": "passive"
+    },
+    {
+     "num": "S1",
+     "name": "SHIELD",
+     "net": "GND",
+     "type": "passive"
+    }
+   ]
+  },
+  {
+   "ref": "R2",
+   "value": "5.1k",
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "description": "CC1 Rd (sink), 1%; 1% 0603",
+   "nets": [
+    "USB_CC1",
+    "GND"
+   ],
+   "lcsc": "C23186",
+   "mpn": "5.1k 1% 0603 thick film (generic)"
+  },
+  {
+   "ref": "R3",
+   "value": "5.1k",
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "description": "CC2 Rd (sink), 1%; 1% 0603",
+   "nets": [
+    "USB_CC2",
+    "GND"
+   ],
+   "lcsc": "C23186",
+   "mpn": "5.1k 1% 0603 thick film (generic)"
+  },
+  {
+   "ref": "D18",
+   "value": "ESD5Z5.0T1G",
+   "footprint": "Diode_SMD:D_SOD-523",
+   "mpn": "ESD5Z5.0T1G",
+   "manufacturer": "onsemi",
+   "datasheet": "https://www.onsemi.com/pdf/datasheet/esd5z2.5t1-d.pdf",
+   "description": "CC1 ESD (5 V VRWM)",
+   "pins": [
+    {
+     "num": "1",
+     "name": "K",
+     "net": "USB_CC1",
+     "type": "passive"
+    },
+    {
+     "num": "2",
+     "name": "A",
+     "net": "GND",
+     "type": "passive"
+    }
+   ]
+  },
+  {
+   "ref": "D19",
+   "value": "ESD5Z5.0T1G",
+   "footprint": "Diode_SMD:D_SOD-523",
+   "mpn": "ESD5Z5.0T1G",
+   "manufacturer": "onsemi",
+   "datasheet": "https://www.onsemi.com/pdf/datasheet/esd5z2.5t1-d.pdf",
+   "description": "CC2 ESD (5 V VRWM)",
+   "pins": [
+    {
+     "num": "1",
+     "name": "K",
+     "net": "USB_CC2",
+     "type": "passive"
+    },
+    {
+     "num": "2",
+     "name": "A",
+     "net": "GND",
+     "type": "passive"
+    }
+   ]
+  },
+  {
+   "ref": "R38",
+   "value": "100k",
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "description": "VBUS bleeder: discharges VBUS/D4/connector leakage so VBUS reads ~0 V when unplugged (vSafe0V for C sources); 1% 0603",
+   "nets": [
+    "VBUS",
+    "GND"
+   ],
+   "lcsc": "C25803",
+   "mpn": "100k 1% 0603 thick film (generic)"
+  },
+  {
+   "ref": "D4",
+   "value": "SMAJ5.0A",
+   "footprint": "Diode_SMD:D_SMA",
+   "mpn": "SMAJ5.0A",
+   "description": "VBUS TVS",
+   "pins": [
+    {
+     "num": "1",
+     "name": "K",
+     "net": "VBUS",
+     "type": "passive"
+    },
+    {
+     "num": "2",
+     "name": "A",
+     "net": "GND",
+     "type": "passive"
+    }
+   ]
+  },
+  {
+   "ref": "U2",
+   "value": "TPD2E2U06",
+   "footprint": "Package_TO_SOT_SMD:SOT-553",
+   "mpn": "TPD2E2U06DRLR",
+   "manufacturer": "Texas Instruments",
+   "datasheet": "https://www.ti.com/lit/ds/symlink/tpd2e2u06.pdf",
+   "description": "USB D+/D- ESD, 2 ch, 1.5 pF, no VBUS pin (no back-feed path into VBUS). DRL: 1 NC 2 NC 3 IO1 4 GND 5 IO2",
+   "pins": [
+    {
+     "num": "1",
+     "name": "NC",
+     "net": "NC",
+     "type": "passive"
+    },
+    {
+     "num": "2",
+     "name": "NC",
+     "net": "NC",
+     "type": "passive"
+    },
+    {
+     "num": "3",
+     "name": "IO1",
+     "net": "USB_DP",
+     "type": "passive"
+    },
+    {
+     "num": "4",
+     "name": "GND",
+     "net": "GND",
+     "type": "passive"
+    },
+    {
+     "num": "5",
+     "name": "IO2",
+     "net": "USB_DN",
+     "type": "passive"
+    }
+   ]
+  },
+  {
+   "ref": "F2",
+   "value": "PTC 1.1A",
+   "footprint": "Fuse:Fuse_1812_4532Metric",
+   "mpn": "1812L110PR",
+   "manufacturer": "Littelfuse",
+   "lcsc": "C163516",
+   "datasheet": "https://www.littelfuse.com/products/polyswitch-resettable-pptcs/surface-mount/1812l.aspx",
+   "description": "USB VBUS resettable fuse, 1.1 A hold / 2.2 A trip, 6-8 V, R1max 0.21 ohm",
+   "nets": [
+    "VBUS",
+    "+5V_USB"
+   ]
+  },
+  {
+   "ref": "Q8",
+   "value": "DMG2305UX",
+   "footprint": "Package_TO_SOT_SMD:SOT-23",
+   "mpn": "DMG2305UX-7",
+   "manufacturer": "Diodes Inc",
+   "datasheet": "https://www.diodes.com/assets/Datasheets/DMG2305UX.pdf",
+   "description": "USB-path ideal diode (P-FET, -20 V, VGS +/-8 V): on when the buck is off; body diode USB->+5V blocks back-feed",
+   "pins": [
+    {
+     "num": "1",
+     "name": "G",
+     "net": "+5V_BUCK",
+     "type": "passive"
+    },
+    {
+     "num": "2",
+     "name": "S",
+     "net": "+5V",
+     "type": "passive"
+    },
+    {
+     "num": "3",
+     "name": "D",
+     "net": "+5V_USB",
+     "type": "passive"
+    }
+   ]
+  },
+  {
+   "ref": "R39",
+   "value": "10k",
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "description": "Bleeder: pulls Q8 gate low when the buck is off; 1% 0603",
+   "nets": [
+    "+5V_BUCK",
+    "GND"
+   ],
+   "lcsc": "C25804",
+   "mpn": "10k 1% 0603 thick film (generic)"
+  },
+  {
+   "ref": "C8",
+   "value": "10uF 16V X7R",
+   "footprint": "Capacitor_SMD:C_1206_3216Metric",
+   "description": "+5V OR node bulk / LDO input (AP2114 needs >=4.7uF effective)",
+   "nets": [
+    "+5V",
+    "GND"
+   ],
+   "mpn": "10uF 16V X7R 1206 MLCC (generic)"
+  },
+  {
+   "ref": "U3",
+   "value": "AP2114H-3.3",
+   "footprint": "Package_TO_SOT_SMD:SOT-223-3_TabPin2",
+   "mpn": "AP2114H-3.3TRG1",
+   "manufacturer": "Diodes Inc",
+   "datasheet": "https://www.diodes.com/assets/Datasheets/AP2114.pdf",
+   "description": "1 A LDO, MLCC-stable (4.7 uF), SOT-223 (H pkg: 1 GND, 2 VOUT/tab, 3 VIN)",
+   "pins": [
+    {
+     "num": "1",
+     "name": "GND",
+     "net": "GND",
+     "type": "power_in"
+    },
+    {
+     "num": "2",
+     "name": "VOUT",
+     "net": "+3V3",
+     "type": "power_out"
+    },
+    {
+     "num": "3",
+     "name": "VIN",
+     "net": "+5V",
+     "type": "power_in"
+    }
+   ]
+  },
+  {
+   "ref": "C9",
+   "value": "10uF 16V X5R",
+   "footprint": "Capacitor_SMD:C_0805_2012Metric",
+   "description": "LDO output cap",
+   "nets": [
+    "+3V3",
+    "GND"
+   ],
+   "mpn": "10uF 16V X5R 0805 MLCC (generic)"
+  },
+  {
+   "ref": "U4",
+   "value": "ESP32-WROOM-32E",
+   "footprint": "RF_Module:ESP32-WROOM-32",
+   "mpn": "ESP32-WROOM-32E-N4",
+   "lcsc": "C701341",
+   "manufacturer": "Espressif",
+   "datasheet": "https://www.espressif.com/sites/default/files/documentation/esp32-wroom-32e_esp32-wroom-32ue_datasheet_en.pdf",
+   "description": "Wi-Fi/BT module, 4 MB flash, no PSRAM (IO16 free on -N4; pin 39 = EPAD GND)",
+   "pins": [
+    {
+     "num": "1",
+     "name": "GND",
+     "net": "GND",
+     "type": "power_in"
+    },
+    {
+     "num": "2",
+     "name": "3V3",
+     "net": "+3V3",
+     "type": "power_in"
+    },
+    {
+     "num": "3",
+     "name": "EN",
+     "net": "EN",
+     "type": "input"
+    },
+    {
+     "num": "4",
+     "name": "SENSOR_VP",
+     "net": "NC",
+     "type": "input"
+    },
+    {
+     "num": "5",
+     "name": "SENSOR_VN",
+     "net": "NC",
+     "type": "input"
+    },
+    {
+     "num": "6",
+     "name": "IO34",
+     "net": "NC",
+     "type": "input"
+    },
+    {
+     "num": "7",
+     "name": "IO35",
+     "net": "NC",
+     "type": "input"
+    },
+    {
+     "num": "8",
+     "name": "IO32",
+     "net": "CAN_TX",
+     "type": "bidirectional"
+    },
+    {
+     "num": "9",
+     "name": "IO33",
+     "net": "CAN_RX",
+     "type": "bidirectional"
+    },
+    {
+     "num": "10",
+     "name": "IO25",
+     "net": "RLY2_CTRL",
+     "type": "bidirectional"
+    },
+    {
+     "num": "11",
+     "name": "IO26",
+     "net": "RLY3_CTRL",
+     "type": "bidirectional"
+    },
+    {
+     "num": "12",
+     "name": "IO27",
+     "net": "RLY4_CTRL",
+     "type": "bidirectional"
+    },
+    {
+     "num": "13",
+     "name": "IO14",
+     "net": "IO14",
+     "type": "bidirectional"
+    },
+    {
+     "num": "14",
+     "name": "IO12",
+     "net": "NC",
+     "type": "bidirectional"
+    },
+    {
+     "num": "15",
+     "name": "GND",
+     "net": "GND",
+     "type": "power_in"
+    },
+    {
+     "num": "16",
+     "name": "IO13",
+     "net": "IO13",
+     "type": "bidirectional"
+    },
+    {
+     "num": "17",
+     "name": "NC",
+     "net": "NC",
+     "type": "passive"
+    },
+    {
+     "num": "18",
+     "name": "NC",
+     "net": "NC",
+     "type": "passive"
+    },
+    {
+     "num": "19",
+     "name": "NC",
+     "net": "NC",
+     "type": "passive"
+    },
+    {
+     "num": "20",
+     "name": "NC",
+     "net": "NC",
+     "type": "passive"
+    },
+    {
+     "num": "21",
+     "name": "NC",
+     "net": "NC",
+     "type": "passive"
+    },
+    {
+     "num": "22",
+     "name": "NC",
+     "net": "NC",
+     "type": "passive"
+    },
+    {
+     "num": "23",
+     "name": "IO15",
+     "net": "NC",
+     "type": "bidirectional"
+    },
+    {
+     "num": "24",
+     "name": "IO2",
+     "net": "NC",
+     "type": "bidirectional"
+    },
+    {
+     "num": "25",
+     "name": "IO0",
+     "net": "IO0",
+     "type": "bidirectional"
+    },
+    {
+     "num": "26",
+     "name": "IO4",
+     "net": "STATUS_LED",
+     "type": "bidirectional"
+    },
+    {
+     "num": "27",
+     "name": "IO16",
+     "net": "NC",
+     "type": "bidirectional"
+    },
+    {
+     "num": "28",
+     "name": "IO17",
+     "net": "RLY1_CTRL",
+     "type": "bidirectional"
+    },
+    {
+     "num": "29",
+     "name": "IO5",
+     "net": "NC",
+     "type": "bidirectional"
+    },
+    {
+     "num": "30",
+     "name": "IO18",
+     "net": "RS485_TX",
+     "type": "bidirectional"
+    },
+    {
+     "num": "31",
+     "name": "IO19",
+     "net": "RS485_RX",
+     "type": "bidirectional"
+    },
+    {
+     "num": "32",
+     "name": "NC",
+     "net": "NC",
+     "type": "passive"
+    },
+    {
+     "num": "33",
+     "name": "IO21",
+     "net": "IO21",
+     "type": "bidirectional"
+    },
+    {
+     "num": "34",
+     "name": "RXD0",
+     "net": "ESP_RXD",
+     "type": "input"
+    },
+    {
+     "num": "35",
+     "name": "TXD0",
+     "net": "ESP_TXD",
+     "type": "output"
+    },
+    {
+     "num": "36",
+     "name": "IO22",
+     "net": "IO22",
+     "type": "bidirectional"
+    },
+    {
+     "num": "37",
+     "name": "IO23",
+     "net": "RS485_DE",
+     "type": "bidirectional"
+    },
+    {
+     "num": "38",
+     "name": "GND",
+     "net": "GND",
+     "type": "power_in"
+    },
+    {
+     "num": "39",
+     "name": "GND",
+     "net": "GND",
+     "type": "power_in"
+    }
+   ]
+  },
+  {
+   "ref": "C10",
+   "value": "22uF 10V X5R",
+   "footprint": "Capacitor_SMD:C_0805_2012Metric",
+   "description": "ESP32 bulk at module 3V3 pin (Espressif ref: 22uF + 0.1uF)",
+   "nets": [
+    "+3V3",
+    "GND"
+   ],
+   "mpn": "22uF 10V X5R 0805 MLCC (generic)"
+  },
+  {
+   "ref": "C11",
+   "value": "100nF 16V X7R",
+   "footprint": "Capacitor_SMD:C_0402_1005Metric",
+   "description": "ESP32 3V3 decoupling at pin 2",
+   "nets": [
+    "+3V3",
+    "GND"
+   ],
+   "lcsc": "C1525",
+   "mpn": "100nF 16V X7R 0402 MLCC (generic)"
+  },
+  {
+   "ref": "R4",
+   "value": "10k",
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "description": "EN pull-up; 1% 0603",
+   "nets": [
+    "+3V3",
+    "EN"
+   ],
+   "lcsc": "C25804",
+   "mpn": "10k 1% 0603 thick film (generic)"
+  },
+  {
+   "ref": "C12",
+   "value": "1uF 16V X7R",
+   "footprint": "Capacitor_SMD:C_0603_1608Metric",
+   "description": "EN RC delay (10k/1uF)",
+   "nets": [
+    "EN",
+    "GND"
+   ],
+   "mpn": "1uF 16V X7R 0603 MLCC (generic)"
+  },
+  {
+   "ref": "SW1",
+   "value": "EN/RESET",
+   "footprint": "Button_Switch_SMD:SW_SPST_TL3342",
+   "mpn": "TL3342F160QG",
+   "manufacturer": "E-Switch",
+   "description": "Tactile switch 4.2x3.2 mm, 50 mA 12 V",
+   "nets": [
+    "EN",
+    "GND"
+   ]
+  },
+  {
+   "ref": "R5",
+   "value": "10k",
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "description": "IO0 strap pull-up (normal boot); 1% 0603",
+   "nets": [
+    "+3V3",
+    "IO0"
+   ],
+   "lcsc": "C25804",
+   "mpn": "10k 1% 0603 thick film (generic)"
+  },
+  {
+   "ref": "SW2",
+   "value": "BOOT",
+   "footprint": "Button_Switch_SMD:SW_SPST_TL3342",
+   "mpn": "TL3342F160QG",
+   "manufacturer": "E-Switch",
+   "description": "Tactile switch 4.2x3.2 mm, 50 mA 12 V",
+   "nets": [
+    "IO0",
+    "GND"
+   ]
+  },
+  {
+   "ref": "R6",
+   "value": "1k",
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "description": "Status LED series R (~1.3 mA); 1% 0603",
+   "nets": [
+    "STATUS_LED",
+    "LED_STAT_A"
+   ],
+   "lcsc": "C21190",
+   "mpn": "1k 1% 0603 thick film (generic)"
+  },
+  {
+   "ref": "D6",
+   "value": "LED green",
+   "footprint": "LED_SMD:LED_0603_1608Metric",
+   "mpn": "KT-0603G",
+   "lcsc": "C72043",
+   "description": "Status LED on IO4, green 0603",
+   "pins": [
+    {
+     "num": "1",
+     "name": "K",
+     "net": "GND",
+     "type": "passive"
+    },
+    {
+     "num": "2",
+     "name": "A",
+     "net": "LED_STAT_A",
+     "type": "passive"
+    }
+   ]
+  },
+  {
+   "ref": "R7",
+   "value": "1.5k",
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "description": "Power LED series R (~0.8 mA, green Vf ~2.1 V); 1% 0603",
+   "nets": [
+    "+3V3",
+    "LED_PWR_A"
+   ],
+   "lcsc": "C22843",
+   "mpn": "1.5k 1% 0603 thick film (generic)"
+  },
+  {
+   "ref": "D7",
+   "value": "LED green",
+   "footprint": "LED_SMD:LED_0603_1608Metric",
+   "mpn": "KT-0603G",
+   "lcsc": "C72043",
+   "description": "3V3 power LED, green 0603",
+   "pins": [
+    {
+     "num": "1",
+     "name": "K",
+     "net": "GND",
+     "type": "passive"
+    },
+    {
+     "num": "2",
+     "name": "A",
+     "net": "LED_PWR_A",
+     "type": "passive"
+    }
+   ]
+  },
+  {
+   "ref": "U5",
+   "value": "CH340C",
+   "footprint": "Package_SO:SOIC-16_3.9x9.9mm_P1.27mm",
+   "mpn": "CH340C",
+   "lcsc": "C84681",
+   "manufacturer": "WCH",
+   "datasheet": "https://datasheet.lcsc.com/szlcsc/Jiangsu-Qin-Heng-CH340C_C84681.pdf",
+   "description": "USB-UART, internal oscillator; 3.3 V mode (V3 tied to VCC) so TXD is 3.3 V for ESP32",
+   "pins": [
+    {
+     "num": "1",
+     "name": "GND",
+     "net": "GND",
+     "type": "power_in"
+    },
+    {
+     "num": "2",
+     "name": "TXD",
+     "net": "ESP_RXD",
+     "type": "output"
+    },
+    {
+     "num": "3",
+     "name": "RXD",
+     "net": "ESP_TXD",
+     "type": "input"
+    },
+    {
+     "num": "4",
+     "name": "V3",
+     "net": "+3V3",
+     "type": "power_in"
+    },
+    {
+     "num": "5",
+     "name": "UD+",
+     "net": "USB_DP",
+     "type": "bidirectional"
+    },
+    {
+     "num": "6",
+     "name": "UD-",
+     "net": "USB_DN",
+     "type": "bidirectional"
+    },
+    {
+     "num": "7",
+     "name": "NC",
+     "net": "NC",
+     "type": "passive"
+    },
+    {
+     "num": "8",
+     "name": "NC",
+     "net": "NC",
+     "type": "passive"
+    },
+    {
+     "num": "9",
+     "name": "~CTS",
+     "net": "NC",
+     "type": "input"
+    },
+    {
+     "num": "10",
+     "name": "~DSR",
+     "net": "NC",
+     "type": "input"
+    },
+    {
+     "num": "11",
+     "name": "~RI",
+     "net": "NC",
+     "type": "input"
+    },
+    {
+     "num": "12",
+     "name": "~DCD",
+     "net": "NC",
+     "type": "input"
+    },
+    {
+     "num": "13",
+     "name": "~DTR",
+     "net": "DTR",
+     "type": "output"
+    },
+    {
+     "num": "14",
+     "name": "~RTS",
+     "net": "RTS",
+     "type": "output"
+    },
+    {
+     "num": "15",
+     "name": "R232",
+     "net": "GND",
+     "type": "input"
+    },
+    {
+     "num": "16",
+     "name": "VCC",
+     "net": "+3V3",
+     "type": "power_in"
+    }
+   ]
+  },
+  {
+   "ref": "C13",
+   "value": "100nF 16V X7R",
+   "footprint": "Capacitor_SMD:C_0402_1005Metric",
+   "description": "CH340C VCC/V3 decoupling",
+   "nets": [
+    "+3V3",
+    "GND"
+   ],
+   "lcsc": "C1525",
+   "mpn": "100nF 16V X7R 0402 MLCC (generic)"
+  },
+  {
+   "ref": "R8",
+   "value": "10k",
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "description": "Auto-program: Q2 base R; 1% 0603",
+   "nets": [
+    "DTR",
+    "Q2_B"
+   ],
+   "lcsc": "C25804",
+   "mpn": "10k 1% 0603 thick film (generic)"
+  },
+  {
+   "ref": "R9",
+   "value": "10k",
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "description": "Auto-program: Q3 base R; 1% 0603",
+   "nets": [
+    "RTS",
+    "Q3_B"
+   ],
+   "lcsc": "C25804",
+   "mpn": "10k 1% 0603 thick film (generic)"
+  },
+  {
+   "ref": "Q2",
+   "value": "MMBT3904",
+   "footprint": "Package_TO_SOT_SMD:SOT-23",
+   "mpn": "MMBT3904LT1G",
+   "manufacturer": "onsemi",
+   "lcsc": "C20526",
+   "datasheet": "https://www.onsemi.com/pdf/datasheet/mmbt3904lt1-d.pdf",
+   "description": "Auto-program NPN: DTR->EN",
+   "pins": [
+    {
+     "num": "1",
+     "name": "B",
+     "net": "Q2_B",
+     "type": "passive"
+    },
+    {
+     "num": "2",
+     "name": "E",
+     "net": "RTS",
+     "type": "passive"
+    },
+    {
+     "num": "3",
+     "name": "C",
+     "net": "EN",
+     "type": "passive"
+    }
+   ]
+  },
+  {
+   "ref": "Q3",
+   "value": "MMBT3904",
+   "footprint": "Package_TO_SOT_SMD:SOT-23",
+   "mpn": "MMBT3904LT1G",
+   "manufacturer": "onsemi",
+   "lcsc": "C20526",
+   "datasheet": "https://www.onsemi.com/pdf/datasheet/mmbt3904lt1-d.pdf",
+   "description": "Auto-program NPN: RTS->IO0",
+   "pins": [
+    {
+     "num": "1",
+     "name": "B",
+     "net": "Q3_B",
+     "type": "passive"
+    },
+    {
+     "num": "2",
+     "name": "E",
+     "net": "DTR",
+     "type": "passive"
+    },
+    {
+     "num": "3",
+     "name": "C",
+     "net": "IO0",
+     "type": "passive"
+    }
+   ]
+  },
+  {
+   "ref": "R10",
+   "value": "100R",
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "description": "Relay 1 gate series R (IO17); 1% 0603",
+   "nets": [
+    "RLY1_CTRL",
+    "RLY1_G"
+   ],
+   "lcsc": "C22775",
+   "mpn": "100R 1% 0603 thick film (generic)"
+  },
+  {
+   "ref": "R11",
+   "value": "100k",
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "description": "Relay 1 gate pull-down (off during boot); 1% 0603",
+   "nets": [
+    "RLY1_G",
+    "GND"
+   ],
+   "lcsc": "C25803",
+   "mpn": "100k 1% 0603 thick film (generic)"
+  },
+  {
+   "ref": "Q4",
+   "value": "AO3400A",
+   "footprint": "Package_TO_SOT_SMD:SOT-23",
+   "mpn": "AO3400A",
+   "manufacturer": "Alpha & Omega",
+   "lcsc": "C20917",
+   "datasheet": "https://www.aosmd.com/res/datasheets/AO3400A.pdf",
+   "description": "Relay 1 low-side driver (30 V, logic level)",
+   "pins": [
+    {
+     "num": "1",
+     "name": "G",
+     "net": "RLY1_G",
+     "type": "passive"
+    },
+    {
+     "num": "2",
+     "name": "S",
+     "net": "GND",
+     "type": "passive"
+    },
+    {
+     "num": "3",
+     "name": "D",
+     "net": "RLY1_DRV",
+     "type": "passive"
+    }
+   ]
+  },
+  {
+   "ref": "K1",
+   "value": "Finder 40.61 12VDC",
+   "footprint": "Relay_THT:Relay_SPDT_Finder_40.61",
+   "mpn": "40.61.9.012.4000",
+   "manufacturer": "Finder",
+   "datasheet": "https://www.farnell.com/datasheets/3668.pdf",
+   "description": "Relay 1: SPDT 16 A 250 VAC, AgSnO2 contacts, 12 V standard DC coil 220 ohm (55 mA, 0.65 W, pull-in 8.8 V), reinforced coil-contact insulation 6 kV / 8 mm; contact pins doubled (11+21, 12+22, 14+24) for >10 A",
+   "pins": [
+    {
+     "num": "11",
+     "name": "COM",
+     "net": "RLY1_COM",
+     "type": "passive"
+    },
+    {
+     "num": "21",
+     "name": "COM",
+     "net": "RLY1_COM",
+     "type": "passive"
+    },
+    {
+     "num": "12",
+     "name": "NC",
+     "net": "RLY1_NC",
+     "type": "passive"
+    },
+    {
+     "num": "22",
+     "name": "NC",
+     "net": "RLY1_NC",
+     "type": "passive"
+    },
+    {
+     "num": "14",
+     "name": "NO",
+     "net": "RLY1_NO",
+     "type": "passive"
+    },
+    {
+     "num": "24",
+     "name": "NO",
+     "net": "RLY1_NO",
+     "type": "passive"
+    },
+    {
+     "num": "A1",
+     "name": "COIL+",
+     "net": "+12V",
+     "type": "passive"
+    },
+    {
+     "num": "A2",
+     "name": "COIL-",
+     "net": "RLY1_DRV",
+     "type": "passive"
+    }
+   ]
+  },
+  {
+   "ref": "D8",
+   "value": "1N4148W",
+   "footprint": "Diode_SMD:D_SOD-123",
+   "mpn": "1N4148W",
+   "lcsc": "C81598",
+   "description": "Relay 1 coil flyback diode",
+   "pins": [
+    {
+     "num": "1",
+     "name": "K",
+     "net": "+12V",
+     "type": "passive"
+    },
+    {
+     "num": "2",
+     "name": "A",
+     "net": "RLY1_DRV",
+     "type": "passive"
+    }
+   ]
+  },
+  {
+   "ref": "R12",
+   "value": "4.7k",
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "description": "Relay 1 LED series R (~2 mA from 12 V); 1% 0603",
+   "nets": [
+    "+12V",
+    "RLY1_LED_A"
+   ],
+   "lcsc": "C23162",
+   "mpn": "4.7k 1% 0603 thick film (generic)"
+  },
+  {
+   "ref": "D12",
+   "value": "LED red",
+   "footprint": "LED_SMD:LED_0603_1608Metric",
+   "mpn": "KT-0603R",
+   "lcsc": "C2286",
+   "description": "Relay 1 ON indicator, red 0603",
+   "pins": [
+    {
+     "num": "1",
+     "name": "K",
+     "net": "RLY1_DRV",
+     "type": "passive"
+    },
+    {
+     "num": "2",
+     "name": "A",
+     "net": "RLY1_LED_A",
+     "type": "passive"
+    }
+   ]
+  },
+  {
+   "ref": "J3",
+   "value": "RELAY1 COM/NO/NC",
+   "footprint": "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-3-3-5.08_1x03_P5.08mm_Horizontal",
+   "mpn": "1711039",
+   "manufacturer": "Phoenix Contact",
+   "description": "Relay 1 contacts - MAINS 230/120 VAC. MKDS 3/3-5,08: 400 V / 24 A (IEC), 2.5 mm2 wire",
+   "pins": [
+    {
+     "num": "1",
+     "name": "COM",
+     "net": "RLY1_COM",
+     "type": "passive"
+    },
+    {
+     "num": "2",
+     "name": "NO",
+     "net": "RLY1_NO",
+     "type": "passive"
+    },
+    {
+     "num": "3",
+     "name": "NC",
+     "net": "RLY1_NC",
+     "type": "passive"
+    }
+   ]
+  },
+  {
+   "ref": "R13",
+   "value": "100R",
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "description": "Relay 2 gate series R (IO25); 1% 0603",
+   "nets": [
+    "RLY2_CTRL",
+    "RLY2_G"
+   ],
+   "lcsc": "C22775",
+   "mpn": "100R 1% 0603 thick film (generic)"
+  },
+  {
+   "ref": "R14",
+   "value": "100k",
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "description": "Relay 2 gate pull-down (off during boot); 1% 0603",
+   "nets": [
+    "RLY2_G",
+    "GND"
+   ],
+   "lcsc": "C25803",
+   "mpn": "100k 1% 0603 thick film (generic)"
+  },
+  {
+   "ref": "Q5",
+   "value": "AO3400A",
+   "footprint": "Package_TO_SOT_SMD:SOT-23",
+   "mpn": "AO3400A",
+   "manufacturer": "Alpha & Omega",
+   "lcsc": "C20917",
+   "datasheet": "https://www.aosmd.com/res/datasheets/AO3400A.pdf",
+   "description": "Relay 2 low-side driver (30 V, logic level)",
+   "pins": [
+    {
+     "num": "1",
+     "name": "G",
+     "net": "RLY2_G",
+     "type": "passive"
+    },
+    {
+     "num": "2",
+     "name": "S",
+     "net": "GND",
+     "type": "passive"
+    },
+    {
+     "num": "3",
+     "name": "D",
+     "net": "RLY2_DRV",
+     "type": "passive"
+    }
+   ]
+  },
+  {
+   "ref": "K2",
+   "value": "Finder 40.61 12VDC",
+   "footprint": "Relay_THT:Relay_SPDT_Finder_40.61",
+   "mpn": "40.61.9.012.4000",
+   "manufacturer": "Finder",
+   "datasheet": "https://www.farnell.com/datasheets/3668.pdf",
+   "description": "Relay 2: SPDT 16 A 250 VAC, AgSnO2 contacts, 12 V standard DC coil 220 ohm (55 mA, 0.65 W, pull-in 8.8 V), reinforced coil-contact insulation 6 kV / 8 mm; contact pins doubled (11+21, 12+22, 14+24) for >10 A",
+   "pins": [
+    {
+     "num": "11",
+     "name": "COM",
+     "net": "RLY2_COM",
+     "type": "passive"
+    },
+    {
+     "num": "21",
+     "name": "COM",
+     "net": "RLY2_COM",
+     "type": "passive"
+    },
+    {
+     "num": "12",
+     "name": "NC",
+     "net": "RLY2_NC",
+     "type": "passive"
+    },
+    {
+     "num": "22",
+     "name": "NC",
+     "net": "RLY2_NC",
+     "type": "passive"
+    },
+    {
+     "num": "14",
+     "name": "NO",
+     "net": "RLY2_NO",
+     "type": "passive"
+    },
+    {
+     "num": "24",
+     "name": "NO",
+     "net": "RLY2_NO",
+     "type": "passive"
+    },
+    {
+     "num": "A1",
+     "name": "COIL+",
+     "net": "+12V",
+     "type": "passive"
+    },
+    {
+     "num": "A2",
+     "name": "COIL-",
+     "net": "RLY2_DRV",
+     "type": "passive"
+    }
+   ]
+  },
+  {
+   "ref": "D9",
+   "value": "1N4148W",
+   "footprint": "Diode_SMD:D_SOD-123",
+   "mpn": "1N4148W",
+   "lcsc": "C81598",
+   "description": "Relay 2 coil flyback diode",
+   "pins": [
+    {
+     "num": "1",
+     "name": "K",
+     "net": "+12V",
+     "type": "passive"
+    },
+    {
+     "num": "2",
+     "name": "A",
+     "net": "RLY2_DRV",
+     "type": "passive"
+    }
+   ]
+  },
+  {
+   "ref": "R15",
+   "value": "4.7k",
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "description": "Relay 2 LED series R (~2 mA from 12 V); 1% 0603",
+   "nets": [
+    "+12V",
+    "RLY2_LED_A"
+   ],
+   "lcsc": "C23162",
+   "mpn": "4.7k 1% 0603 thick film (generic)"
+  },
+  {
+   "ref": "D13",
+   "value": "LED red",
+   "footprint": "LED_SMD:LED_0603_1608Metric",
+   "mpn": "KT-0603R",
+   "lcsc": "C2286",
+   "description": "Relay 2 ON indicator, red 0603",
+   "pins": [
+    {
+     "num": "1",
+     "name": "K",
+     "net": "RLY2_DRV",
+     "type": "passive"
+    },
+    {
+     "num": "2",
+     "name": "A",
+     "net": "RLY2_LED_A",
+     "type": "passive"
+    }
+   ]
+  },
+  {
+   "ref": "J4",
+   "value": "RELAY2 COM/NO/NC",
+   "footprint": "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-3-3-5.08_1x03_P5.08mm_Horizontal",
+   "mpn": "1711039",
+   "manufacturer": "Phoenix Contact",
+   "description": "Relay 2 contacts - MAINS 230/120 VAC. MKDS 3/3-5,08: 400 V / 24 A (IEC), 2.5 mm2 wire",
+   "pins": [
+    {
+     "num": "1",
+     "name": "COM",
+     "net": "RLY2_COM",
+     "type": "passive"
+    },
+    {
+     "num": "2",
+     "name": "NO",
+     "net": "RLY2_NO",
+     "type": "passive"
+    },
+    {
+     "num": "3",
+     "name": "NC",
+     "net": "RLY2_NC",
+     "type": "passive"
+    }
+   ]
+  },
+  {
+   "ref": "R16",
+   "value": "100R",
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "description": "Relay 3 gate series R (IO26); 1% 0603",
+   "nets": [
+    "RLY3_CTRL",
+    "RLY3_G"
+   ],
+   "lcsc": "C22775",
+   "mpn": "100R 1% 0603 thick film (generic)"
+  },
+  {
+   "ref": "R17",
+   "value": "100k",
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "description": "Relay 3 gate pull-down (off during boot); 1% 0603",
+   "nets": [
+    "RLY3_G",
+    "GND"
+   ],
+   "lcsc": "C25803",
+   "mpn": "100k 1% 0603 thick film (generic)"
+  },
+  {
+   "ref": "Q6",
+   "value": "AO3400A",
+   "footprint": "Package_TO_SOT_SMD:SOT-23",
+   "mpn": "AO3400A",
+   "manufacturer": "Alpha & Omega",
+   "lcsc": "C20917",
+   "datasheet": "https://www.aosmd.com/res/datasheets/AO3400A.pdf",
+   "description": "Relay 3 low-side driver (30 V, logic level)",
+   "pins": [
+    {
+     "num": "1",
+     "name": "G",
+     "net": "RLY3_G",
+     "type": "passive"
+    },
+    {
+     "num": "2",
+     "name": "S",
+     "net": "GND",
+     "type": "passive"
+    },
+    {
+     "num": "3",
+     "name": "D",
+     "net": "RLY3_DRV",
+     "type": "passive"
+    }
+   ]
+  },
+  {
+   "ref": "K3",
+   "value": "Finder 40.61 12VDC",
+   "footprint": "Relay_THT:Relay_SPDT_Finder_40.61",
+   "mpn": "40.61.9.012.4000",
+   "manufacturer": "Finder",
+   "datasheet": "https://www.farnell.com/datasheets/3668.pdf",
+   "description": "Relay 3: SPDT 16 A 250 VAC, AgSnO2 contacts, 12 V standard DC coil 220 ohm (55 mA, 0.65 W, pull-in 8.8 V), reinforced coil-contact insulation 6 kV / 8 mm; contact pins doubled (11+21, 12+22, 14+24) for >10 A",
+   "pins": [
+    {
+     "num": "11",
+     "name": "COM",
+     "net": "RLY3_COM",
+     "type": "passive"
+    },
+    {
+     "num": "21",
+     "name": "COM",
+     "net": "RLY3_COM",
+     "type": "passive"
+    },
+    {
+     "num": "12",
+     "name": "NC",
+     "net": "RLY3_NC",
+     "type": "passive"
+    },
+    {
+     "num": "22",
+     "name": "NC",
+     "net": "RLY3_NC",
+     "type": "passive"
+    },
+    {
+     "num": "14",
+     "name": "NO",
+     "net": "RLY3_NO",
+     "type": "passive"
+    },
+    {
+     "num": "24",
+     "name": "NO",
+     "net": "RLY3_NO",
+     "type": "passive"
+    },
+    {
+     "num": "A1",
+     "name": "COIL+",
+     "net": "+12V",
+     "type": "passive"
+    },
+    {
+     "num": "A2",
+     "name": "COIL-",
+     "net": "RLY3_DRV",
+     "type": "passive"
+    }
+   ]
+  },
+  {
+   "ref": "D10",
+   "value": "1N4148W",
+   "footprint": "Diode_SMD:D_SOD-123",
+   "mpn": "1N4148W",
+   "lcsc": "C81598",
+   "description": "Relay 3 coil flyback diode",
+   "pins": [
+    {
+     "num": "1",
+     "name": "K",
+     "net": "+12V",
+     "type": "passive"
+    },
+    {
+     "num": "2",
+     "name": "A",
+     "net": "RLY3_DRV",
+     "type": "passive"
+    }
+   ]
+  },
+  {
+   "ref": "R18",
+   "value": "4.7k",
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "description": "Relay 3 LED series R (~2 mA from 12 V); 1% 0603",
+   "nets": [
+    "+12V",
+    "RLY3_LED_A"
+   ],
+   "lcsc": "C23162",
+   "mpn": "4.7k 1% 0603 thick film (generic)"
+  },
+  {
+   "ref": "D14",
+   "value": "LED red",
+   "footprint": "LED_SMD:LED_0603_1608Metric",
+   "mpn": "KT-0603R",
+   "lcsc": "C2286",
+   "description": "Relay 3 ON indicator, red 0603",
+   "pins": [
+    {
+     "num": "1",
+     "name": "K",
+     "net": "RLY3_DRV",
+     "type": "passive"
+    },
+    {
+     "num": "2",
+     "name": "A",
+     "net": "RLY3_LED_A",
+     "type": "passive"
+    }
+   ]
+  },
+  {
+   "ref": "J5",
+   "value": "RELAY3 COM/NO/NC",
+   "footprint": "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-3-3-5.08_1x03_P5.08mm_Horizontal",
+   "mpn": "1711039",
+   "manufacturer": "Phoenix Contact",
+   "description": "Relay 3 contacts - MAINS 230/120 VAC. MKDS 3/3-5,08: 400 V / 24 A (IEC), 2.5 mm2 wire",
+   "pins": [
+    {
+     "num": "1",
+     "name": "COM",
+     "net": "RLY3_COM",
+     "type": "passive"
+    },
+    {
+     "num": "2",
+     "name": "NO",
+     "net": "RLY3_NO",
+     "type": "passive"
+    },
+    {
+     "num": "3",
+     "name": "NC",
+     "net": "RLY3_NC",
+     "type": "passive"
+    }
+   ]
+  },
+  {
+   "ref": "R19",
+   "value": "100R",
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "description": "Relay 4 gate series R (IO27); 1% 0603",
+   "nets": [
+    "RLY4_CTRL",
+    "RLY4_G"
+   ],
+   "lcsc": "C22775",
+   "mpn": "100R 1% 0603 thick film (generic)"
+  },
+  {
+   "ref": "R20",
+   "value": "100k",
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "description": "Relay 4 gate pull-down (off during boot); 1% 0603",
+   "nets": [
+    "RLY4_G",
+    "GND"
+   ],
+   "lcsc": "C25803",
+   "mpn": "100k 1% 0603 thick film (generic)"
+  },
+  {
+   "ref": "Q7",
+   "value": "AO3400A",
+   "footprint": "Package_TO_SOT_SMD:SOT-23",
+   "mpn": "AO3400A",
+   "manufacturer": "Alpha & Omega",
+   "lcsc": "C20917",
+   "datasheet": "https://www.aosmd.com/res/datasheets/AO3400A.pdf",
+   "description": "Relay 4 low-side driver (30 V, logic level)",
+   "pins": [
+    {
+     "num": "1",
+     "name": "G",
+     "net": "RLY4_G",
+     "type": "passive"
+    },
+    {
+     "num": "2",
+     "name": "S",
+     "net": "GND",
+     "type": "passive"
+    },
+    {
+     "num": "3",
+     "name": "D",
+     "net": "RLY4_DRV",
+     "type": "passive"
+    }
+   ]
+  },
+  {
+   "ref": "K4",
+   "value": "Finder 40.61 12VDC",
+   "footprint": "Relay_THT:Relay_SPDT_Finder_40.61",
+   "mpn": "40.61.9.012.4000",
+   "manufacturer": "Finder",
+   "datasheet": "https://www.farnell.com/datasheets/3668.pdf",
+   "description": "Relay 4: SPDT 16 A 250 VAC, AgSnO2 contacts, 12 V standard DC coil 220 ohm (55 mA, 0.65 W, pull-in 8.8 V), reinforced coil-contact insulation 6 kV / 8 mm; contact pins doubled (11+21, 12+22, 14+24) for >10 A",
+   "pins": [
+    {
+     "num": "11",
+     "name": "COM",
+     "net": "RLY4_COM",
+     "type": "passive"
+    },
+    {
+     "num": "21",
+     "name": "COM",
+     "net": "RLY4_COM",
+     "type": "passive"
+    },
+    {
+     "num": "12",
+     "name": "NC",
+     "net": "RLY4_NC",
+     "type": "passive"
+    },
+    {
+     "num": "22",
+     "name": "NC",
+     "net": "RLY4_NC",
+     "type": "passive"
+    },
+    {
+     "num": "14",
+     "name": "NO",
+     "net": "RLY4_NO",
+     "type": "passive"
+    },
+    {
+     "num": "24",
+     "name": "NO",
+     "net": "RLY4_NO",
+     "type": "passive"
+    },
+    {
+     "num": "A1",
+     "name": "COIL+",
+     "net": "+12V",
+     "type": "passive"
+    },
+    {
+     "num": "A2",
+     "name": "COIL-",
+     "net": "RLY4_DRV",
+     "type": "passive"
+    }
+   ]
+  },
+  {
+   "ref": "D11",
+   "value": "1N4148W",
+   "footprint": "Diode_SMD:D_SOD-123",
+   "mpn": "1N4148W",
+   "lcsc": "C81598",
+   "description": "Relay 4 coil flyback diode",
+   "pins": [
+    {
+     "num": "1",
+     "name": "K",
+     "net": "+12V",
+     "type": "passive"
+    },
+    {
+     "num": "2",
+     "name": "A",
+     "net": "RLY4_DRV",
+     "type": "passive"
+    }
+   ]
+  },
+  {
+   "ref": "R21",
+   "value": "4.7k",
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "description": "Relay 4 LED series R (~2 mA from 12 V); 1% 0603",
+   "nets": [
+    "+12V",
+    "RLY4_LED_A"
+   ],
+   "lcsc": "C23162",
+   "mpn": "4.7k 1% 0603 thick film (generic)"
+  },
+  {
+   "ref": "D15",
+   "value": "LED red",
+   "footprint": "LED_SMD:LED_0603_1608Metric",
+   "mpn": "KT-0603R",
+   "lcsc": "C2286",
+   "description": "Relay 4 ON indicator, red 0603",
+   "pins": [
+    {
+     "num": "1",
+     "name": "K",
+     "net": "RLY4_DRV",
+     "type": "passive"
+    },
+    {
+     "num": "2",
+     "name": "A",
+     "net": "RLY4_LED_A",
+     "type": "passive"
+    }
+   ]
+  },
+  {
+   "ref": "J6",
+   "value": "RELAY4 COM/NO/NC",
+   "footprint": "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-3-3-5.08_1x03_P5.08mm_Horizontal",
+   "mpn": "1711039",
+   "manufacturer": "Phoenix Contact",
+   "description": "Relay 4 contacts - MAINS 230/120 VAC. MKDS 3/3-5,08: 400 V / 24 A (IEC), 2.5 mm2 wire",
+   "pins": [
+    {
+     "num": "1",
+     "name": "COM",
+     "net": "RLY4_COM",
+     "type": "passive"
+    },
+    {
+     "num": "2",
+     "name": "NO",
+     "net": "RLY4_NO",
+     "type": "passive"
+    },
+    {
+     "num": "3",
+     "name": "NC",
+     "net": "RLY4_NC",
+     "type": "passive"
+    }
+   ]
+  },
+  {
+   "ref": "C14",
+   "value": "10uF 25V X7R",
+   "footprint": "Capacitor_SMD:C_1206_3216Metric",
+   "description": "Relay coil rail local bulk",
+   "nets": [
+    "+12V",
+    "GND"
+   ],
+   "lcsc": "C13585",
+   "mpn": "10uF 25V X7R 1206 MLCC (generic)"
+  },
+  {
+   "ref": "U6",
+   "value": "THVD1410DR",
+   "footprint": "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm",
+   "mpn": "THVD1410DR",
+   "manufacturer": "Texas Instruments",
+   "datasheet": "https://www.ti.com/lit/ds/symlink/thvd1410.pdf",
+   "description": "3-5.5 V half-duplex RS485, 500 kbps slew-limited (EMI), open/short/idle-bus fail-safe, +/-18 kV IEC ESD (D pkg pins 1 R 2 /RE 3 DE 4 D 5 GND 6 A 7 B 8 VCC)",
+   "pins": [
+    {
+     "num": "1",
+     "name": "RO",
+     "net": "RS485_RX",
+     "type": "output"
+    },
+    {
+     "num": "2",
+     "name": "~RE",
+     "net": "RS485_DE",
+     "type": "input"
+    },
+    {
+     "num": "3",
+     "name": "DE",
+     "net": "RS485_DE",
+     "type": "input"
+    },
+    {
+     "num": "4",
+     "name": "DI",
+     "net": "RS485_TX",
+     "type": "input"
+    },
+    {
+     "num": "5",
+     "name": "GND",
+     "net": "GND",
+     "type": "power_in"
+    },
+    {
+     "num": "6",
+     "name": "A",
+     "net": "RS485_A",
+     "type": "bidirectional"
+    },
+    {
+     "num": "7",
+     "name": "B",
+     "net": "RS485_B",
+     "type": "bidirectional"
+    },
+    {
+     "num": "8",
+     "name": "VCC",
+     "net": "+3V3",
+     "type": "power_in"
+    }
+   ]
+  },
+  {
+   "ref": "C15",
+   "value": "100nF 16V X7R",
+   "footprint": "Capacitor_SMD:C_0402_1005Metric",
+   "description": "THVD1410 decoupling",
+   "nets": [
+    "+3V3",
+    "GND"
+   ],
+   "lcsc": "C1525",
+   "mpn": "100nF 16V X7R 0402 MLCC (generic)"
+  },
+  {
+   "ref": "R22",
+   "value": "10k",
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "description": "DE/~RE pull-down: driver off, receiver on during boot; 1% 0603",
+   "nets": [
+    "RS485_DE",
+    "GND"
+   ],
+   "lcsc": "C25804",
+   "mpn": "10k 1% 0603 thick film (generic)"
+  },
+  {
+   "ref": "R23",
+   "value": "10k",
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "description": "RO pull-up (RO is Hi-Z while transmitting); 1% 0603",
+   "nets": [
+    "+3V3",
+    "RS485_RX"
+   ],
+   "lcsc": "C25804",
+   "mpn": "10k 1% 0603 thick film (generic)"
+  },
+  {
+   "ref": "R24",
+   "value": "390R",
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "description": "Optional bias A to 3V3 (DNP: THVD1410 is true fail-safe; fit for legacy nodes); 1% 0603",
+   "nets": [
+    "+3V3",
+    "RS485_A"
+   ],
+   "dnp": true,
+   "lcsc": "C23151",
+   "mpn": "390R 1% 0603 thick film (generic)"
+  },
+  {
+   "ref": "R25",
+   "value": "390R",
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "description": "Optional bias B to GND (DNP: THVD1410 is true fail-safe; fit for legacy nodes); 1% 0603",
+   "nets": [
+    "RS485_B",
+    "GND"
+   ],
+   "dnp": true,
+   "lcsc": "C23151",
+   "mpn": "390R 1% 0603 thick film (generic)"
+  },
+  {
+   "ref": "R26",
+   "value": "10R",
+   "footprint": "Resistor_SMD:R_0805_2012Metric",
+   "description": "A series R (surge current limit into transceiver); 1% 0805",
+   "nets": [
+    "RS485_A",
+    "RS485_A_BUS"
+   ],
+   "mpn": "10R 1% 0805 thick film (generic)"
+  },
+  {
+   "ref": "R27",
+   "value": "10R",
+   "footprint": "Resistor_SMD:R_0805_2012Metric",
+   "description": "B series R; 1% 0805",
+   "nets": [
+    "RS485_B",
+    "RS485_B_BUS"
+   ],
+   "mpn": "10R 1% 0805 thick film (generic)"
+  },
+  {
+   "ref": "D16",
+   "value": "SM712",
+   "footprint": "Package_TO_SOT_SMD:SOT-23",
+   "mpn": "SM712-02HTG",
+   "manufacturer": "Littelfuse",
+   "datasheet": "https://www.littelfuse.com/products/tvs-diodes/surface-mount/sm712.aspx",
+   "description": "RS485 asymmetric TVS (-7/+12 V)",
+   "pins": [
+    {
+     "num": "1",
+     "name": "IO1",
+     "net": "RS485_A_BUS",
+     "type": "passive"
+    },
+    {
+     "num": "2",
+     "name": "IO2",
+     "net": "RS485_B_BUS",
+     "type": "passive"
+    },
+    {
+     "num": "3",
+     "name": "COM",
+     "net": "GND",
+     "type": "passive"
+    }
+   ]
+  },
+  {
+   "ref": "JP1",
+   "value": "RS485 TERM",
+   "footprint": "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical",
+   "mpn": "2.54 mm 1x02 male header + shunt (generic)",
+   "description": "Fit jumper to enable 120 ohm termination (end-of-line node only)",
+   "pins": [
+    {
+     "num": "1",
+     "name": "1",
+     "net": "RS485_A_BUS",
+     "type": "passive"
+    },
+    {
+     "num": "2",
+     "name": "2",
+     "net": "RS485_TERM",
+     "type": "passive"
+    }
+   ]
+  },
+  {
+   "ref": "R28",
+   "value": "120R",
+   "footprint": "Resistor_SMD:R_0805_2012Metric",
+   "description": "RS485 termination 120 ohm, 0805 0.125 W (90 mW max); 1% 0805",
+   "nets": [
+    "RS485_TERM",
+    "RS485_B_BUS"
+   ],
+   "mpn": "120R 1% 0805 thick film (generic)"
+  },
+  {
+   "ref": "J7",
+   "value": "RS485 A/B/GND",
+   "footprint": "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-3-5.08_1x03_P5.08mm_Horizontal",
+   "mpn": "1715734",
+   "manufacturer": "Phoenix Contact",
+   "description": "RS485 bus terminal",
+   "pins": [
+    {
+     "num": "1",
+     "name": "A",
+     "net": "RS485_A_BUS",
+     "type": "passive"
+    },
+    {
+     "num": "2",
+     "name": "B",
+     "net": "RS485_B_BUS",
+     "type": "passive"
+    },
+    {
+     "num": "3",
+     "name": "GND",
+     "net": "GND",
+     "type": "passive"
+    }
+   ]
+  },
+  {
+   "ref": "U7",
+   "value": "SN65HVD230DR",
+   "footprint": "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm",
+   "mpn": "SN65HVD230DR",
+   "lcsc": "C12084",
+   "manufacturer": "Texas Instruments",
+   "datasheet": "https://www.ti.com/lit/ds/symlink/sn65hvd230.pdf",
+   "description": "3.3 V CAN transceiver, up to 1 Mbps",
+   "pins": [
+    {
+     "num": "1",
+     "name": "D",
+     "net": "CAN_TX",
+     "type": "input"
+    },
+    {
+     "num": "2",
+     "name": "GND",
+     "net": "GND",
+     "type": "power_in"
+    },
+    {
+     "num": "3",
+     "name": "VCC",
+     "net": "+3V3",
+     "type": "power_in"
+    },
+    {
+     "num": "4",
+     "name": "R",
+     "net": "CAN_RX",
+     "type": "output"
+    },
+    {
+     "num": "5",
+     "name": "Vref",
+     "net": "NC",
+     "type": "output"
+    },
+    {
+     "num": "6",
+     "name": "CANL",
+     "net": "CANL",
+     "type": "bidirectional"
+    },
+    {
+     "num": "7",
+     "name": "CANH",
+     "net": "CANH",
+     "type": "bidirectional"
+    },
+    {
+     "num": "8",
+     "name": "Rs",
+     "net": "CAN_RS",
+     "type": "input"
+    }
+   ]
+  },
+  {
+   "ref": "C16",
+   "value": "100nF 16V X7R",
+   "footprint": "Capacitor_SMD:C_0402_1005Metric",
+   "description": "SN65HVD230 decoupling",
+   "nets": [
+    "+3V3",
+    "GND"
+   ],
+   "lcsc": "C1525",
+   "mpn": "100nF 16V X7R 0402 MLCC (generic)"
+  },
+  {
+   "ref": "R29",
+   "value": "0R",
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "description": "Rs strong pull-down = high-speed mode (fit 10k-100k for slope control); 1% 0603",
+   "nets": [
+    "CAN_RS",
+    "GND"
+   ],
+   "lcsc": "C21189",
+   "mpn": "0R 1% 0603 thick film (generic)"
+  },
+  {
+   "ref": "L2",
+   "value": "1812CAN-513",
+   "footprint": "Inductor_SMD:L_CommonModeChoke_Coilcraft_1812CAN",
+   "mpn": "1812CAN-513NRC",
+   "manufacturer": "Coilcraft",
+   "dnp": true,
+   "description": "Optional CAN common-mode choke 51 uH, 300 mA (DNP; R30/R31 0R bypass fitted). Windings 1->2 (CANH), 4->3 (CANL): pads 1/4 at one end, 2/3 at the other",
+   "pins": [
+    {
+     "num": "1",
+     "name": "1",
+     "net": "CANH",
+     "type": "passive"
+    },
+    {
+     "num": "2",
+     "name": "2",
+     "net": "CANH_BUS",
+     "type": "passive"
+    },
+    {
+     "num": "3",
+     "name": "3",
+     "net": "CANL_BUS",
+     "type": "passive"
+    },
+    {
+     "num": "4",
+     "name": "4",
+     "net": "CANL",
+     "type": "passive"
+    }
+   ]
+  },
+  {
+   "ref": "R30",
+   "value": "0R",
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "description": "CMC bypass CANH (remove if L2 fitted); 1% 0603",
+   "nets": [
+    "CANH",
+    "CANH_BUS"
+   ],
+   "lcsc": "C21189",
+   "mpn": "0R 1% 0603 thick film (generic)"
+  },
+  {
+   "ref": "R31",
+   "value": "0R",
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "description": "CMC bypass CANL (remove if L2 fitted); 1% 0603",
+   "nets": [
+    "CANL",
+    "CANL_BUS"
+   ],
+   "lcsc": "C21189",
+   "mpn": "0R 1% 0603 thick film (generic)"
+  },
+  {
+   "ref": "D17",
+   "value": "NUP2105L",
+   "footprint": "Package_TO_SOT_SMD:SOT-23",
+   "mpn": "NUP2105LT1G",
+   "manufacturer": "onsemi",
+   "datasheet": "https://www.onsemi.com/pdf/datasheet/nup2105l-d.pdf",
+   "description": "CAN bus ESD protection, 24 V VRWM, 30 pF (pins 1/2 lines, 3 common)",
+   "pins": [
+    {
+     "num": "1",
+     "name": "K1",
+     "net": "CANH_BUS",
+     "type": "passive"
+    },
+    {
+     "num": "2",
+     "name": "K2",
+     "net": "CANL_BUS",
+     "type": "passive"
+    },
+    {
+     "num": "3",
+     "name": "A",
+     "net": "GND",
+     "type": "passive"
+    }
+   ]
+  },
+  {
+   "ref": "JP2",
+   "value": "CAN TERM",
+   "footprint": "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical",
+   "mpn": "2.54 mm 1x02 male header + shunt (generic)",
+   "description": "Fit jumper to enable split termination (end-of-line node only)",
+   "pins": [
+    {
+     "num": "1",
+     "name": "1",
+     "net": "CANH_BUS",
+     "type": "passive"
+    },
+    {
+     "num": "2",
+     "name": "2",
+     "net": "CAN_TERM_H",
+     "type": "passive"
+    }
+   ]
+  },
+  {
+   "ref": "R32",
+   "value": "60.4R",
+   "footprint": "Resistor_SMD:R_0805_2012Metric",
+   "description": "CAN split termination (1%); 1% 0805",
+   "nets": [
+    "CAN_TERM_H",
+    "CAN_SPLIT"
+   ],
+   "mpn": "60.4R 1% 0805 thick film (generic)"
+  },
+  {
+   "ref": "R33",
+   "value": "60.4R",
+   "footprint": "Resistor_SMD:R_0805_2012Metric",
+   "description": "CAN split termination (1%); 1% 0805",
+   "nets": [
+    "CAN_SPLIT",
+    "CANL_BUS"
+   ],
+   "mpn": "60.4R 1% 0805 thick film (generic)"
+  },
+  {
+   "ref": "C17",
+   "value": "4.7nF 50V X7R",
+   "footprint": "Capacitor_SMD:C_0603_1608Metric",
+   "description": "Split-termination midpoint cap",
+   "nets": [
+    "CAN_SPLIT",
+    "GND"
+   ],
+   "lcsc": "C53987",
+   "mpn": "4.7nF 50V X7R 0603 MLCC (generic)"
+  },
+  {
+   "ref": "J8",
+   "value": "CAN H/L/GND",
+   "footprint": "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-3-5.08_1x03_P5.08mm_Horizontal",
+   "mpn": "1715734",
+   "manufacturer": "Phoenix Contact",
+   "description": "CAN bus terminal",
+   "pins": [
+    {
+     "num": "1",
+     "name": "CANH",
+     "net": "CANH_BUS",
+     "type": "passive"
+    },
+    {
+     "num": "2",
+     "name": "CANL",
+     "net": "CANL_BUS",
+     "type": "passive"
+    },
+    {
+     "num": "3",
+     "name": "GND",
+     "net": "GND",
+     "type": "passive"
+    }
+   ]
+  },
+  {
+   "ref": "R34",
+   "value": "100R",
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "description": "Expansion series R; 1% 0603",
+   "nets": [
+    "IO21",
+    "EXP_IO21"
+   ],
+   "lcsc": "C22775",
+   "mpn": "100R 1% 0603 thick film (generic)"
+  },
+  {
+   "ref": "R35",
+   "value": "100R",
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "description": "Expansion series R; 1% 0603",
+   "nets": [
+    "IO22",
+    "EXP_IO22"
+   ],
+   "lcsc": "C22775",
+   "mpn": "100R 1% 0603 thick film (generic)"
+  },
+  {
+   "ref": "R36",
+   "value": "100R",
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "description": "Expansion series R; 1% 0603",
+   "nets": [
+    "IO13",
+    "EXP_IO13"
+   ],
+   "lcsc": "C22775",
+   "mpn": "100R 1% 0603 thick film (generic)"
+  },
+  {
+   "ref": "R37",
+   "value": "100R",
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "description": "Expansion series R (IO14 outputs PWM at boot); 1% 0603",
+   "nets": [
+    "IO14",
+    "EXP_IO14"
+   ],
+   "lcsc": "C22775",
+   "mpn": "100R 1% 0603 thick film (generic)"
+  },
+  {
+   "ref": "J9",
+   "value": "EXPANSION",
+   "footprint": "Connector_PinHeader_2.54mm:PinHeader_1x06_P2.54mm_Vertical",
+   "mpn": "2.54 mm 1x06 male header (generic)",
+   "description": "GPIO expansion (IO21/IO22 usable as I2C - add pull-ups off-board)",
+   "pins": {
+    "1": "+3V3",
+    "2": "GND",
+    "3": "EXP_IO21",
+    "4": "EXP_IO22",
+    "5": "EXP_IO13",
+    "6": "EXP_IO14"
+   }
+  },
+  {
+   "ref": "H1",
+   "value": "MountingHole M3",
+   "footprint": "MountingHole:MountingHole_3.2mm_M3",
+   "mpn": "M3 NPTH (no part)",
+   "description": "Non-plated M3 hole, no net: place >= 8 mm from mains copper; use nylon/insulated hardware near the mains strip"
+  },
+  {
+   "ref": "H2",
+   "value": "MountingHole M3",
+   "footprint": "MountingHole:MountingHole_3.2mm_M3",
+   "mpn": "M3 NPTH (no part)",
+   "description": "Non-plated M3 hole, no net: place >= 8 mm from mains copper; use nylon/insulated hardware near the mains strip"
+  },
+  {
+   "ref": "H3",
+   "value": "MountingHole M3",
+   "footprint": "MountingHole:MountingHole_3.2mm_M3",
+   "mpn": "M3 NPTH (no part)",
+   "description": "Non-plated M3 hole, no net: place >= 8 mm from mains copper; use nylon/insulated hardware near the mains strip"
+  },
+  {
+   "ref": "H4",
+   "value": "MountingHole M3",
+   "footprint": "MountingHole:MountingHole_3.2mm_M3",
+   "mpn": "M3 NPTH (no part)",
+   "description": "Non-plated M3 hole, no net: place >= 8 mm from mains copper; use nylon/insulated hardware near the mains strip"
+  },
+  {
+   "ref": "TP1",
+   "value": "TestPoint",
+   "footprint": "TestPoint:TestPoint_Pad_D1.5mm",
+   "mpn": "PCB pad (no part)",
+   "pins": {
+    "1": "+12V"
+   }
+  },
+  {
+   "ref": "TP2",
+   "value": "TestPoint",
+   "footprint": "TestPoint:TestPoint_Pad_D1.5mm",
+   "mpn": "PCB pad (no part)",
+   "pins": {
+    "1": "+5V"
+   }
+  },
+  {
+   "ref": "TP3",
+   "value": "TestPoint",
+   "footprint": "TestPoint:TestPoint_Pad_D1.5mm",
+   "mpn": "PCB pad (no part)",
+   "pins": {
+    "1": "+3V3"
+   }
+  },
+  {
+   "ref": "TP4",
+   "value": "TestPoint",
+   "footprint": "TestPoint:TestPoint_Pad_D1.5mm",
+   "mpn": "PCB pad (no part)",
+   "pins": {
+    "1": "GND"
+   }
+  },
+  {
+   "ref": "TP5",
+   "value": "TestPoint",
+   "footprint": "TestPoint:TestPoint_Pad_D1.5mm",
+   "mpn": "PCB pad (no part)",
+   "pins": {
+    "1": "+5V_BUCK"
+   }
+  }
+ ]
+}

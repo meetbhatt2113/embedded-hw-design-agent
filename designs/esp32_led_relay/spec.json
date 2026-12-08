@@ -1,0 +1,1054 @@
+{
+ "project": "esp32_led_relay",
+ "title": "ESP32 LED + relay controller, external push buttons",
+ "rev": "A",
+ "company": "",
+ "drawn_by": "hw-schematic-designer (AI)",
+ "checked_by": "",
+ "doc_number": "ELR-001",
+ "fab": "jlcpcb_2layer",
+ "notes": "5V jack -> PTC -> TVS -> PMOS reverse protection -> +5V (relay coil) -> AMS1117-3.3 -> +3V3. ESP32-WROOM-32E; BTN1 GPIO34 toggles LED on GPIO25; BTN2 GPIO35 toggles relay on GPIO26 (BC547 + SRD-05VDC).",
+ "rails": {
+  "+3V3": {
+   "current_a": 0.35
+  },
+  "+5V": {
+   "current_a": 0.45
+  }
+ },
+ "hv_nets": {
+  "LOAD_*": {
+   "v": 250,
+   "insulation": "basic"
+  }
+ },
+ "components": [
+  {
+   "ref": "J1",
+   "value": "DC 5V jack",
+   "footprint": "Connector_BarrelJack:BarrelJack_CUI_PJ-102AH_Horizontal",
+   "mpn": "PJ-102AH",
+   "manufacturer": "CUI Devices",
+   "datasheet": "https://www.cuidevices.com/product/resource/pj-102ah.pdf",
+   "block": "1 Power Stage - 5V In, Reverse Protection, 3V3 LDO",
+   "description": "5 V DC input, 2.1 mm centre-positive (1 = centre +, 2 = sleeve GND, 3 = switch)",
+   "pins": [
+    {
+     "num": "1",
+     "name": "+",
+     "net": "DC_JACK",
+     "type": "passive"
+    },
+    {
+     "num": "2",
+     "name": "-",
+     "net": "GND",
+     "type": "passive"
+    },
+    {
+     "num": "3",
+     "name": "SW",
+     "net": "NC",
+     "type": "passive"
+    }
+   ]
+  },
+  {
+   "ref": "F1",
+   "value": "PTC 1.1A",
+   "footprint": "Fuse:Fuse_1206_3216Metric",
+   "mpn": "1206L110THYR",
+   "manufacturer": "Littelfuse",
+   "datasheet": "https://www.littelfuse.com/assetdocs/littelfuse-ptc-1206l-datasheet",
+   "block": "1 Power Stage - 5V In, Reverse Protection, 3V3 LDO",
+   "description": "Resettable fuse 1.1 A hold, 6 V",
+   "nets": [
+    "DC_JACK",
+    "DC_FUSED"
+   ]
+  },
+  {
+   "ref": "D1",
+   "value": "SMAJ5.0A",
+   "footprint": "Diode_SMD:D_SMA",
+   "mpn": "SMAJ5.0A",
+   "datasheet": "https://www.littelfuse.com/assetdocs/littelfuse-tvs-diode-smaj-datasheet",
+   "block": "1 Power Stage - 5V In, Reverse Protection, 3V3 LDO",
+   "description": "5 V input TVS (unidirectional; also clamps a reversed supply after F1)",
+   "pins": [
+    {
+     "num": "1",
+     "name": "K",
+     "net": "DC_FUSED",
+     "type": "passive"
+    },
+    {
+     "num": "2",
+     "name": "A",
+     "net": "GND",
+     "type": "passive"
+    }
+   ]
+  },
+  {
+   "ref": "Q1",
+   "value": "AO3401A",
+   "footprint": "Package_TO_SOT_SMD:SOT-23",
+   "mpn": "AO3401A",
+   "manufacturer": "Alpha & Omega",
+   "lcsc": "C15127",
+   "datasheet": "https://www.aosmd.com/res/datasheets/AO3401A.pdf",
+   "block": "1 Power Stage - 5V In, Reverse Protection, 3V3 LDO",
+   "description": "Reverse-polarity P-MOSFET (ideal diode), -30 V 4 A, ~60 mohm at VGS -4.5 V",
+   "pins": [
+    {
+     "num": "1",
+     "name": "G",
+     "net": "RP_GATE",
+     "type": "passive"
+    },
+    {
+     "num": "2",
+     "name": "S",
+     "net": "+5V",
+     "type": "passive"
+    },
+    {
+     "num": "3",
+     "name": "D",
+     "net": "DC_FUSED",
+     "type": "passive"
+    }
+   ]
+  },
+  {
+   "ref": "R1",
+   "value": "10k",
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "mpn": "10k 1% 0603 thick film (generic)",
+   "description": "Q1 gate pull-down",
+   "nets": [
+    "RP_GATE",
+    "GND"
+   ],
+   "block": "1 Power Stage - 5V In, Reverse Protection, 3V3 LDO"
+  },
+  {
+   "ref": "C1",
+   "value": "100uF 10V",
+   "footprint": "Capacitor_SMD:CP_Elec_6.3x5.8",
+   "mpn": "EEE-FK1A101P",
+   "manufacturer": "Panasonic",
+   "block": "1 Power Stage - 5V In, Reverse Protection, 3V3 LDO",
+   "description": "5 V bulk (relay coil inrush), electrolytic 10 V",
+   "pins": [
+    {
+     "num": "1",
+     "name": "+",
+     "net": "+5V",
+     "type": "passive"
+    },
+    {
+     "num": "2",
+     "name": "-",
+     "net": "GND",
+     "type": "passive"
+    }
+   ]
+  },
+  {
+   "ref": "C2",
+   "value": "10uF 16V X7R",
+   "footprint": "Capacitor_SMD:C_1206_3216Metric",
+   "mpn": "10uF 16V X7R MLCC (generic)",
+   "description": "AMS1117 input cap",
+   "nets": [
+    "+5V",
+    "GND"
+   ],
+   "block": "1 Power Stage - 5V In, Reverse Protection, 3V3 LDO"
+  },
+  {
+   "ref": "U1",
+   "value": "AMS1117-3.3",
+   "footprint": "Package_TO_SOT_SMD:SOT-223-3_TabPin2",
+   "mpn": "AMS1117-3.3",
+   "manufacturer": "Advanced Monolithic Systems",
+   "lcsc": "C6186",
+   "datasheet": "http://www.advanced-monolithic.com/pdf/ds1117.pdf",
+   "block": "1 Power Stage - 5V In, Reverse Protection, 3V3 LDO",
+   "description": "1 A LDO 3.3 V (SOT-223: 1 GND/ADJ, 2 VOUT/tab, 3 VIN)",
+   "pins": [
+    {
+     "num": "1",
+     "name": "GND",
+     "net": "GND",
+     "type": "power_in"
+    },
+    {
+     "num": "2",
+     "name": "VOUT",
+     "net": "+3V3",
+     "type": "power_out"
+    },
+    {
+     "num": "3",
+     "name": "VIN",
+     "net": "+5V",
+     "type": "power_in"
+    }
+   ]
+  },
+  {
+   "ref": "C3",
+   "value": "22uF 10V tantalum",
+   "footprint": "Capacitor_Tantalum_SMD:CP_EIA-3528-21_Kemet-B",
+   "mpn": "TAJB226K010RNJ",
+   "manufacturer": "Kyocera AVX",
+   "block": "1 Power Stage - 5V In, Reverse Protection, 3V3 LDO",
+   "description": "AMS1117 output cap, ESR 0.3-1 ohm for stability",
+   "pins": [
+    {
+     "num": "1",
+     "name": "+",
+     "net": "+3V3",
+     "type": "passive"
+    },
+    {
+     "num": "2",
+     "name": "-",
+     "net": "GND",
+     "type": "passive"
+    }
+   ]
+  },
+  {
+   "ref": "C4",
+   "value": "100nF 50V X7R",
+   "footprint": "Capacitor_SMD:C_0603_1608Metric",
+   "mpn": "100nF 50V X7R MLCC (generic)",
+   "description": "3V3 HF filter",
+   "nets": [
+    "+3V3",
+    "GND"
+   ],
+   "block": "1 Power Stage - 5V In, Reverse Protection, 3V3 LDO"
+  },
+  {
+   "ref": "R2",
+   "value": "1.5k",
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "mpn": "1.5k 1% 0603 thick film (generic)",
+   "description": "Power LED series R (~0.8 mA)",
+   "nets": [
+    "+3V3",
+    "D2_A"
+   ],
+   "block": "1 Power Stage - 5V In, Reverse Protection, 3V3 LDO"
+  },
+  {
+   "ref": "D2",
+   "value": "LED green",
+   "footprint": "LED_SMD:LED_0603_1608Metric",
+   "mpn": "KT-0603G",
+   "lcsc": "C72043",
+   "block": "1 Power Stage - 5V In, Reverse Protection, 3V3 LDO",
+   "description": "3V3 power LED",
+   "pins": [
+    {
+     "num": "1",
+     "name": "K",
+     "net": "GND",
+     "type": "passive"
+    },
+    {
+     "num": "2",
+     "name": "A",
+     "net": "D2_A",
+     "type": "passive"
+    }
+   ]
+  },
+  {
+   "ref": "TP1",
+   "value": "TP +5V",
+   "footprint": "TestPoint:TestPoint_Pad_D1.5mm",
+   "mpn": "PCB pad (no part)",
+   "block": "1 Power Stage - 5V In, Reverse Protection, 3V3 LDO",
+   "pins": {
+    "1": "+5V"
+   }
+  },
+  {
+   "ref": "TP2",
+   "value": "TP +3V3",
+   "footprint": "TestPoint:TestPoint_Pad_D1.5mm",
+   "mpn": "PCB pad (no part)",
+   "block": "1 Power Stage - 5V In, Reverse Protection, 3V3 LDO",
+   "pins": {
+    "1": "+3V3"
+   }
+  },
+  {
+   "ref": "TP3",
+   "value": "TP GND",
+   "footprint": "TestPoint:TestPoint_Pad_D1.5mm",
+   "mpn": "PCB pad (no part)",
+   "block": "1 Power Stage - 5V In, Reverse Protection, 3V3 LDO",
+   "pins": {
+    "1": "GND"
+   }
+  },
+  {
+   "ref": "U2",
+   "value": "ESP32-WROOM-32E",
+   "footprint": "RF_Module:ESP32-WROOM-32",
+   "mpn": "ESP32-WROOM-32E-N4",
+   "lcsc": "C701341",
+   "manufacturer": "Espressif",
+   "datasheet": "https://www.espressif.com/sites/default/files/documentation/esp32-wroom-32e_esp32-wroom-32ue_datasheet_en.pdf",
+   "block": "2 MCU - ESP32-WROOM-32E",
+   "description": "Wi-Fi/BT module, 4 MB flash (pin 39 = EPAD GND)",
+   "pins": [
+    {
+     "num": "1",
+     "name": "GND",
+     "net": "GND",
+     "type": "power_in"
+    },
+    {
+     "num": "2",
+     "name": "3V3",
+     "net": "+3V3",
+     "type": "power_in"
+    },
+    {
+     "num": "3",
+     "name": "EN",
+     "net": "EN",
+     "type": "input"
+    },
+    {
+     "num": "4",
+     "name": "SENSOR_VP",
+     "net": "NC",
+     "type": "input"
+    },
+    {
+     "num": "5",
+     "name": "SENSOR_VN",
+     "net": "NC",
+     "type": "input"
+    },
+    {
+     "num": "6",
+     "name": "IO34",
+     "net": "BTN_LED",
+     "type": "input"
+    },
+    {
+     "num": "7",
+     "name": "IO35",
+     "net": "BTN_RLY",
+     "type": "input"
+    },
+    {
+     "num": "8",
+     "name": "IO32",
+     "net": "NC",
+     "type": "bidirectional"
+    },
+    {
+     "num": "9",
+     "name": "IO33",
+     "net": "NC",
+     "type": "bidirectional"
+    },
+    {
+     "num": "10",
+     "name": "IO25",
+     "net": "LED_CTRL",
+     "type": "bidirectional"
+    },
+    {
+     "num": "11",
+     "name": "IO26",
+     "net": "RLY_CTRL",
+     "type": "bidirectional"
+    },
+    {
+     "num": "12",
+     "name": "IO27",
+     "net": "NC",
+     "type": "bidirectional"
+    },
+    {
+     "num": "13",
+     "name": "IO14",
+     "net": "NC",
+     "type": "bidirectional"
+    },
+    {
+     "num": "14",
+     "name": "IO12",
+     "net": "NC",
+     "type": "bidirectional"
+    },
+    {
+     "num": "15",
+     "name": "GND",
+     "net": "GND",
+     "type": "power_in"
+    },
+    {
+     "num": "16",
+     "name": "IO13",
+     "net": "NC",
+     "type": "bidirectional"
+    },
+    {
+     "num": "17",
+     "name": "NC",
+     "net": "NC",
+     "type": "passive"
+    },
+    {
+     "num": "18",
+     "name": "NC",
+     "net": "NC",
+     "type": "passive"
+    },
+    {
+     "num": "19",
+     "name": "NC",
+     "net": "NC",
+     "type": "passive"
+    },
+    {
+     "num": "20",
+     "name": "NC",
+     "net": "NC",
+     "type": "passive"
+    },
+    {
+     "num": "21",
+     "name": "NC",
+     "net": "NC",
+     "type": "passive"
+    },
+    {
+     "num": "22",
+     "name": "NC",
+     "net": "NC",
+     "type": "passive"
+    },
+    {
+     "num": "23",
+     "name": "IO15",
+     "net": "NC",
+     "type": "bidirectional"
+    },
+    {
+     "num": "24",
+     "name": "IO2",
+     "net": "NC",
+     "type": "bidirectional"
+    },
+    {
+     "num": "25",
+     "name": "IO0",
+     "net": "IO0",
+     "type": "bidirectional"
+    },
+    {
+     "num": "26",
+     "name": "IO4",
+     "net": "NC",
+     "type": "bidirectional"
+    },
+    {
+     "num": "27",
+     "name": "IO16",
+     "net": "NC",
+     "type": "bidirectional"
+    },
+    {
+     "num": "28",
+     "name": "IO17",
+     "net": "NC",
+     "type": "bidirectional"
+    },
+    {
+     "num": "29",
+     "name": "IO5",
+     "net": "NC",
+     "type": "bidirectional"
+    },
+    {
+     "num": "30",
+     "name": "IO18",
+     "net": "NC",
+     "type": "bidirectional"
+    },
+    {
+     "num": "31",
+     "name": "IO19",
+     "net": "NC",
+     "type": "bidirectional"
+    },
+    {
+     "num": "32",
+     "name": "NC",
+     "net": "NC",
+     "type": "passive"
+    },
+    {
+     "num": "33",
+     "name": "IO21",
+     "net": "NC",
+     "type": "bidirectional"
+    },
+    {
+     "num": "34",
+     "name": "RXD0",
+     "net": "ESP_RXD",
+     "type": "input"
+    },
+    {
+     "num": "35",
+     "name": "TXD0",
+     "net": "ESP_TXD",
+     "type": "output"
+    },
+    {
+     "num": "36",
+     "name": "IO22",
+     "net": "NC",
+     "type": "bidirectional"
+    },
+    {
+     "num": "37",
+     "name": "IO23",
+     "net": "NC",
+     "type": "bidirectional"
+    },
+    {
+     "num": "38",
+     "name": "GND",
+     "net": "GND",
+     "type": "power_in"
+    },
+    {
+     "num": "39",
+     "name": "GND",
+     "net": "GND",
+     "type": "power_in"
+    }
+   ]
+  },
+  {
+   "ref": "C5",
+   "value": "22uF 10V X5R",
+   "footprint": "Capacitor_SMD:C_0805_2012Metric",
+   "mpn": "22uF 10V X5R MLCC (generic)",
+   "description": "ESP32 bulk at 3V3 pin",
+   "nets": [
+    "+3V3",
+    "GND"
+   ],
+   "block": "2 MCU - ESP32-WROOM-32E"
+  },
+  {
+   "ref": "C6",
+   "value": "100nF 16V X7R",
+   "footprint": "Capacitor_SMD:C_0402_1005Metric",
+   "mpn": "100nF 16V X7R MLCC (generic)",
+   "description": "ESP32 decoupling at pin 2",
+   "nets": [
+    "+3V3",
+    "GND"
+   ],
+   "block": "2 MCU - ESP32-WROOM-32E"
+  },
+  {
+   "ref": "R3",
+   "value": "10k",
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "mpn": "10k 1% 0603 thick film (generic)",
+   "description": "EN pull-up",
+   "nets": [
+    "+3V3",
+    "EN"
+   ],
+   "block": "2 MCU - ESP32-WROOM-32E"
+  },
+  {
+   "ref": "C7",
+   "value": "1uF 16V X7R",
+   "footprint": "Capacitor_SMD:C_0603_1608Metric",
+   "mpn": "1uF 16V X7R MLCC (generic)",
+   "description": "EN RC delay",
+   "nets": [
+    "EN",
+    "GND"
+   ],
+   "block": "2 MCU - ESP32-WROOM-32E"
+  },
+  {
+   "ref": "SW1",
+   "value": "RESET",
+   "footprint": "Button_Switch_SMD:SW_SPST_TL3342",
+   "mpn": "TL3342F160QG",
+   "manufacturer": "E-Switch",
+   "block": "2 MCU - ESP32-WROOM-32E",
+   "nets": [
+    "EN",
+    "GND"
+   ]
+  },
+  {
+   "ref": "R4",
+   "value": "10k",
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "mpn": "10k 1% 0603 thick film (generic)",
+   "description": "GPIO0 strap pull-up",
+   "nets": [
+    "+3V3",
+    "IO0"
+   ],
+   "block": "2 MCU - ESP32-WROOM-32E"
+  },
+  {
+   "ref": "SW2",
+   "value": "BOOT",
+   "footprint": "Button_Switch_SMD:SW_SPST_TL3342",
+   "mpn": "TL3342F160QG",
+   "manufacturer": "E-Switch",
+   "block": "2 MCU - ESP32-WROOM-32E",
+   "nets": [
+    "IO0",
+    "GND"
+   ]
+  },
+  {
+   "ref": "R5",
+   "value": "470R",
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "mpn": "470R 1% 0603 thick film (generic)",
+   "description": "TXD0 series R (header protection)",
+   "nets": [
+    "ESP_TXD",
+    "PROG_TX"
+   ],
+   "block": "2 MCU - ESP32-WROOM-32E"
+  },
+  {
+   "ref": "R6",
+   "value": "470R",
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "mpn": "470R 1% 0603 thick film (generic)",
+   "description": "RXD0 series R (header protection)",
+   "nets": [
+    "PROG_RX",
+    "ESP_RXD"
+   ],
+   "block": "2 MCU - ESP32-WROOM-32E"
+  },
+  {
+   "ref": "J2",
+   "value": "PROG UART",
+   "footprint": "Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical",
+   "mpn": "2.54 mm 1x03 male header (generic)",
+   "block": "2 MCU - ESP32-WROOM-32E",
+   "description": "3.3 V USB-UART adapter: 1 = ESP TX -> adapter RX, 2 = ESP RX <- adapter TX, 3 = GND",
+   "pins": [
+    {
+     "num": "1",
+     "name": "TX",
+     "net": "PROG_TX",
+     "type": "passive"
+    },
+    {
+     "num": "2",
+     "name": "RX",
+     "net": "PROG_RX",
+     "type": "passive"
+    },
+    {
+     "num": "3",
+     "name": "GND",
+     "net": "GND",
+     "type": "passive"
+    }
+   ]
+  },
+  {
+   "ref": "J3",
+   "value": "BUTTONS",
+   "footprint": "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-3-5.08_1x03_P5.08mm_Horizontal",
+   "mpn": "1715734",
+   "manufacturer": "Phoenix Contact",
+   "block": "3 Input Stage - External Buttons (GPIO34/35)",
+   "description": "External N.O. push buttons: 1 = BTN1 (LED), 2 = BTN2 (relay), 3 = GND",
+   "pins": [
+    {
+     "num": "1",
+     "name": "BTN1",
+     "net": "BTN1_EXT",
+     "type": "passive"
+    },
+    {
+     "num": "2",
+     "name": "BTN2",
+     "net": "BTN2_EXT",
+     "type": "passive"
+    },
+    {
+     "num": "3",
+     "name": "GND",
+     "net": "GND",
+     "type": "passive"
+    }
+   ]
+  },
+  {
+   "ref": "D3",
+   "value": "ESD5Z3.3T1G",
+   "footprint": "Diode_SMD:D_SOD-523",
+   "mpn": "ESD5Z3.3T1G",
+   "manufacturer": "onsemi",
+   "datasheet": "https://www.onsemi.com/pdf/datasheet/esd5z2.5t1-d.pdf",
+   "block": "3 Input Stage - External Buttons (GPIO34/35)",
+   "description": "ESD on button line 1",
+   "pins": [
+    {
+     "num": "1",
+     "name": "K",
+     "net": "BTN1_EXT",
+     "type": "passive"
+    },
+    {
+     "num": "2",
+     "name": "A",
+     "net": "GND",
+     "type": "passive"
+    }
+   ]
+  },
+  {
+   "ref": "R7",
+   "value": "10k",
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "mpn": "10k 1% 0603 thick film (generic)",
+   "description": "External pull-up (IO34 has no internal pull-up)",
+   "nets": [
+    "+3V3",
+    "BTN1_EXT"
+   ],
+   "block": "3 Input Stage - External Buttons (GPIO34/35)"
+  },
+  {
+   "ref": "R8",
+   "value": "1k",
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "mpn": "1k 1% 0603 thick film (generic)",
+   "description": "Series R, RC debounce with C8 (tau 1k*100nF + 10k*100nF)",
+   "nets": [
+    "BTN1_EXT",
+    "BTN_LED"
+   ],
+   "block": "3 Input Stage - External Buttons (GPIO34/35)"
+  },
+  {
+   "ref": "C8",
+   "value": "100nF 16V X7R",
+   "footprint": "Capacitor_SMD:C_0603_1608Metric",
+   "mpn": "100nF 16V X7R MLCC (generic)",
+   "description": "Debounce cap (IO34)",
+   "nets": [
+    "BTN_LED",
+    "GND"
+   ],
+   "block": "3 Input Stage - External Buttons (GPIO34/35)"
+  },
+  {
+   "ref": "D4",
+   "value": "ESD5Z3.3T1G",
+   "footprint": "Diode_SMD:D_SOD-523",
+   "mpn": "ESD5Z3.3T1G",
+   "manufacturer": "onsemi",
+   "datasheet": "https://www.onsemi.com/pdf/datasheet/esd5z2.5t1-d.pdf",
+   "block": "3 Input Stage - External Buttons (GPIO34/35)",
+   "description": "ESD on button line 2",
+   "pins": [
+    {
+     "num": "1",
+     "name": "K",
+     "net": "BTN2_EXT",
+     "type": "passive"
+    },
+    {
+     "num": "2",
+     "name": "A",
+     "net": "GND",
+     "type": "passive"
+    }
+   ]
+  },
+  {
+   "ref": "R9",
+   "value": "10k",
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "mpn": "10k 1% 0603 thick film (generic)",
+   "description": "External pull-up (IO35 has no internal pull-up)",
+   "nets": [
+    "+3V3",
+    "BTN2_EXT"
+   ],
+   "block": "3 Input Stage - External Buttons (GPIO34/35)"
+  },
+  {
+   "ref": "R10",
+   "value": "1k",
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "mpn": "1k 1% 0603 thick film (generic)",
+   "description": "Series R, RC debounce with C9 (tau 1k*100nF + 10k*100nF)",
+   "nets": [
+    "BTN2_EXT",
+    "BTN_RLY"
+   ],
+   "block": "3 Input Stage - External Buttons (GPIO34/35)"
+  },
+  {
+   "ref": "C9",
+   "value": "100nF 16V X7R",
+   "footprint": "Capacitor_SMD:C_0603_1608Metric",
+   "mpn": "100nF 16V X7R MLCC (generic)",
+   "description": "Debounce cap (IO35)",
+   "nets": [
+    "BTN_RLY",
+    "GND"
+   ],
+   "block": "3 Input Stage - External Buttons (GPIO34/35)"
+  },
+  {
+   "ref": "R11",
+   "value": "330R",
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "mpn": "330R 1% 0603 thick film (generic)",
+   "description": "LED current limit (~4 mA @ Vf 2.0 V)",
+   "nets": [
+    "LED_CTRL",
+    "LED_A"
+   ],
+   "block": "4 LED Output Stage (GPIO25)"
+  },
+  {
+   "ref": "D5",
+   "value": "LED red 'LED1'",
+   "footprint": "LED_SMD:LED_0603_1608Metric",
+   "mpn": "KT-0603R",
+   "lcsc": "C2286",
+   "block": "4 LED Output Stage (GPIO25)",
+   "description": "Controlled LED output (it is its own status indicator)",
+   "pins": [
+    {
+     "num": "1",
+     "name": "K",
+     "net": "GND",
+     "type": "passive"
+    },
+    {
+     "num": "2",
+     "name": "A",
+     "net": "LED_A",
+     "type": "passive"
+    }
+   ]
+  },
+  {
+   "ref": "R12",
+   "value": "1k",
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "mpn": "1k 1% 0603 thick film (generic)",
+   "description": "BC547 base R (Ib ~2.6 mA)",
+   "nets": [
+    "RLY_CTRL",
+    "RLY_B"
+   ],
+   "block": "5 Relay Driver Stage (GPIO26)"
+  },
+  {
+   "ref": "R13",
+   "value": "10k",
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "mpn": "10k 1% 0603 thick film (generic)",
+   "description": "Base pull-down (relay off during boot/reset)",
+   "nets": [
+    "RLY_B",
+    "GND"
+   ],
+   "block": "5 Relay Driver Stage (GPIO26)"
+  },
+  {
+   "ref": "Q2",
+   "value": "BC547B",
+   "footprint": "Package_TO_SOT_THT:TO-92_Inline",
+   "mpn": "BC547BTA",
+   "manufacturer": "onsemi",
+   "datasheet": "https://www.onsemi.com/pdf/datasheet/bc546-d.pdf",
+   "block": "5 Relay Driver Stage (GPIO26)",
+   "description": "Relay coil NPN driver, 45 V 100 mA (TO-92: 1 C, 2 B, 3 E)",
+   "pins": [
+    {
+     "num": "1",
+     "name": "C",
+     "net": "RLY_DRV",
+     "type": "passive"
+    },
+    {
+     "num": "2",
+     "name": "B",
+     "net": "RLY_B",
+     "type": "passive"
+    },
+    {
+     "num": "3",
+     "name": "E",
+     "net": "GND",
+     "type": "passive"
+    }
+   ]
+  },
+  {
+   "ref": "D6",
+   "value": "1N4007",
+   "footprint": "Diode_THT:D_DO-41_SOD81_P10.16mm_Horizontal",
+   "mpn": "1N4007",
+   "manufacturer": "Vishay",
+   "datasheet": "https://www.vishay.com/docs/88503/1n4001.pdf",
+   "block": "5 Relay Driver Stage (GPIO26)",
+   "description": "Coil flyback diode",
+   "pins": [
+    {
+     "num": "1",
+     "name": "K",
+     "net": "+5V",
+     "type": "passive"
+    },
+    {
+     "num": "2",
+     "name": "A",
+     "net": "RLY_DRV",
+     "type": "passive"
+    }
+   ]
+  },
+  {
+   "ref": "K1",
+   "value": "SRD-05VDC-SL-C",
+   "footprint": "Relay_THT:Relay_SPDT_SANYOU_SRD_Series_Form_C",
+   "mpn": "SRD-05VDC-SL-C",
+   "manufacturer": "Songle",
+   "datasheet": "https://www.songlerelay.com/Public/Uploads/20161104/581c81ac16e36.pdf",
+   "block": "5 Relay Driver Stage (GPIO26)",
+   "description": "SPDT relay 5 V coil 70 ohm (71 mA); contacts 10 A 250 VAC / 10 A 30 VDC (UL)",
+   "pins": [
+    {
+     "num": "1",
+     "name": "COM",
+     "net": "LOAD_COM",
+     "type": "passive"
+    },
+    {
+     "num": "2",
+     "name": "COIL1",
+     "net": "+5V",
+     "type": "passive"
+    },
+    {
+     "num": "3",
+     "name": "NO",
+     "net": "LOAD_NO",
+     "type": "passive"
+    },
+    {
+     "num": "4",
+     "name": "NC",
+     "net": "LOAD_NC",
+     "type": "passive"
+    },
+    {
+     "num": "5",
+     "name": "COIL2",
+     "net": "RLY_DRV",
+     "type": "passive"
+    }
+   ]
+  },
+  {
+   "ref": "R14",
+   "value": "1.5k",
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "mpn": "1.5k 1% 0603 thick film (generic)",
+   "description": "Relay status LED series R (~1.9 mA)",
+   "nets": [
+    "+5V",
+    "RLY_LED_A"
+   ],
+   "block": "5 Relay Driver Stage (GPIO26)"
+  },
+  {
+   "ref": "D7",
+   "value": "LED yellow",
+   "footprint": "LED_SMD:LED_0603_1608Metric",
+   "mpn": "KT-0603Y",
+   "lcsc": "C72038",
+   "block": "5 Relay Driver Stage (GPIO26)",
+   "description": "Relay ON status LED (lit when coil energised)",
+   "pins": [
+    {
+     "num": "1",
+     "name": "K",
+     "net": "RLY_DRV",
+     "type": "passive"
+    },
+    {
+     "num": "2",
+     "name": "A",
+     "net": "RLY_LED_A",
+     "type": "passive"
+    }
+   ]
+  },
+  {
+   "ref": "J4",
+   "value": "LOAD COM/NO/NC",
+   "footprint": "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-3-3-5.08_1x03_P5.08mm_Horizontal",
+   "mpn": "1711039",
+   "manufacturer": "Phoenix Contact",
+   "block": "6 Load Output Terminal - Relay Contacts",
+   "description": "Relay contacts, up to 250 VAC 10 A: 1 = COM, 2 = NO, 3 = NC",
+   "pins": [
+    {
+     "num": "1",
+     "name": "COM",
+     "net": "LOAD_COM",
+     "type": "passive"
+    },
+    {
+     "num": "2",
+     "name": "NO",
+     "net": "LOAD_NO",
+     "type": "passive"
+    },
+    {
+     "num": "3",
+     "name": "NC",
+     "net": "LOAD_NC",
+     "type": "passive"
+    }
+   ]
+  }
+ ]
+}

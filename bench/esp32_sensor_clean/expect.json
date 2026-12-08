@@ -1,0 +1,9 @@
+{
+  "description": "Reviewed reference design: must stay free of errors and warnings",
+  "inputs": [
+    "../../examples/esp32_sensor/output/esp32_sensor.kicad_sch"
+  ],
+  "must_find": [],
+  "max_errors": 0,
+  "max_warnings": 0
+}

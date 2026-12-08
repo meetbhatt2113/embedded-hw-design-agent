@@ -1,0 +1,192 @@
+{
+  "name": "buck_5v_ap63205",
+  "title": "Power Supply - Buck Converter (AP63205WU-7)",
+  "description": "Extracted from designs/esp32_relay/spec.json",
+  "status": "draft",
+  "proven_on": [],
+  "ports": {
+    "+12V": "+12V",
+    "+5V_BUCK": "+5V_BUCK",
+    "GND": "GND"
+  },
+  "components": [
+    {
+      "ref": "C1",
+      "value": "100uF 35V",
+      "footprint": "Capacitor_SMD:CP_Elec_8x10.5",
+      "mpn": "EEE-FK1V101P",
+      "manufacturer": "Panasonic",
+      "description": "12 V bulk electrolytic, 35 V (TVS clamps ~24 V), 8x10.2 mm",
+      "pins": [
+        {
+          "num": "1",
+          "name": "+",
+          "net": "+12V",
+          "type": "passive"
+        },
+        {
+          "num": "2",
+          "name": "-",
+          "net": "GND",
+          "type": "passive"
+        }
+      ]
+    },
+    {
+      "ref": "C2",
+      "value": "100nF 50V X7R",
+      "footprint": "Capacitor_SMD:C_0603_1608Metric",
+      "description": "12 V HF decoupling",
+      "nets": [
+        "+12V",
+        "GND"
+      ],
+      "lcsc": "C14663",
+      "mpn": "100nF 50V X7R 0603 MLCC (generic)"
+    },
+    {
+      "ref": "U1",
+      "value": "AP63205WU-7",
+      "footprint": "Package_TO_SOT_SMD:SOT-23-6",
+      "mpn": "AP63205WU-7",
+      "manufacturer": "Diodes Inc",
+      "datasheet": "https://www.diodes.com/assets/Datasheets/AP63200-AP63201-AP63203-AP63205.pdf",
+      "description": "Sync buck 3.8-32 V in, fixed 5 V / 2 A, 1.1 MHz (pins per DS41326 table: 1 FB 2 EN 3 VIN 4 GND 5 SW 6 BST)",
+      "pins": [
+        {
+          "num": "1",
+          "name": "FB",
+          "net": "+5V_BUCK",
+          "type": "input"
+        },
+        {
+          "num": "2",
+          "name": "EN",
+          "net": "+12V",
+          "type": "input"
+        },
+        {
+          "num": "3",
+          "name": "VIN",
+          "net": "+12V",
+          "type": "power_in"
+        },
+        {
+          "num": "4",
+          "name": "GND",
+          "net": "GND",
+          "type": "power_in"
+        },
+        {
+          "num": "5",
+          "name": "SW",
+          "net": "BUCK_SW",
+          "type": "power_out"
+        },
+        {
+          "num": "6",
+          "name": "BST",
+          "net": "BUCK_BST",
+          "type": "passive"
+        }
+      ]
+    },
+    {
+      "ref": "C3",
+      "value": "10uF 25V X7R",
+      "footprint": "Capacitor_SMD:C_1206_3216Metric",
+      "description": "Buck input cap (datasheet C1)",
+      "nets": [
+        "+12V",
+        "GND"
+      ],
+      "lcsc": "C13585",
+      "mpn": "10uF 25V X7R 1206 MLCC (generic)"
+    },
+    {
+      "ref": "C4",
+      "value": "10uF 25V X7R",
+      "footprint": "Capacitor_SMD:C_1206_3216Metric",
+      "description": "Buck input cap #2 (DC-bias derating at 12 V)",
+      "nets": [
+        "+12V",
+        "GND"
+      ],
+      "lcsc": "C13585",
+      "mpn": "10uF 25V X7R 1206 MLCC (generic)"
+    },
+    {
+      "ref": "C5",
+      "value": "100nF 50V X7R",
+      "footprint": "Capacitor_SMD:C_0603_1608Metric",
+      "description": "Bootstrap cap BST-SW (datasheet C3)",
+      "nets": [
+        "BUCK_BST",
+        "BUCK_SW"
+      ],
+      "lcsc": "C14663",
+      "mpn": "100nF 50V X7R 0603 MLCC (generic)"
+    },
+    {
+      "ref": "L1",
+      "value": "4.7uH",
+      "footprint": "Inductor_SMD:L_Sunlord_SWPA5040S",
+      "mpn": "SWPA5040S4R7MT",
+      "manufacturer": "Sunlord",
+      "description": "Buck inductor 4.7 uH (datasheet Table 3), shielded 5x5x4 mm, Isat >= 2 A",
+      "nets": [
+        "BUCK_SW",
+        "+5V_BUCK"
+      ]
+    },
+    {
+      "ref": "C6",
+      "value": "22uF 10V X5R",
+      "footprint": "Capacitor_SMD:C_1206_3216Metric",
+      "description": "Buck output cap (datasheet 2x22uF)",
+      "nets": [
+        "+5V_BUCK",
+        "GND"
+      ],
+      "mpn": "22uF 10V X5R 1206 MLCC (generic)"
+    },
+    {
+      "ref": "C7",
+      "value": "22uF 10V X5R",
+      "footprint": "Capacitor_SMD:C_1206_3216Metric",
+      "description": "Buck output cap #2",
+      "nets": [
+        "+5V_BUCK",
+        "GND"
+      ],
+      "mpn": "22uF 10V X5R 1206 MLCC (generic)"
+    },
+    {
+      "ref": "R39",
+      "value": "10k",
+      "footprint": "Resistor_SMD:R_0603_1608Metric",
+      "description": "Bleeder: pulls Q8 gate low when the buck is off; 1% 0603",
+      "nets": [
+        "+5V_BUCK",
+        "GND"
+      ],
+      "lcsc": "C25804",
+      "mpn": "10k 1% 0603 thick film (generic)"
+    },
+    {
+      "ref": "C14",
+      "value": "10uF 25V X7R",
+      "footprint": "Capacitor_SMD:C_1206_3216Metric",
+      "description": "Relay coil rail local bulk",
+      "nets": [
+        "+12V",
+        "GND"
+      ],
+      "lcsc": "C13585",
+      "mpn": "10uF 25V X7R 1206 MLCC (generic)"
+    }
+  ],
+  "sources": [],
+  "extracted_from": "designs/esp32_relay/spec.json",
+  "extracted_on": "2026-12-08"
+}

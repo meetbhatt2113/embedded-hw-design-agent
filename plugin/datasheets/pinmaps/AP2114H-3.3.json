@@ -1,0 +1,14 @@
+{
+  "mpn": "AP2114H-3.3",
+  "aliases": ["AP2114H-3.3TRG1"],
+  "manufacturer": "Diodes Inc. (BCD Semiconductor)",
+  "package": "SOT-223 (H variant)",
+  "datasheet": "https://www.diodes.com/assets/Datasheets/AP2114.pdf",
+  "datasheet_rev": "Rev. 2.2, Jan. 2013",
+  "source": "Page 3, 'Pin Descriptions' table, column 'SOT-223 (H)'; confirmed by page 2 Figure 2",
+  "pins": {"1": "GND", "2": "VOUT", "3": "VIN"},
+  "warning": "The HA variant in the same SOT-223 package is different: 1 VIN, 2 GND, 3 VOUT. Check the ordering suffix.",
+  "ratings": {"v_max": 6.5, "vin_operating_max": 6.0, "i_max": 1.0, "theta_ja_c_per_w": 128},
+  "extracted_by": "Claude (hw agent) from the manufacturer datasheet",
+  "checked_by": ""
+}

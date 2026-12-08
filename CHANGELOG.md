@@ -1,0 +1,74 @@
+# Changelog
+
+## 0.5.0 - 2026-12-08
+### Added
+- Knowledge base `knowledge/` with sourced rules: ESP32 module (Espressif schematic checklist and PCB layout
+  guide), AP6320x buck (DS41326 Rev. 3-2), AP2114 LDO (Rev. 2.2), RS-485/THVD1410, mains spacing (IPC-2221B /
+  IEC 60664-1, marked unverified), lessons.md. `hwtool kb list|show|for|lint`; review reports list the topics
+  that apply.
+- `hwtool blocks list|extract|add|prove`: reusable circuit blocks with ports, refs renumbered and nets mapped on
+  insert. Six draft blocks seeded from esp32_relay (not yet proven on hardware).
+- `hwtool lesson add`: lesson in knowledge/lessons.md plus a benchmark case skeleton (bench skips `todo` cases).
+- P040: RF module antenna must be at the board edge.
+- Pin map `datasheets/pinmaps/AP63205.json`; S034 uses the datasheet theta_JA when a pin map or library entry has one.
+- Agents: research step with source ranking and citations, knowledge/blocks first, save findings, lessons loop.
+### Changed
+- Board generator: RF modules are placed with the body flush to the top board edge (the library courtyard's
+  antenna keep-out lies outside the board) and get an antenna keep-out rule area on both copper layers.
+- The plugin ships `knowledge/` and `blocks/`.
+
+## 0.4.0 - 2026-12-08
+- **Revision / ECO review:** `hwtool diff <old> <new>` (parts, values, footprints, MPNs, DNP, pin-connection
+  changes; auto-generated net names ignored), `/hw-diff` skill.
+- **Redlined review PDF:** `hwtool redline <design>` marks every error/warning on the schematic and layout
+  drawings (numbered red rings) and appends the numbered findings with fixes. KiCad and Altium.
+- **Datasheet pin maps:** `datasheets/pinmaps/<MPN>.json` (written by the agent from the datasheet pin table,
+  with page reference); `hwtool pins` checks parts library > pin maps > KiCad library. Example: AP2114H vs HA.
+- **New checks:** I/O voltage compatibility (S040), ESP32 / S3 / C3 strapping pins (S041), test-point coverage
+  (S042), pad-to-pad assembly spacing (P030), fiducials for fine pitch (P031), double-sided assembly (P032).
+- **Altium:** schematic and layout PDFs from .SchDoc/.PcbDoc/.PrjPcb (`hwtool pdf`), Altium DRC/ERC reports
+  imported into reviews (A001/A002, found automatically or `--report`).
+- **HV-aware board placement:** parts with mains/HV pads go to a separate area at the creepage distance, their
+  low-voltage helpers stay on the LV side, the GND pour stops before the HV area, boundary marked on Cmts.User.
+- **Team dashboard:** `hwtool dashboard` -> reviews/DASHBOARD.md (+ `--pdf`).
+- Fixed: circular courtyards (mounting holes) were measured at half size, so the placer could overlap them.
+
+## 0.3.0 - 2026-12-08
+- **Design settings and sign-off:** per-design `hwtool.json` (rails, HV nets, ambient, fab, waivers, sign-off),
+  found automatically. `hwtool waive` records an accepted finding with reason and approver; reports list waived
+  findings separately and show sign-off status.
+- **Power checks:** capacitor voltage margin (MLCC/tantalum/electrolytic), resistor power, TVS/zener standoff vs
+  rail, diode/MOSFET/BJT voltage margin, LDO junction temperature (S030-S034).
+- **HV safety:** creepage/clearance between mains/HV copper and everything else on the PCB (P021; IPC-2221B
+  functional, IEC 60664-1-style basic/reinforced).
+- **Company parts library** (`parts/library.json`, `hwtool parts list|show|import|approve`): status, verified
+  pinouts and footprints, ratings, second sources; review checks B010-B015; spec `"part": "<MPN>"`.
+- **Pinout verification** against the official KiCad symbol library (`hwtool pins`); optional official symbols
+  in generated drawings (`"library_symbols": true`).
+- **KiCad verification** (`hwtool verify`: KiCad ERC/DRC through kicad-cli); generated schematics now carry
+  PWR_FLAGs so ERC passes on power nets.
+- **BOM health** (`hwtool bom-check`, `--online` for Mouser stock/lifecycle/price).
+- **Reviewer benchmark** (`hwtool bench`, `bench/` cases; 34/34 planted problems detected, 0 false positives).
+- **CI**: GitHub Actions and GitLab CI (tests, plugin sync, benchmark, review of changed designs via
+  `tools/review_changed.py`).
+- Custom fab profiles (`fab_profiles/*.json`), `hwtool calc impedance`, `hwtool review` accepts a spec.json.
+- Docs: `docs/SECURITY_AND_DATA.md`, `examples/hwtool.example.json`.
+
+## 0.2.0 - 2026-12-08
+- **Team packaging:** `pip install -e .` gives the `hwtool` command; `python hw.py` runs without installing;
+  Claude Code plugin `hw-agent` (marketplace `hw-tools`) built from the repo by `tools/build_plugin.py`.
+- **New commands:** `hwtool doctor` (installation check + self-test), `hwtool example` (reference spec),
+  `hwtool --version`.
+- **Altium:** native `.SchDoc` (binary and ASCII), `.PcbDoc` and `.PrjPcb` review, no export needed.
+- **Professional schematics:** real symbols, power/ground ports, titled functional blocks (spec `block` field),
+  zone border and full title block, cover sheet + A3 sheets for large designs (hierarchical KiCad sheets).
+- **Professional layout PDFs:** assembly drawings with dimensions, each copper layer, fabrication drawing with
+  drill table and notes.
+- KiCad reader follows hierarchical sub-sheets natively.
+- Routing check: a track running over a pad or via now counts as connected (fixed false "unrouted" errors).
+- The footprint cache moves to the user cache folder when hwtool isn't run from a repository checkout
+  (`HWTOOL_CACHE` overrides).
+
+## 0.1.0
+- First version: KiCad/Protel/OrCAD/PADS/EAGLE/BOM review, spec -> KiCad schematic/board/netlists/BOM, JLCPCB
+  Gerbers, calculators, agents and skills.

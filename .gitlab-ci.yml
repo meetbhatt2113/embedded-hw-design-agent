@@ -1,0 +1,23 @@
+# Hardware CI: engine tests, plugin sync, reviewer benchmark, and an automatic review of every changed design.
+image: python:3.12-slim
+
+variables:
+  GIT_DEPTH: "0"            # full history, needed to diff against the target branch
+
+stages: [check]
+
+hw-check:
+  stage: check
+  before_script:
+    - apt-get update -qq && apt-get install -y -qq git > /dev/null
+  script:
+    - python -m unittest discover -s tests -v
+    - python tools/build_plugin.py --check
+    - python hw.py kb lint
+    - python hw.py bench
+    - git fetch -q origin "${CI_MERGE_REQUEST_TARGET_BRANCH_NAME:-main}" || true
+    - python tools/review_changed.py --base "origin/${CI_MERGE_REQUEST_TARGET_BRANCH_NAME:-main}"
+  artifacts:
+    when: always
+    paths: [reviews/ci/]
+    expire_in: 30 days

@@ -1,0 +1,132 @@
+{
+  "name": "ldo_3v3_ap2114h",
+  "title": "Power Supply - LDO Regulator (AP2114H-3.3)",
+  "description": "Extracted from designs/esp32_relay/spec.json",
+  "status": "draft",
+  "proven_on": [],
+  "ports": {
+    "+3V3": "+3V3",
+    "+5V": "+5V",
+    "+5V_BUCK": "+5V_BUCK",
+    "+5V_USB": "+5V_USB",
+    "GND": "GND"
+  },
+  "components": [
+    {
+      "ref": "D3",
+      "value": "SS34",
+      "footprint": "Diode_SMD:D_SMA",
+      "mpn": "SS34",
+      "lcsc": "C8678",
+      "description": "5 V OR-ing Schottky, buck path (3 A)",
+      "pins": [
+        {
+          "num": "1",
+          "name": "K",
+          "net": "+5V",
+          "type": "passive"
+        },
+        {
+          "num": "2",
+          "name": "A",
+          "net": "+5V_BUCK",
+          "type": "passive"
+        }
+      ]
+    },
+    {
+      "ref": "Q8",
+      "value": "DMG2305UX",
+      "footprint": "Package_TO_SOT_SMD:SOT-23",
+      "mpn": "DMG2305UX-7",
+      "manufacturer": "Diodes Inc",
+      "datasheet": "https://www.diodes.com/assets/Datasheets/DMG2305UX.pdf",
+      "description": "USB-path ideal diode (P-FET, -20 V, VGS +/-8 V): on when the buck is off; body diode USB->+5V blocks back-feed",
+      "pins": [
+        {
+          "num": "1",
+          "name": "G",
+          "net": "+5V_BUCK",
+          "type": "passive"
+        },
+        {
+          "num": "2",
+          "name": "S",
+          "net": "+5V",
+          "type": "passive"
+        },
+        {
+          "num": "3",
+          "name": "D",
+          "net": "+5V_USB",
+          "type": "passive"
+        }
+      ]
+    },
+    {
+      "ref": "C8",
+      "value": "10uF 16V X7R",
+      "footprint": "Capacitor_SMD:C_1206_3216Metric",
+      "description": "+5V OR node bulk / LDO input (AP2114 needs >=4.7uF effective)",
+      "nets": [
+        "+5V",
+        "GND"
+      ],
+      "mpn": "10uF 16V X7R 1206 MLCC (generic)"
+    },
+    {
+      "ref": "U3",
+      "value": "AP2114H-3.3",
+      "footprint": "Package_TO_SOT_SMD:SOT-223-3_TabPin2",
+      "mpn": "AP2114H-3.3TRG1",
+      "manufacturer": "Diodes Inc",
+      "datasheet": "https://www.diodes.com/assets/Datasheets/AP2114.pdf",
+      "description": "1 A LDO, MLCC-stable (4.7 uF), SOT-223 (H pkg: 1 GND, 2 VOUT/tab, 3 VIN)",
+      "pins": [
+        {
+          "num": "1",
+          "name": "GND",
+          "net": "GND",
+          "type": "power_in"
+        },
+        {
+          "num": "2",
+          "name": "VOUT",
+          "net": "+3V3",
+          "type": "power_out"
+        },
+        {
+          "num": "3",
+          "name": "VIN",
+          "net": "+5V",
+          "type": "power_in"
+        }
+      ]
+    },
+    {
+      "ref": "C9",
+      "value": "10uF 16V X5R",
+      "footprint": "Capacitor_SMD:C_0805_2012Metric",
+      "description": "LDO output cap",
+      "nets": [
+        "+3V3",
+        "GND"
+      ],
+      "mpn": "10uF 16V X5R 0805 MLCC (generic)"
+    },
+    {
+      "ref": "C10",
+      "value": "22uF 10V X5R",
+      "footprint": "Capacitor_SMD:C_0805_2012Metric",
+      "description": "ESP32 bulk at module 3V3 pin (Espressif ref: 22uF + 0.1uF)",
+      "nets": [
+        "+3V3",
+        "GND"
+      ],
+      "mpn": "22uF 10V X5R 0805 MLCC (generic)"
+    }
+  ],
+  "sources": [],
+  "extracted_from": "designs/esp32_relay/spec.json",
+  "extracted_on": "2026-12-08"
+}

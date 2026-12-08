@@ -1,0 +1,13 @@
+{
+  "mpn": "AP63205WU-7",
+  "aliases": ["AP63205", "AP63205WU", "AP63203WU-7", "AP63203", "AP63200WU-7", "AP63201WU-7"],
+  "manufacturer": "Diodes Inc.",
+  "package": "TSOT26",
+  "datasheet": "https://www.diodes.com/assets/Datasheets/AP63200-AP63201-AP63203-AP63205.pdf",
+  "datasheet_rev": "DS41326 Rev. 3-2, November 2024",
+  "source": "Page 2 'Pin Descriptions' table and page 1 'Pin Assignments' (TSOT26 top view)",
+  "pins": {"1": "FB", "2": "EN", "3": "VIN", "4": "GND", "5": "SW", "6": "BST"},
+  "ratings": {"v_max": 32, "v_abs_max": 35, "i_max": 2.0, "theta_ja_c_per_w": 89},
+  "extracted_by": "Claude (hw agent) from the manufacturer datasheet",
+  "checked_by": ""
+}

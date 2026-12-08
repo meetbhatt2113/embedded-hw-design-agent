@@ -1,0 +1,35 @@
+{
+  "description": "KiCad board with planted layout bugs",
+  "inputs": [
+    "../../examples/mini_pcb/mini.kicad_pcb"
+  ],
+  "must_find": [
+    {
+      "rule": "P001",
+      "severity": "error"
+    },
+    {
+      "rule": "P003",
+      "severity": "error"
+    },
+    {
+      "rule": "P006",
+      "nets": [
+        "GND"
+      ]
+    },
+    {
+      "rule": "P006",
+      "nets": [
+        "+3V3"
+      ]
+    },
+    {
+      "rule": "P007"
+    }
+  ],
+  "allow": [
+    "P002",
+    "S003"
+  ]
+}

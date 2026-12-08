@@ -1,0 +1,35 @@
+# Hardware CI: engine tests, plugin sync, reviewer benchmark, and an automatic review of every changed design.
+name: hw-ci
+on:
+  push:
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0            # needed to diff against the base branch
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Engine tests
+        run: python -m unittest discover -s tests -v
+      - name: Plugin is in sync with the sources
+        run: python tools/build_plugin.py --check
+      - name: Knowledge base has a source for every rule
+        run: python hw.py kb lint
+      - name: Reviewer benchmark
+        run: python hw.py bench
+      - name: Review changed designs
+        run: python tools/review_changed.py --base origin/${{ github.base_ref || 'main' }}
+      - name: Upload review reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: design-reviews
+          path: reviews/ci/
+      - name: Post summary
+        if: always()
+        run: cat reviews/ci/SUMMARY.md >> "$GITHUB_STEP_SUMMARY" || true

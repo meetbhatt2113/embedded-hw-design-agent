@@ -1,0 +1,233 @@
+{
+  "name": "usb_uart_ch340c",
+  "title": "USB-UART (CH340C)",
+  "description": "Extracted from designs/esp32_relay/spec.json",
+  "status": "draft",
+  "proven_on": [],
+  "ports": {
+    "+3V3": "+3V3",
+    "ESP_RXD": "ESP_RXD",
+    "ESP_TXD": "ESP_TXD",
+    "GND": "GND",
+    "IO0": "IO0",
+    "Q2_B": "Q2_B",
+    "RTS": "RTS",
+    "USB_DN": "USB_DN",
+    "USB_DP": "USB_DP"
+  },
+  "components": [
+    {
+      "ref": "C11",
+      "value": "100nF 16V X7R",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "description": "ESP32 3V3 decoupling at pin 2",
+      "nets": [
+        "+3V3",
+        "GND"
+      ],
+      "lcsc": "C1525",
+      "mpn": "100nF 16V X7R 0402 MLCC (generic)"
+    },
+    {
+      "ref": "U5",
+      "value": "CH340C",
+      "footprint": "Package_SO:SOIC-16_3.9x9.9mm_P1.27mm",
+      "mpn": "CH340C",
+      "lcsc": "C84681",
+      "manufacturer": "WCH",
+      "datasheet": "https://datasheet.lcsc.com/szlcsc/Jiangsu-Qin-Heng-CH340C_C84681.pdf",
+      "description": "USB-UART, internal oscillator; 3.3 V mode (V3 tied to VCC) so TXD is 3.3 V for ESP32",
+      "pins": [
+        {
+          "num": "1",
+          "name": "GND",
+          "net": "GND",
+          "type": "power_in"
+        },
+        {
+          "num": "2",
+          "name": "TXD",
+          "net": "ESP_RXD",
+          "type": "output"
+        },
+        {
+          "num": "3",
+          "name": "RXD",
+          "net": "ESP_TXD",
+          "type": "input"
+        },
+        {
+          "num": "4",
+          "name": "V3",
+          "net": "+3V3",
+          "type": "power_in"
+        },
+        {
+          "num": "5",
+          "name": "UD+",
+          "net": "USB_DP",
+          "type": "bidirectional"
+        },
+        {
+          "num": "6",
+          "name": "UD-",
+          "net": "USB_DN",
+          "type": "bidirectional"
+        },
+        {
+          "num": "7",
+          "name": "NC",
+          "net": "NC",
+          "type": "passive"
+        },
+        {
+          "num": "8",
+          "name": "NC",
+          "net": "NC",
+          "type": "passive"
+        },
+        {
+          "num": "9",
+          "name": "~CTS",
+          "net": "NC",
+          "type": "input"
+        },
+        {
+          "num": "10",
+          "name": "~DSR",
+          "net": "NC",
+          "type": "input"
+        },
+        {
+          "num": "11",
+          "name": "~RI",
+          "net": "NC",
+          "type": "input"
+        },
+        {
+          "num": "12",
+          "name": "~DCD",
+          "net": "NC",
+          "type": "input"
+        },
+        {
+          "num": "13",
+          "name": "~DTR",
+          "net": "DTR",
+          "type": "output"
+        },
+        {
+          "num": "14",
+          "name": "~RTS",
+          "net": "RTS",
+          "type": "output"
+        },
+        {
+          "num": "15",
+          "name": "R232",
+          "net": "GND",
+          "type": "input"
+        },
+        {
+          "num": "16",
+          "name": "VCC",
+          "net": "+3V3",
+          "type": "power_in"
+        }
+      ]
+    },
+    {
+      "ref": "C13",
+      "value": "100nF 16V X7R",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "description": "CH340C VCC/V3 decoupling",
+      "nets": [
+        "+3V3",
+        "GND"
+      ],
+      "lcsc": "C1525",
+      "mpn": "100nF 16V X7R 0402 MLCC (generic)"
+    },
+    {
+      "ref": "R8",
+      "value": "10k",
+      "footprint": "Resistor_SMD:R_0603_1608Metric",
+      "description": "Auto-program: Q2 base R; 1% 0603",
+      "nets": [
+        "DTR",
+        "Q2_B"
+      ],
+      "lcsc": "C25804",
+      "mpn": "10k 1% 0603 thick film (generic)"
+    },
+    {
+      "ref": "R9",
+      "value": "10k",
+      "footprint": "Resistor_SMD:R_0603_1608Metric",
+      "description": "Auto-program: Q3 base R; 1% 0603",
+      "nets": [
+        "RTS",
+        "Q3_B"
+      ],
+      "lcsc": "C25804",
+      "mpn": "10k 1% 0603 thick film (generic)"
+    },
+    {
+      "ref": "Q3",
+      "value": "MMBT3904",
+      "footprint": "Package_TO_SOT_SMD:SOT-23",
+      "mpn": "MMBT3904LT1G",
+      "manufacturer": "onsemi",
+      "lcsc": "C20526",
+      "datasheet": "https://www.onsemi.com/pdf/datasheet/mmbt3904lt1-d.pdf",
+      "description": "Auto-program NPN: RTS->IO0",
+      "pins": [
+        {
+          "num": "1",
+          "name": "B",
+          "net": "Q3_B",
+          "type": "passive"
+        },
+        {
+          "num": "2",
+          "name": "E",
+          "net": "DTR",
+          "type": "passive"
+        },
+        {
+          "num": "3",
+          "name": "C",
+          "net": "IO0",
+          "type": "passive"
+        }
+      ]
+    },
+    {
+      "ref": "C15",
+      "value": "100nF 16V X7R",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "description": "THVD1410 decoupling",
+      "nets": [
+        "+3V3",
+        "GND"
+      ],
+      "lcsc": "C1525",
+      "mpn": "100nF 16V X7R 0402 MLCC (generic)"
+    },
+    {
+      "ref": "C16",
+      "value": "100nF 16V X7R",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "description": "SN65HVD230 decoupling",
+      "nets": [
+        "+3V3",
+        "GND"
+      ],
+      "lcsc": "C1525",
+      "mpn": "100nF 16V X7R 0402 MLCC (generic)"
+    }
+  ],
+  "sources": [],
+  "extracted_from": "designs/esp32_relay/spec.json",
+  "extracted_on": "2026-12-08"
+}

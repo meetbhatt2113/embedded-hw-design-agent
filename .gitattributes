@@ -1,0 +1,17 @@
+# Normalise line endings; KiCad and hwtool files are text
+* text=auto eol=lf
+*.bat text eol=crlf
+*.ps1 text eol=crlf
+
+# Binary design and document files
+*.pdf binary
+*.png binary
+*.jpg binary
+*.zip binary
+*.SchDoc binary
+*.PcbDoc binary
+*.SchLib binary
+*.PcbLib binary
+*.step binary
+*.stp binary
+*.wrl binary

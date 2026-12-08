@@ -1,0 +1,239 @@
+{
+  "name": "rs485_thvd1410",
+  "title": "RS-485 Interface (THVD1410DR)",
+  "description": "Extracted from designs/esp32_relay/spec.json",
+  "status": "draft",
+  "proven_on": [],
+  "ports": {
+    "+3V3": "+3V3",
+    "GND": "GND",
+    "RS485_DE": "RS485_DE",
+    "RS485_RX": "RS485_RX",
+    "RS485_TX": "RS485_TX"
+  },
+  "components": [
+    {
+      "ref": "U6",
+      "value": "THVD1410DR",
+      "footprint": "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm",
+      "mpn": "THVD1410DR",
+      "manufacturer": "Texas Instruments",
+      "datasheet": "https://www.ti.com/lit/ds/symlink/thvd1410.pdf",
+      "description": "3-5.5 V half-duplex RS485, 500 kbps slew-limited (EMI), open/short/idle-bus fail-safe, +/-18 kV IEC ESD (D pkg pins 1 R 2 /RE 3 DE 4 D 5 GND 6 A 7 B 8 VCC)",
+      "pins": [
+        {
+          "num": "1",
+          "name": "RO",
+          "net": "RS485_RX",
+          "type": "output"
+        },
+        {
+          "num": "2",
+          "name": "~RE",
+          "net": "RS485_DE",
+          "type": "input"
+        },
+        {
+          "num": "3",
+          "name": "DE",
+          "net": "RS485_DE",
+          "type": "input"
+        },
+        {
+          "num": "4",
+          "name": "DI",
+          "net": "RS485_TX",
+          "type": "input"
+        },
+        {
+          "num": "5",
+          "name": "GND",
+          "net": "GND",
+          "type": "power_in"
+        },
+        {
+          "num": "6",
+          "name": "A",
+          "net": "RS485_A",
+          "type": "bidirectional"
+        },
+        {
+          "num": "7",
+          "name": "B",
+          "net": "RS485_B",
+          "type": "bidirectional"
+        },
+        {
+          "num": "8",
+          "name": "VCC",
+          "net": "+3V3",
+          "type": "power_in"
+        }
+      ]
+    },
+    {
+      "ref": "R22",
+      "value": "10k",
+      "footprint": "Resistor_SMD:R_0603_1608Metric",
+      "description": "DE/~RE pull-down: driver off, receiver on during boot; 1% 0603",
+      "nets": [
+        "RS485_DE",
+        "GND"
+      ],
+      "lcsc": "C25804",
+      "mpn": "10k 1% 0603 thick film (generic)"
+    },
+    {
+      "ref": "R23",
+      "value": "10k",
+      "footprint": "Resistor_SMD:R_0603_1608Metric",
+      "description": "RO pull-up (RO is Hi-Z while transmitting); 1% 0603",
+      "nets": [
+        "+3V3",
+        "RS485_RX"
+      ],
+      "lcsc": "C25804",
+      "mpn": "10k 1% 0603 thick film (generic)"
+    },
+    {
+      "ref": "R24",
+      "value": "390R",
+      "footprint": "Resistor_SMD:R_0603_1608Metric",
+      "description": "Optional bias A to 3V3 (DNP: THVD1410 is true fail-safe; fit for legacy nodes); 1% 0603",
+      "nets": [
+        "+3V3",
+        "RS485_A"
+      ],
+      "dnp": true,
+      "lcsc": "C23151",
+      "mpn": "390R 1% 0603 thick film (generic)"
+    },
+    {
+      "ref": "R25",
+      "value": "390R",
+      "footprint": "Resistor_SMD:R_0603_1608Metric",
+      "description": "Optional bias B to GND (DNP: THVD1410 is true fail-safe; fit for legacy nodes); 1% 0603",
+      "nets": [
+        "RS485_B",
+        "GND"
+      ],
+      "dnp": true,
+      "lcsc": "C23151",
+      "mpn": "390R 1% 0603 thick film (generic)"
+    },
+    {
+      "ref": "R26",
+      "value": "10R",
+      "footprint": "Resistor_SMD:R_0805_2012Metric",
+      "description": "A series R (surge current limit into transceiver); 1% 0805",
+      "nets": [
+        "RS485_A",
+        "RS485_A_BUS"
+      ],
+      "mpn": "10R 1% 0805 thick film (generic)"
+    },
+    {
+      "ref": "R27",
+      "value": "10R",
+      "footprint": "Resistor_SMD:R_0805_2012Metric",
+      "description": "B series R; 1% 0805",
+      "nets": [
+        "RS485_B",
+        "RS485_B_BUS"
+      ],
+      "mpn": "10R 1% 0805 thick film (generic)"
+    },
+    {
+      "ref": "D16",
+      "value": "SM712",
+      "footprint": "Package_TO_SOT_SMD:SOT-23",
+      "mpn": "SM712-02HTG",
+      "manufacturer": "Littelfuse",
+      "datasheet": "https://www.littelfuse.com/products/tvs-diodes/surface-mount/sm712.aspx",
+      "description": "RS485 asymmetric TVS (-7/+12 V)",
+      "pins": [
+        {
+          "num": "1",
+          "name": "IO1",
+          "net": "RS485_A_BUS",
+          "type": "passive"
+        },
+        {
+          "num": "2",
+          "name": "IO2",
+          "net": "RS485_B_BUS",
+          "type": "passive"
+        },
+        {
+          "num": "3",
+          "name": "COM",
+          "net": "GND",
+          "type": "passive"
+        }
+      ]
+    },
+    {
+      "ref": "JP1",
+      "value": "RS485 TERM",
+      "footprint": "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical",
+      "mpn": "2.54 mm 1x02 male header + shunt (generic)",
+      "description": "Fit jumper to enable 120 ohm termination (end-of-line node only)",
+      "pins": [
+        {
+          "num": "1",
+          "name": "1",
+          "net": "RS485_A_BUS",
+          "type": "passive"
+        },
+        {
+          "num": "2",
+          "name": "2",
+          "net": "RS485_TERM",
+          "type": "passive"
+        }
+      ]
+    },
+    {
+      "ref": "R28",
+      "value": "120R",
+      "footprint": "Resistor_SMD:R_0805_2012Metric",
+      "description": "RS485 termination 120 ohm, 0805 0.125 W (90 mW max); 1% 0805",
+      "nets": [
+        "RS485_TERM",
+        "RS485_B_BUS"
+      ],
+      "mpn": "120R 1% 0805 thick film (generic)"
+    },
+    {
+      "ref": "J7",
+      "value": "RS485 A/B/GND",
+      "footprint": "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-3-5.08_1x03_P5.08mm_Horizontal",
+      "mpn": "1715734",
+      "manufacturer": "Phoenix Contact",
+      "description": "RS485 bus terminal",
+      "pins": [
+        {
+          "num": "1",
+          "name": "A",
+          "net": "RS485_A_BUS",
+          "type": "passive"
+        },
+        {
+          "num": "2",
+          "name": "B",
+          "net": "RS485_B_BUS",
+          "type": "passive"
+        },
+        {
+          "num": "3",
+          "name": "GND",
+          "net": "GND",
+          "type": "passive"
+        }
+      ]
+    }
+  ],
+  "sources": [],
+  "extracted_from": "designs/esp32_relay/spec.json",
+  "extracted_on": "2026-12-08"
+}

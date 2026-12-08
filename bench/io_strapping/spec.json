@@ -1,0 +1,163 @@
+{
+  "project": "io_strap_demo",
+  "title": "Planted I/O level and strapping bugs",
+  "components": [
+    {
+      "ref": "U1",
+      "value": "ESP32-WROOM-32E",
+      "footprint": "RF_Module:ESP32-WROOM-32",
+      "pins": [
+        {
+          "num": "1",
+          "name": "GND",
+          "net": "GND",
+          "type": "power_in"
+        },
+        {
+          "num": "2",
+          "name": "3V3",
+          "net": "+3V3",
+          "type": "power_in"
+        },
+        {
+          "num": "3",
+          "name": "EN",
+          "net": "EN",
+          "type": "input"
+        },
+        {
+          "num": "14",
+          "name": "IO12",
+          "net": "IO12",
+          "type": "bidirectional"
+        },
+        {
+          "num": "24",
+          "name": "IO2",
+          "net": "IO2",
+          "type": "bidirectional"
+        },
+        {
+          "num": "25",
+          "name": "IO0",
+          "net": "IO0",
+          "type": "bidirectional"
+        },
+        {
+          "num": "34",
+          "name": "RXD0",
+          "net": "AVR_TX",
+          "type": "input"
+        },
+        {
+          "num": "35",
+          "name": "TXD0",
+          "net": "ESP_TX",
+          "type": "output"
+        }
+      ]
+    },
+    {
+      "ref": "U2",
+      "value": "ATmega328P-AU",
+      "footprint": "Package_QFP:TQFP-32_7x7mm_P0.8mm",
+      "pins": [
+        {
+          "num": "4",
+          "name": "VCC",
+          "net": "+5V",
+          "type": "power_in"
+        },
+        {
+          "num": "3",
+          "name": "GND",
+          "net": "GND",
+          "type": "power_in"
+        },
+        {
+          "num": "31",
+          "name": "TXD",
+          "net": "AVR_TX",
+          "type": "output"
+        },
+        {
+          "num": "30",
+          "name": "RXD",
+          "net": "ESP_TX",
+          "type": "input"
+        }
+      ]
+    },
+    {
+      "ref": "R1",
+      "value": "10k",
+      "footprint": "Resistor_SMD:R_0402_1005Metric",
+      "nets": [
+        "+3V3",
+        "IO12"
+      ]
+    },
+    {
+      "ref": "R2",
+      "value": "10k",
+      "footprint": "Resistor_SMD:R_0402_1005Metric",
+      "nets": [
+        "+3V3",
+        "IO2"
+      ]
+    },
+    {
+      "ref": "R3",
+      "value": "10k",
+      "footprint": "Resistor_SMD:R_0402_1005Metric",
+      "nets": [
+        "+3V3",
+        "IO0"
+      ]
+    },
+    {
+      "ref": "R4",
+      "value": "10k",
+      "footprint": "Resistor_SMD:R_0402_1005Metric",
+      "nets": [
+        "+3V3",
+        "EN"
+      ]
+    },
+    {
+      "ref": "C1",
+      "value": "100nF 16V X7R",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "nets": [
+        "+3V3",
+        "GND"
+      ]
+    },
+    {
+      "ref": "C2",
+      "value": "100nF 16V X7R",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "nets": [
+        "+5V",
+        "GND"
+      ]
+    },
+    {
+      "ref": "C3",
+      "value": "1uF 16V X7R",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "nets": [
+        "EN",
+        "GND"
+      ]
+    },
+    {
+      "ref": "TP1",
+      "value": "TestPoint",
+      "footprint": "TestPoint:TestPoint_Pad_D1.5mm",
+      "nets": [
+        "+3V3"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "description": "Native Altium SchDoc + PcbDoc project with planted bugs",
+  "inputs": [
+    "../../examples/altium_demo"
+  ],
+  "must_find": [
+    {
+      "rule": "S007",
+      "refs": [
+        "R2"
+      ]
+    },
+    {
+      "rule": "S014",
+      "refs": [
+        "U1"
+      ]
+    },
+    {
+      "rule": "S001",
+      "nets": [
+        "LED_K"
+      ]
+    },
+    {
+      "rule": "S001",
+      "nets": [
+        "LED_KK"
+      ]
+    },
+    {
+      "rule": "X001",
+      "severity": "error"
+    },
+    {
+      "rule": "P001"
+    },
+    {
+      "rule": "P003"
+    },
+    {
+      "rule": "P006",
+      "nets": [
+        "LED"
+      ]
+    }
+  ],
+  "allow": [
+    "P002",
+    "S003",
+    "S011"
+  ]
+}

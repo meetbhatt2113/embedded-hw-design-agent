@@ -1,0 +1,52 @@
+{
+  "description": "5 V AVR driving a 3.3 V ESP32, ESP32 strapping pins pulled the wrong way, rail without test point",
+  "inputs": [
+    "spec.json"
+  ],
+  "must_find": [
+    {
+      "rule": "S040",
+      "severity": "error",
+      "nets": [
+        "AVR_TX"
+      ]
+    },
+    {
+      "rule": "S040",
+      "severity": "warning",
+      "nets": [
+        "ESP_TX"
+      ]
+    },
+    {
+      "rule": "S041",
+      "severity": "error",
+      "refs": [
+        "R1"
+      ]
+    },
+    {
+      "rule": "S041",
+      "severity": "warning",
+      "refs": [
+        "R2"
+      ]
+    },
+    {
+      "rule": "S042",
+      "nets": [
+        "+5V"
+      ]
+    }
+  ],
+  "allow": [
+    "S001",
+    "S002",
+    "S003",
+    "S009",
+    "S015",
+    "S016",
+    "S014",
+    "S019"
+  ]
+}

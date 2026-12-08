@@ -1,0 +1,261 @@
+{
+  "name": "can_sn65hvd230",
+  "title": "CAN Bus (SN65HVD230DR)",
+  "description": "Extracted from designs/esp32_relay/spec.json",
+  "status": "draft",
+  "proven_on": [],
+  "ports": {
+    "+3V3": "+3V3",
+    "CAN_RX": "CAN_RX",
+    "CAN_TX": "CAN_TX",
+    "GND": "GND"
+  },
+  "components": [
+    {
+      "ref": "U7",
+      "value": "SN65HVD230DR",
+      "footprint": "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm",
+      "mpn": "SN65HVD230DR",
+      "lcsc": "C12084",
+      "manufacturer": "Texas Instruments",
+      "datasheet": "https://www.ti.com/lit/ds/symlink/sn65hvd230.pdf",
+      "description": "3.3 V CAN transceiver, up to 1 Mbps",
+      "pins": [
+        {
+          "num": "1",
+          "name": "D",
+          "net": "CAN_TX",
+          "type": "input"
+        },
+        {
+          "num": "2",
+          "name": "GND",
+          "net": "GND",
+          "type": "power_in"
+        },
+        {
+          "num": "3",
+          "name": "VCC",
+          "net": "+3V3",
+          "type": "power_in"
+        },
+        {
+          "num": "4",
+          "name": "R",
+          "net": "CAN_RX",
+          "type": "output"
+        },
+        {
+          "num": "5",
+          "name": "Vref",
+          "net": "NC",
+          "type": "output"
+        },
+        {
+          "num": "6",
+          "name": "CANL",
+          "net": "CANL",
+          "type": "bidirectional"
+        },
+        {
+          "num": "7",
+          "name": "CANH",
+          "net": "CANH",
+          "type": "bidirectional"
+        },
+        {
+          "num": "8",
+          "name": "Rs",
+          "net": "CAN_RS",
+          "type": "input"
+        }
+      ]
+    },
+    {
+      "ref": "R29",
+      "value": "0R",
+      "footprint": "Resistor_SMD:R_0603_1608Metric",
+      "description": "Rs strong pull-down = high-speed mode (fit 10k-100k for slope control); 1% 0603",
+      "nets": [
+        "CAN_RS",
+        "GND"
+      ],
+      "lcsc": "C21189",
+      "mpn": "0R 1% 0603 thick film (generic)"
+    },
+    {
+      "ref": "L2",
+      "value": "1812CAN-513",
+      "footprint": "Inductor_SMD:L_CommonModeChoke_Coilcraft_1812CAN",
+      "mpn": "1812CAN-513NRC",
+      "manufacturer": "Coilcraft",
+      "dnp": true,
+      "description": "Optional CAN common-mode choke 51 uH, 300 mA (DNP; R30/R31 0R bypass fitted). Windings 1->2 (CANH), 4->3 (CANL): pads 1/4 at one end, 2/3 at the other",
+      "pins": [
+        {
+          "num": "1",
+          "name": "1",
+          "net": "CANH",
+          "type": "passive"
+        },
+        {
+          "num": "2",
+          "name": "2",
+          "net": "CANH_BUS",
+          "type": "passive"
+        },
+        {
+          "num": "3",
+          "name": "3",
+          "net": "CANL_BUS",
+          "type": "passive"
+        },
+        {
+          "num": "4",
+          "name": "4",
+          "net": "CANL",
+          "type": "passive"
+        }
+      ]
+    },
+    {
+      "ref": "R30",
+      "value": "0R",
+      "footprint": "Resistor_SMD:R_0603_1608Metric",
+      "description": "CMC bypass CANH (remove if L2 fitted); 1% 0603",
+      "nets": [
+        "CANH",
+        "CANH_BUS"
+      ],
+      "lcsc": "C21189",
+      "mpn": "0R 1% 0603 thick film (generic)"
+    },
+    {
+      "ref": "R31",
+      "value": "0R",
+      "footprint": "Resistor_SMD:R_0603_1608Metric",
+      "description": "CMC bypass CANL (remove if L2 fitted); 1% 0603",
+      "nets": [
+        "CANL",
+        "CANL_BUS"
+      ],
+      "lcsc": "C21189",
+      "mpn": "0R 1% 0603 thick film (generic)"
+    },
+    {
+      "ref": "D17",
+      "value": "NUP2105L",
+      "footprint": "Package_TO_SOT_SMD:SOT-23",
+      "mpn": "NUP2105LT1G",
+      "manufacturer": "onsemi",
+      "datasheet": "https://www.onsemi.com/pdf/datasheet/nup2105l-d.pdf",
+      "description": "CAN bus ESD protection, 24 V VRWM, 30 pF (pins 1/2 lines, 3 common)",
+      "pins": [
+        {
+          "num": "1",
+          "name": "K1",
+          "net": "CANH_BUS",
+          "type": "passive"
+        },
+        {
+          "num": "2",
+          "name": "K2",
+          "net": "CANL_BUS",
+          "type": "passive"
+        },
+        {
+          "num": "3",
+          "name": "A",
+          "net": "GND",
+          "type": "passive"
+        }
+      ]
+    },
+    {
+      "ref": "JP2",
+      "value": "CAN TERM",
+      "footprint": "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical",
+      "mpn": "2.54 mm 1x02 male header + shunt (generic)",
+      "description": "Fit jumper to enable split termination (end-of-line node only)",
+      "pins": [
+        {
+          "num": "1",
+          "name": "1",
+          "net": "CANH_BUS",
+          "type": "passive"
+        },
+        {
+          "num": "2",
+          "name": "2",
+          "net": "CAN_TERM_H",
+          "type": "passive"
+        }
+      ]
+    },
+    {
+      "ref": "R32",
+      "value": "60.4R",
+      "footprint": "Resistor_SMD:R_0805_2012Metric",
+      "description": "CAN split termination (1%); 1% 0805",
+      "nets": [
+        "CAN_TERM_H",
+        "CAN_SPLIT"
+      ],
+      "mpn": "60.4R 1% 0805 thick film (generic)"
+    },
+    {
+      "ref": "R33",
+      "value": "60.4R",
+      "footprint": "Resistor_SMD:R_0805_2012Metric",
+      "description": "CAN split termination (1%); 1% 0805",
+      "nets": [
+        "CAN_SPLIT",
+        "CANL_BUS"
+      ],
+      "mpn": "60.4R 1% 0805 thick film (generic)"
+    },
+    {
+      "ref": "C17",
+      "value": "4.7nF 50V X7R",
+      "footprint": "Capacitor_SMD:C_0603_1608Metric",
+      "description": "Split-termination midpoint cap",
+      "nets": [
+        "CAN_SPLIT",
+        "GND"
+      ],
+      "lcsc": "C53987",
+      "mpn": "4.7nF 50V X7R 0603 MLCC (generic)"
+    },
+    {
+      "ref": "J8",
+      "value": "CAN H/L/GND",
+      "footprint": "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-3-5.08_1x03_P5.08mm_Horizontal",
+      "mpn": "1715734",
+      "manufacturer": "Phoenix Contact",
+      "description": "CAN bus terminal",
+      "pins": [
+        {
+          "num": "1",
+          "name": "CANH",
+          "net": "CANH_BUS",
+          "type": "passive"
+        },
+        {
+          "num": "2",
+          "name": "CANL",
+          "net": "CANL_BUS",
+          "type": "passive"
+        },
+        {
+          "num": "3",
+          "name": "GND",
+          "net": "GND",
+          "type": "passive"
+        }
+      ]
+    }
+  ],
+  "sources": [],
+  "extracted_from": "designs/esp32_relay/spec.json",
+  "extracted_on": "2026-12-08"
+}

@@ -1,0 +1,14 @@
+{
+  "name": "my_fab_2layer",
+  "description": "Copy this file (drop the leading underscore), fill in YOUR fab house's numbers from their capability page, and use it with --fab my_fab_2layer or \"fab\" in hwtool.json / spec.json.",
+  "source_url": "https://<your fab>/capabilities",
+  "verified_on": "YYYY-MM-DD",
+  "min_track": 0.127,
+  "min_clearance": 0.127,
+  "min_drill": 0.3,
+  "min_annular": 0.13,
+  "edge_clearance": 0.3,
+  "power_min_track": 0.3,
+  "decap_max_mm": 3.0,
+  "crystal_max_mm": 10.0
+}

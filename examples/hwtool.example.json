@@ -1,0 +1,21 @@
+{
+  "_comment": "Copy to designs/<project>/hwtool.json and edit. Review settings for one design; found automatically by hwtool review / generate.",
+  "fab": "jlcpcb_2layer",
+  "ambient_c": 45,
+  "rails": {
+    "+3V3": {"current_a": 0.6},
+    "+5V": {"current_a": 1.2},
+    "+12V": {"current_a": 0.4}
+  },
+  "hv_nets": {
+    "RLY*_COM": {"v": 250, "insulation": "reinforced"},
+    "RLY*_NO": {"v": 250, "insulation": "reinforced"},
+    "RLY*_NC": {"v": 250, "insulation": "reinforced"}
+  },
+  "waivers": [
+    {"rule": "S004", "nets": ["AUX_I2C_SCL", "AUX_I2C_SDA"],
+     "reason": "Pull-ups are on the display panel side (panel datasheet section 5.2)",
+     "approved_by": "<engineer name>", "date": "2026-12-08"}
+  ],
+  "signoff": {"status": "approved", "reviewed_by": "<engineer name>", "date": "2026-12-08"}
+}

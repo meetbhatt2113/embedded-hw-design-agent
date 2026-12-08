@@ -1,0 +1,53 @@
+{
+  "description": "Altium/Protel netlist with planted schematic bugs (STM32 + USB-C + LDO)",
+  "inputs": [
+    "../../examples/bad_stm32/bad_stm32_protel.NET"
+  ],
+  "must_find": [
+    {
+      "rule": "S001"
+    },
+    {
+      "rule": "S002",
+      "severity": "error"
+    },
+    {
+      "rule": "S004"
+    },
+    {
+      "rule": "S006",
+      "severity": "error"
+    },
+    {
+      "rule": "S010"
+    },
+    {
+      "rule": "S011",
+      "title": "LED D1"
+    },
+    {
+      "rule": "S012",
+      "severity": "error"
+    },
+    {
+      "rule": "S013"
+    },
+    {
+      "rule": "S015",
+      "severity": "error"
+    },
+    {
+      "title": "CC1 and CC2 tied"
+    },
+    {
+      "title": "output capacitance only 1uF"
+    },
+    {
+      "title": "input capacitor on 'VBUS'"
+    }
+  ],
+  "allow": [
+    "S005",
+    "S009"
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "description": "Mains terminal 1.5 mm from logic copper; L-N 3 mm apart",
+  "inputs": [
+    "board.kicad_pcb"
+  ],
+  "config": {
+    "hv_nets": {
+      "AC_*": {
+        "v": 250,
+        "insulation": "reinforced"
+      }
+    }
+  },
+  "must_find": [
+    {
+      "rule": "P021",
+      "nets": [
+        "AC_L"
+      ]
+    },
+    {
+      "title": "HV spacing",
+      "nets": [
+        "AC_N"
+      ]
+    }
+  ],
+  "allow": [
+    "P005",
+    "P006",
+    "P009",
+    "P010",
+    "P002",
+    "S001",
+    "S016"
+  ]
+}

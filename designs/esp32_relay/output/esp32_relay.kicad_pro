@@ -1,0 +1,27 @@
+{
+  "meta": {
+    "filename": "esp32_relay.kicad_pro",
+    "version": 1
+  },
+  "boards": [],
+  "libraries": {},
+  "sheets": [
+    [
+      "8d0f592a-6a35-527e-9836-5a0a9193be87",
+      "Root"
+    ],
+    [
+      "bbf3b644-efc1-5cf2-8c56-8826fdc5d147",
+      "2. Power Input, Power Supply - Buck Converter (AP63205WU-7),"
+    ],
+    [
+      "7419556a-0f14-5855-be26-06638649f2f7",
+      "3. MCU - ESP32-WROOM-32E, CAN Bus (SN65HVD230DR)"
+    ],
+    [
+      "3dfbacda-45af-56b5-baf7-cdad16e25a58",
+      "4. RS-485 Interface (THVD1410DR), Relay K1, Relay K2 ..."
+    ]
+  ],
+  "text_variables": {}
+}

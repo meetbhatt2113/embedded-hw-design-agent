@@ -1,0 +1,15 @@
+{
+  "meta": {
+    "filename": "esp32_sensor.kicad_pro",
+    "version": 1
+  },
+  "boards": [],
+  "libraries": {},
+  "sheets": [
+    [
+      "ba8ce45e-6cff-5838-b421-b3a8a6b6e1f8",
+      "Root"
+    ]
+  ],
+  "text_variables": {}
+}

@@ -1,0 +1,159 @@
+{
+  "name": "relay_channel_k1",
+  "title": "Relay K1",
+  "description": "Extracted from designs/esp32_relay/spec.json",
+  "status": "draft",
+  "proven_on": [],
+  "ports": {
+    "+12V": "+12V",
+    "RLY1_DRV": "RLY1_DRV"
+  },
+  "components": [
+    {
+      "ref": "K1",
+      "value": "Finder 40.61 12VDC",
+      "footprint": "Relay_THT:Relay_SPDT_Finder_40.61",
+      "mpn": "40.61.9.012.4000",
+      "manufacturer": "Finder",
+      "datasheet": "https://www.farnell.com/datasheets/3668.pdf",
+      "description": "Relay 1: SPDT 16 A 250 VAC, AgSnO2 contacts, 12 V standard DC coil 220 ohm (55 mA, 0.65 W, pull-in 8.8 V), reinforced coil-contact insulation 6 kV / 8 mm; contact pins doubled (11+21, 12+22, 14+24) for >10 A",
+      "pins": [
+        {
+          "num": "11",
+          "name": "COM",
+          "net": "RLY1_COM",
+          "type": "passive"
+        },
+        {
+          "num": "21",
+          "name": "COM",
+          "net": "RLY1_COM",
+          "type": "passive"
+        },
+        {
+          "num": "12",
+          "name": "NC",
+          "net": "RLY1_NC",
+          "type": "passive"
+        },
+        {
+          "num": "22",
+          "name": "NC",
+          "net": "RLY1_NC",
+          "type": "passive"
+        },
+        {
+          "num": "14",
+          "name": "NO",
+          "net": "RLY1_NO",
+          "type": "passive"
+        },
+        {
+          "num": "24",
+          "name": "NO",
+          "net": "RLY1_NO",
+          "type": "passive"
+        },
+        {
+          "num": "A1",
+          "name": "COIL+",
+          "net": "+12V",
+          "type": "passive"
+        },
+        {
+          "num": "A2",
+          "name": "COIL-",
+          "net": "RLY1_DRV",
+          "type": "passive"
+        }
+      ]
+    },
+    {
+      "ref": "D8",
+      "value": "1N4148W",
+      "footprint": "Diode_SMD:D_SOD-123",
+      "mpn": "1N4148W",
+      "lcsc": "C81598",
+      "description": "Relay 1 coil flyback diode",
+      "pins": [
+        {
+          "num": "1",
+          "name": "K",
+          "net": "+12V",
+          "type": "passive"
+        },
+        {
+          "num": "2",
+          "name": "A",
+          "net": "RLY1_DRV",
+          "type": "passive"
+        }
+      ]
+    },
+    {
+      "ref": "R12",
+      "value": "4.7k",
+      "footprint": "Resistor_SMD:R_0603_1608Metric",
+      "description": "Relay 1 LED series R (~2 mA from 12 V); 1% 0603",
+      "nets": [
+        "+12V",
+        "RLY1_LED_A"
+      ],
+      "lcsc": "C23162",
+      "mpn": "4.7k 1% 0603 thick film (generic)"
+    },
+    {
+      "ref": "D12",
+      "value": "LED red",
+      "footprint": "LED_SMD:LED_0603_1608Metric",
+      "mpn": "KT-0603R",
+      "lcsc": "C2286",
+      "description": "Relay 1 ON indicator, red 0603",
+      "pins": [
+        {
+          "num": "1",
+          "name": "K",
+          "net": "RLY1_DRV",
+          "type": "passive"
+        },
+        {
+          "num": "2",
+          "name": "A",
+          "net": "RLY1_LED_A",
+          "type": "passive"
+        }
+      ]
+    },
+    {
+      "ref": "J3",
+      "value": "RELAY1 COM/NO/NC",
+      "footprint": "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-3-3-5.08_1x03_P5.08mm_Horizontal",
+      "mpn": "1711039",
+      "manufacturer": "Phoenix Contact",
+      "description": "Relay 1 contacts - MAINS 230/120 VAC. MKDS 3/3-5,08: 400 V / 24 A (IEC), 2.5 mm2 wire",
+      "pins": [
+        {
+          "num": "1",
+          "name": "COM",
+          "net": "RLY1_COM",
+          "type": "passive"
+        },
+        {
+          "num": "2",
+          "name": "NO",
+          "net": "RLY1_NO",
+          "type": "passive"
+        },
+        {
+          "num": "3",
+          "name": "NC",
+          "net": "RLY1_NC",
+          "type": "passive"
+        }
+      ]
+    }
+  ],
+  "sources": [],
+  "extracted_from": "designs/esp32_relay/spec.json",
+  "extracted_on": "2026-12-08"
+}

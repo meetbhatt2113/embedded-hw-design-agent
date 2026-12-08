@@ -1,0 +1,13 @@
+{
+  "mpn": "DMG2305UX",
+  "aliases": ["DMG2305UX-7", "DMG2305UX-13"],
+  "manufacturer": "Diodes Inc.",
+  "package": "SOT23 (Standard)",
+  "datasheet": "https://www.diodes.com/assets/Datasheets/DMG2305UX.pdf",
+  "datasheet_rev": "DS36196 Rev. 8-2, July 2021",
+  "source": "Page 1 'Top View' terminal diagram (G bottom-left, S bottom-right, D top) with standard SOT23 pin numbering (1 bottom-left, 2 bottom-right, 3 top); the datasheet does not print pin numbers",
+  "pins": {"1": "G", "2": "S", "3": "D"},
+  "ratings": {"v_max": 20, "vgs_max": 8, "i_max": 4.2, "theta_ja_c_per_w": 90},
+  "extracted_by": "Claude (hw agent) from the manufacturer datasheet",
+  "checked_by": ""
+}

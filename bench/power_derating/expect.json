@@ -1,0 +1,77 @@
+{
+  "description": "Planted voltage/power/thermal derating bugs",
+  "inputs": [
+    "spec.json"
+  ],
+  "config": {
+    "rails": {
+      "+3V3": {
+        "current_a": 0.8
+      },
+      "+5V": {
+        "current_a": 0.3
+      }
+    },
+    "ambient_c": 40
+  },
+  "must_find": [
+    {
+      "rule": "S030",
+      "severity": "error",
+      "refs": [
+        "C1"
+      ]
+    },
+    {
+      "rule": "S030",
+      "severity": "warning",
+      "refs": [
+        "C2"
+      ]
+    },
+    {
+      "rule": "S031",
+      "severity": "error",
+      "refs": [
+        "R1"
+      ]
+    },
+    {
+      "rule": "S032",
+      "severity": "error",
+      "refs": [
+        "D1"
+      ]
+    },
+    {
+      "rule": "S033",
+      "severity": "error",
+      "refs": [
+        "D3"
+      ]
+    },
+    {
+      "rule": "S034",
+      "severity": "error",
+      "refs": [
+        "U1"
+      ]
+    },
+    {
+      "rule": "S034",
+      "severity": "error",
+      "refs": [
+        "U2"
+      ]
+    }
+  ],
+  "allow": [
+    "S002",
+    "S003",
+    "S009",
+    "S015",
+    "S001",
+    "S020",
+    "S014"
+  ]
+}
