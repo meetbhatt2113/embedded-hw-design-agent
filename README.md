@@ -1,4 +1,7 @@
-# AI Embedded Hardware Agent
+# Embedded HW Design Agent
+
+AI-assisted embedded hardware design: KiCad schematic generation, PCB layout planning, and rule-based design
+review for KiCad and Altium.
 
 Design schematics, plan PCB layouts and review any design with Claude Code, across KiCad, Altium,
 OrCAD/Allegro, PADS and EAGLE. It has two parts:
@@ -16,8 +19,8 @@ and route the generated designs; hwtool doesn't need it).
 
 ### Option A: work inside this repository (recommended for the hardware team)
 ```bash
-git clone <team-repo-url> AI_Embedded
-cd AI_Embedded
+git clone https://github.com/meetbhatt2113/embedded-hw-design-agent.git
+cd embedded-hw-design-agent
 pip install -e .          # gives you the `hwtool` command; `git pull` updates it
 hwtool doctor             # checks Python, KiCad, the footprint cache, and runs a self-test
 claude                    # start Claude Code here: the agents and skills load automatically
@@ -27,7 +30,7 @@ No pip? Use `python hw.py <command>` instead of `hwtool <command>` everywhere.
 ### Option B: use the plugin in your own project folders
 To use the agents inside your own KiCad/Altium project repos, add this repository as a plugin marketplace once:
 ```text
-/plugin marketplace add <team-repo-url or local path to AI_Embedded>
+/plugin marketplace add meetbhatt2113/embedded-hw-design-agent
 /plugin install hw-agent@hw-tools
 ```
 The plugin includes the engine. The skills are then available in every folder as `/hw-agent:do-well`,
