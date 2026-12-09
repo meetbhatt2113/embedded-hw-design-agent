@@ -21,6 +21,9 @@ inputs:
   python-version:
     description: 'Python used to run hwtool (3.10 or newer).'
     default: "3.12"
+  artifact-name:
+    description: 'Name of the uploaded report artifact. Give each use a different name when the Action runs more than once in a job.'
+    default: hwtool-review
 
 outputs:
   errors:
@@ -87,7 +90,7 @@ runs:
       if: always()
       uses: actions/upload-artifact@v4
       with:
-        name: hwtool-review
+        name: ${{ inputs.artifact-name }}
         path: |
           hwtool-review.md
           hwtool-review.json

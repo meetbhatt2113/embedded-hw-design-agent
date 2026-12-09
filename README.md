@@ -45,15 +45,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: meetbhatt2113/embedded-hw-design-agent@v0.6.1
+      - uses: meetbhatt2113/embedded-hw-design-agent@v0.6.2
         with:
           path: hardware/               # files or folders, space-separated
           fab: jlcpcb_2layer            # or oshpark_2layer, eurocircuits_6B, ... (`hwtool formats`)
           fail-on: error                # error | warning | never
           comment: true                 # one review comment on the PR, updated on each push
 ```
-The report also appears on the run's summary page and as the `hwtool-review` artifact. Outputs: `errors`,
-`warnings`.
+The report also appears on the run's summary page and as the `hwtool-review` artifact (`artifact-name` changes
+it; use a different name for each use in one job). Outputs: `errors`, `warnings`.
 
 ## With Claude Code (optional)
 The repository also contains Claude Code agents and skills that use hwtool: they design a schematic from a

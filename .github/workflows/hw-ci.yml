@@ -45,11 +45,13 @@ jobs:
           path: examples/rp2040_minimal/spec.json
           fab: oshpark_2layer
           fail-on: warning
+          artifact-name: hwtool-review-clean
       - name: Design with planted bugs is reported but not failed (fail-on never)
         id: bad
         uses: ./
         with:
           path: examples/bad_stm32
           fail-on: never
+          artifact-name: hwtool-review-planted-bugs
       - name: The planted errors were found
         run: test "${{ steps.bad.outputs.errors }}" -gt 0

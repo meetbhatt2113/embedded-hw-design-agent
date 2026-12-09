@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.2 - 2026-12-09
+### Added
+- GitHub Action input `artifact-name` (default `hwtool-review`), so the Action can run more than once in a job.
+
 ## 0.6.1 - 2026-12-09
 ### Fixed
 - `action.yml` did not load on GitHub (an unquoted description contained `: `). Use the Action at `@v0.6.1` or

@@ -1,6 +1,6 @@
 {
   "name": "hw-agent",
-  "version": "0.6.1",
+  "version": "0.6.2",
   "description": "Embedded hardware agents: design schematics (KiCad + Altium/OrCAD/PADS netlists, professional PDFs), review any schematic or layout (KiCad, Altium SchDoc/PcbDoc, OrCAD, PADS, EAGLE), plan PCB layout. Skills: /do-well /hw-design /review /hw-review /hw-layout.",
   "author": {
     "name": "Hardware team"
