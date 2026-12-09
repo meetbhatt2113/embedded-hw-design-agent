@@ -19,6 +19,12 @@
 ### Fixed
 - Parts library: AP63205WU-7 footprint is TSOT-23-6 (TSOT26 per the datasheet pin map), not SOT-23-6.
 - `tools/specgen.py` `ldo_3v3()` takes the reference designators, so it can sit next to other parts named U2/C1/C2.
+- `hwtool route` passes the fab's minimum track width to Freerouting (`--router.neck_width_um`): no necked traces
+  below it.
+### Known limits
+- Autorouting a generated board is not complete yet: in CI, 30 passes route the RP2040 example to 527 segments and
+  108 vias with 23 nets left. Placement (connector edges, part rotation) is the next step; hand-route or route
+  more passes, and always finish with a zone refill and DRC in KiCad.
 
 ## 0.7.0 - 2026-12-09
 ### Added

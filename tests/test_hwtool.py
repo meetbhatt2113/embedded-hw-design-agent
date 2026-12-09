@@ -181,6 +181,7 @@ class TestRoute(unittest.TestCase):
         self.assertIn("--feature_flags.offline_mode=true", args)
         self.assertIn("--gui.enabled=false", args)
         self.assertEqual(args[:4], ["-de", "b.dsn+b.kicad_pcb", "-do", "b.ses"])
+        self.assertIn("--router.neck_width_um=127", freerouting_args("b.dsn", "b.ses", None, 20, 0.127))
 
 
 class TestNewRules(unittest.TestCase):

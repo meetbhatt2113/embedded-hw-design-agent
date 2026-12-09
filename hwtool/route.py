@@ -272,12 +272,15 @@ def find_freerouting(explicit=None):
     return [str(cand)]
 
 
-def freerouting_args(dsn, ses, pcb=None, passes=100):
+def freerouting_args(dsn, ses, pcb=None, passes=100, min_track_mm=None):
     design = f"{dsn}+{pcb}" if pcb else str(dsn)
-    return ["-de", design, "-do", str(ses), "--gui.enabled=false",
+    args = ["-de", design, "-do", str(ses), "--gui.enabled=false",
             f"--router.autorouter.max_passes={int(passes)}",
             "--feature_flags.offline_mode=true",              # no telemetry, no update check, no network
             "--usage_and_diagnostic_data.basic_telemetry=false"]
+    if min_track_mm:   # never neck a trace below the fab's minimum track width
+        args.append(f"--router.neck_width_um={int(math.ceil(min_track_mm * 1000))}")
+    return args
 
 
 def run(pcb_path, fab, out_path=None, passes=100, freerouting=None, timeout=1800):
@@ -294,7 +297,8 @@ def run(pcb_path, fab, out_path=None, passes=100, freerouting=None, timeout=1800
     ses = dsn.with_suffix(".ses")
     if ses.exists():
         ses.unlink()
-    proc = subprocess.run(cmd + freerouting_args(dsn, ses, pcb_path, passes), capture_output=True, text=True,
+    proc = subprocess.run(cmd + freerouting_args(dsn, ses, pcb_path, passes, fab.get("min_track")),
+                          capture_output=True, text=True,
                           timeout=timeout)
     if not ses.exists():
         tail = "\n".join((proc.stdout + proc.stderr).strip().splitlines()[-15:])
