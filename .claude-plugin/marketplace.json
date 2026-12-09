@@ -8,7 +8,7 @@
     {
       "name": "hw-agent",
       "source": "./plugin",
-      "version": "0.6.0",
+      "version": "0.6.1",
       "description": "Embedded hardware design, review and layout agents (hwtool engine included)"
     }
   ]

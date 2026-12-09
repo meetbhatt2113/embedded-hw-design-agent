@@ -45,7 +45,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: meetbhatt2113/embedded-hw-design-agent@v0.6.0
+      - uses: meetbhatt2113/embedded-hw-design-agent@v0.6.1
         with:
           path: hardware/               # files or folders, space-separated
           fab: jlcpcb_2layer            # or oshpark_2layer, eurocircuits_6B, ... (`hwtool formats`)

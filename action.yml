@@ -1,5 +1,5 @@
 name: hwtool design review
-description: Review KiCad / Altium / netlist / BOM files with hwtool and report the findings on the run and the pull request.
+description: 'Review KiCad / Altium / netlist / BOM files with hwtool and report the findings on the run and the pull request.'
 author: meetbhatt2113
 branding:
   icon: cpu
@@ -7,30 +7,30 @@ branding:
 
 inputs:
   path:
-    description: Files or folders to review (space-separated), e.g. "hardware/" or "board.kicad_sch board.kicad_pcb".
+    description: 'Files or folders to review (space-separated), e.g. "hardware/" or "board.kicad_sch board.kicad_pcb".'
     default: "."
   fab:
-    description: Fab profile (jlcpcb_2layer, jlcpcb_4layer, pcbway_standard, oshpark_2layer, oshpark_4layer, eurocircuits_6B, ipc_class2_generic, or one of your fab_profiles/*.json).
+    description: 'Fab profile (jlcpcb_2layer, jlcpcb_4layer, pcbway_standard, oshpark_2layer, oshpark_4layer, eurocircuits_6B, ipc_class2_generic, or one of your fab_profiles/*.json).'
     default: ""
   fail-on:
-    description: Fail the step on "error" findings, on "warning" (errors or warnings), or "never".
+    description: 'Fail the step on "error" findings, on "warning" (errors or warnings), or "never".'
     default: error
   comment:
-    description: Post (and keep updating) one review comment on the pull request. Needs `permissions: pull-requests: write`.
+    description: 'Post (and keep updating) one review comment on the pull request. Needs `permissions: pull-requests: write`.'
     default: "false"
   python-version:
-    description: Python used to run hwtool (3.10 or newer).
+    description: 'Python used to run hwtool (3.10 or newer).'
     default: "3.12"
 
 outputs:
   errors:
-    description: Number of error findings.
+    description: 'Number of error findings.'
     value: ${{ steps.review.outputs.errors }}
   warnings:
-    description: Number of warning findings.
+    description: 'Number of warning findings.'
     value: ${{ steps.review.outputs.warnings }}
   report:
-    description: Path of the Markdown report.
+    description: 'Path of the Markdown report.'
     value: hwtool-review.md
 
 runs:

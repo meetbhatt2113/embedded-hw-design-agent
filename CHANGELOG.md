@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.1 - 2026-12-09
+### Fixed
+- `action.yml` did not load on GitHub (an unquoted description contained `: `). Use the Action at `@v0.6.1` or
+  later.
+
 ## 0.6.0 - 2026-12-09
 ### Added
 - MIT license; PyPI package metadata (`pip install hwtool` once published) and a `release` workflow that tests,
