@@ -62,8 +62,17 @@ def build(designs_dir, bench_dir=None):
         kinds = sorted({d.fmt.split()[0] for d in designs})
         board = "-" if not any(d.has_layout for d in designs) else ("NOT routed" if ids.get("P006") else "routed")
         so = cfg.get("signoff") or {}
+        reqs = "-"
+        if (folder / "requirements.json").exists():
+            import json
+            from . import reqs as reqmod
+            try:
+                sm = reqmod.summary(json.loads((folder / "requirements.json").read_text(encoding="utf-8")))
+                reqs = f"{sm['met']}/{sm['total']} met" + (f", {sm['not_met']} failed" if sm["not_met"] else "")
+            except (ValueError, OSError):
+                reqs = "unreadable"
         rows.append({"name": folder.name, "formats": ", ".join(kinds), "errors": c["error"], "warnings": c["warning"],
-                     "waived": len(waived), "board": board, "unverified": unverified,
+                     "waived": len(waived), "board": board, "unverified": unverified, "reqs": reqs,
                      "signoff": f"{so.get('status', '-')} ({so.get('reviewed_by', '')})" if so else "-",
                      "changed": _last_change(folder),
                      "status": "FAIL" if c["error"] else ("CHECK" if c["warning"] else "PASS")})
@@ -81,21 +90,22 @@ def build(designs_dir, bench_dir=None):
 
 def to_markdown(rows, bench):
     o = [f"# Hardware design dashboard", "", f"_Updated {datetime.datetime.now():%Y-%m-%d %H:%M} by hwtool_", "",
-         "| Design | Status | Errors | Warnings | Waived | Board | Parts to verify | Sign-off | Last change | Source |",
-         "|---|---|---|---|---|---|---|---|---|---|"]
+         "| Design | Status | Errors | Warnings | Waived | Board | Parts to verify | Requirements | Sign-off | Last change "
+         "| Source |",
+         "|---|---|---|---|---|---|---|---|---|---|---|"]
     for r in rows:
         if "error" in r:
-            o.append(f"| {r['name']} | ERROR | | | | | | | | could not be read: {r['error']} |")
+            o.append(f"| {r['name']} | ERROR | | | | | | | | | could not be read: {r['error']} |")
             continue
         o.append(f"| {r['name']} | **{r['status']}** | {r['errors']} | {r['warnings']} | {r['waived']} | {r['board']} | "
-                 f"{r['unverified']} | {r['signoff']} | {r['changed']} | {r['formats']} |")
+                 f"{r['unverified']} | {r['reqs']} | {r['signoff']} | {r['changed']} | {r['formats']} |")
     if not rows:
-        o.append("| (no designs found) | | | | | | | | | |")
+        o.append("| (no designs found) | | | | | | | | | | |")
     o.append("")
     if bench:
         found, exp, fps, ok, n = bench
         o += [f"**Reviewer benchmark:** {found}/{exp} planted problems detected "
               f"({100.0 * found / exp if exp else 100:.0f} %), {fps} unexpected findings, {ok}/{n} cases pass.", ""]
-    o += ["PASS = no errors or warnings; CHECK = warnings to review; FAIL = errors (fix, or waive with a reason in the "
+    o += ["Requirements = met on the board / total (requirements.json, `hwtool reqs check`). PASS = no errors or warnings; CHECK = warnings to review; FAIL = errors (fix, or waive with a reason in the "
           "design's hwtool.json). Details: `hwtool review designs/<name>` or `hwtool redline designs/<name>`."]
     return "\n".join(o)

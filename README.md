@@ -190,6 +190,8 @@ hwtool doctor                                    # installation check
 | `hwtool diff <old> <new>` | Revision / ECO comparison: parts, values, footprints, pin connections |
 | `hwtool redline <design>` | Review PDF: drawings with every finding marked + numbered fix list (KiCad and Altium) |
 | `hwtool dashboard [--pdf]` | Status page of all designs (`reviews/DASHBOARD.md`) |
+| `hwtool reqs init / check <design>` | Stage 0 requirements (`requirements.json`): measurable targets, proof, linked tests; writes `traceability.md` |
+| `hwtool testplan <design>` | Bring-up and test checklist (`bringup_test_plan.md`): inspection, first power-up with expected rail voltages, functional tests, sign-off |
 | `hwtool pdf <Altium .PrjPcb / .SchDoc / .PcbDoc>` | Schematic and layout drawing set from Altium files |
 | `hwtool kb list / for <design> / show <topic> / lint` | Knowledge base: sourced design rules and lessons for the parts in a design |
 | `hwtool blocks list / extract / add / prove` | Reusable circuit blocks; `proven` = built and tested on a real board |

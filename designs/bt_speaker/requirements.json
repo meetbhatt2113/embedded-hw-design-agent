@@ -1,0 +1,35 @@
+{
+  "project": "bt_speaker",
+  "approved_by": "",
+  "approved_date": "",
+  "rails": {},
+  "requirements": [
+    {
+      "id": "R-01",
+      "category": "power",
+      "priority": "must",
+      "text": "What the product must do (one need)",
+      "target": "Measurable target with units, e.g. '3 W into 4 ohm at 1 % THD'",
+      "implemented_by": [],
+      "nets": [],
+      "verify": "test",
+      "evidence": "design_notes.md section that proves it",
+      "tests": [
+        "T-01"
+      ],
+      "status": "open"
+    }
+  ],
+  "tests": [
+    {
+      "id": "T-01",
+      "stage": "functional",
+      "title": "Short test name",
+      "steps": [
+        "What to do, step by step"
+      ],
+      "expect": "Pass criterion with numbers",
+      "equipment": []
+    }
+  ]
+}

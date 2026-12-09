@@ -14,6 +14,8 @@ they gave them.
 When it returns, give the user:
 - the output folder and how to open it (KiCad: open `<project>.kicad_pro`; Altium: import `<project>_protel.NET`
   or use File > Import Wizard > KiCad; OrCAD/PADS/EasyEDA: import the Protel netlist),
+- the requirements (stage 0, `requirements.json`): how many the design meets, which are open, and that a person
+  must approve them; plus `traceability.md` and the bring-up checklist `bringup_test_plan.md`,
 - the self-review result (errors/warnings left and why),
 - the "VERIFY BEFORE LAYOUT" list,
 - the next step: `/hw-layout <project>`.

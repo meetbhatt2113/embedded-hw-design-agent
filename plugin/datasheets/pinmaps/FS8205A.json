@@ -1,0 +1,31 @@
+{
+  "mpn": "FS8205A",
+  "aliases": [
+    "FS8205",
+    "8205A"
+  ],
+  "manufacturer": "Fortune Semiconductor",
+  "package": "TSSOP-8",
+  "datasheet": "https://www.lcsc.com/datasheet/lcsc_datasheet_Fortune-Semicon-FS8205A_C16052.pdf",
+  "datasheet_rev": "FS8205A-DS-12_EN Rev. 1.2, Aug 2009",
+  "source": "Section 4 'Pin Assignment' (drawing only, not text-extractable). Pin numbers cross-checked against the Hi-Sincerity 8205A datasheet pin table (same numbering); human must confirm against the drawing",
+  "pins": {
+    "1": "D",
+    "2": "S1",
+    "3": "S1",
+    "4": "G1",
+    "5": "G2",
+    "6": "S2",
+    "7": "S2",
+    "8": "D"
+  },
+  "ratings": {
+    "v_max": 20,
+    "vgs_max": 12,
+    "i_max": 6.0,
+    "rds_on_mohm_4v5": 25,
+    "theta_ja_c_per_w": 125
+  },
+  "extracted_by": "Claude (hw agent) from the manufacturer datasheet",
+  "checked_by": ""
+}

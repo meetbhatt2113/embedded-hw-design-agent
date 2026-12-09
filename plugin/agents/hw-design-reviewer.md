@@ -59,6 +59,13 @@ can misfire, e.g. a net named `PWR_LED`). Drop false positives and say why.
    imports them as A001/A002.
 6. ECO / revision review: `hwtool diff <old> <new>` lists every part, value, footprint and pin-connection
    change; check each one against the change request and review the changed area in depth.
+7. Requirements: if the design folder has `requirements.json`, run `hwtool reqs check <design folder>` and
+   `hwtool testplan <design folder>`. Then judge, not just count: does each must requirement have a target with
+   units, do the named parts really meet the target (check the calculation in design_notes.md with your own
+   numbers), is the proof right for the risk (a "review" for something only a bench test can show is a Major
+   finding), and does every test have a pass criterion a technician can measure? A missing requirements file on
+   a new design is a Minor finding ("no stage 0: targets not written down"). Report requirements the design
+   does not meet as Critical (must) or Major (should).
 
 ## Step 3 - Expert manual review (the part tools can't do)
 Learn from sources, not from memory, and leave a trail another engineer can check:

@@ -1,0 +1,30 @@
+{
+  "mpn": "TLV75733PDBVR",
+  "aliases": [
+    "TLV75733PDBV",
+    "TLV75733PDBVT",
+    "TLV75733P"
+  ],
+  "manufacturer": "Texas Instruments",
+  "package": "SOT-23-5 (DBV)",
+  "datasheet": "https://www.ti.com/lit/ds/symlink/tlv757p.pdf",
+  "datasheet_rev": "SBVS322C, revised March 2024",
+  "source": "Section 4 'Pin Configuration and Functions', Figure 4-1 (DBV) and Table 4-1 column DBV",
+  "pins": {
+    "1": "IN",
+    "2": "GND",
+    "3": "EN",
+    "4": "NC",
+    "5": "OUT"
+  },
+  "ratings": {
+    "i_max": 1.0,
+    "vin_operating_max": 5.5,
+    "dropout_mv_typ_1a": 300,
+    "dropout_mv_max_1a": 450,
+    "theta_ja_c_per_w": 100.8
+  },
+  "notes": "Input and output caps >= 1 uF nominal (effective >= 0.47 uF after derating).",
+  "extracted_by": "Claude (hw agent) from the manufacturer datasheet",
+  "checked_by": ""
+}

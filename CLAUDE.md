@@ -57,6 +57,8 @@ AI-assisted schematic creation, PCB layout planning and design review for embedd
 - Autorouting `hwtool route` (hwtool/route.py: DSN export / SES import, Freerouting run offline); power budget S035
   (hwtool/checks/budget.py, fills rail currents for S034); KiCad IPC plugin (`--ipc`); drawn wires inside schematic
   blocks (gen/kicad_sch.py `_wire_local_labels`, never merges nets); GitHub Pages site in docs/
+- Staged flow: requirements.json (stage 0) -> `hwtool reqs check` (traceability.md) -> `hwtool testplan`
+  (bringup_test_plan.md), all in hwtool/reqs.py; design_notes.md follows the stages (see hw-schematic-designer)
 
 ## Conventions
 - Run hwtool from the repo root (`hwtool ...` or `python hw.py ...`). In agents/skills write `hwtool <command>`,

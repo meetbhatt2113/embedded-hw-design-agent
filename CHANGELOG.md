@@ -1,5 +1,19 @@
 # Changelog
 
+## Unreleased
+### Added
+- Staged design flow (requirements -> schematic -> validation -> layout -> manufacturing -> test):
+  - `hwtool reqs init | check <design>`: stage 0 `requirements.json` with measurable targets, priority, proof
+    method, implementing parts/nets and linked bench tests; `check` validates it against the spec and writes
+    `traceability.md` (requirement -> parts -> proof -> test -> status).
+  - `hwtool testplan <design>`: `bringup_test_plan.md` with inspection, rail-to-GND resistance, first power-up
+    (expected voltage per rail, the regulator that makes it, its test points, current limit), programming, the
+    functional tests and requirement sign-off.
+  - `hwtool dashboard` shows requirements met / total per design.
+  - The designer writes requirements before any part is chosen and design notes in stages (Key takeaways,
+    Requirements, Architecture, Schematic, Validation, Layout, Manufacturing, Test, VERIFY, FAQ, Sources); the
+    reviewer checks the design against requirements.json.
+
 ## 0.8.0 - 2026-12-09
 ### Added
 - `hwtool route`: autorouting with Freerouting. hwtool writes the Specctra DSN itself (pads, planes, net classes

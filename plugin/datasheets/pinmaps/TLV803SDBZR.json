@@ -1,0 +1,25 @@
+{
+  "mpn": "TLV803SDBZR",
+  "aliases": [
+    "TLV803S",
+    "TLV803SDBZT",
+    "TLV803"
+  ],
+  "manufacturer": "Texas Instruments",
+  "package": "SOT-23 (DBZ) 3-pin",
+  "datasheet": "https://www.ti.com/lit/ds/symlink/tlv803.pdf",
+  "datasheet_rev": "SBVS157E, revised December 2020",
+  "source": "Page 4, section 6 'Pin Configuration and Functions', Figure 6-1 (TLV803 DBZ) and Pin Functions table column TLV803",
+  "pins": {
+    "1": "GND",
+    "2": "RESET",
+    "3": "VDD"
+  },
+  "warning": "TLV853 and TLV863 share the package with different pinouts; order TLV803S.",
+  "ratings": {
+    "v_threshold": 2.93,
+    "output": "open-drain active-low"
+  },
+  "extracted_by": "Claude (hw agent) from the manufacturer datasheet",
+  "checked_by": ""
+}

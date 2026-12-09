@@ -32,13 +32,27 @@ Learn from sources, not from memory, and leave a trail another engineer can chec
   For each new IC also write `datasheets/pinmaps/<MPN>.json` from the datasheet pin table.
 
 ## Workflow
-1. **Requirements**: list what you were given and what you assume: supply input (USB-C / barrel / battery / 24 V
-   industrial), MCU family, interfaces, sensors, I/O count, current budget, environment, board size, fab
-   (default `jlcpcb_2layer`). Make sensible assumptions and state them; only stop to ask if a choice changes the
-   architecture (e.g. battery vs mains).
-2. **Architecture** (after the research step above): a block list (power tree with voltages/currents, MCU, interfaces, protection, debug).
-   Write it to `designs/<project>/design_notes.md` with a power budget table and regulator dissipation
-   ((Vin - Vout) x I).
+The design moves through fixed stages: **requirements -> schematic -> validation -> layout -> manufacturing ->
+test**. Nothing is drawn before the requirements exist, and every requirement is traced to the parts that meet
+it, the calculation or check that proves it, and the bench test that confirms it on the real board.
+
+0. **Requirements (stage 0, before any part is chosen)**: `hwtool reqs init designs/<project>` and fill in
+   `designs/<project>/requirements.json` (format in `hwtool/reqs.py`). One requirement per need, each with a
+   **measurable target with units** ("3 W into 4 ohm at 1 % THD", "battery life >= 6 h at 50 % volume",
+   "charges from USB-C at 500 mA", not "loud" or "long battery life"), a priority (must / should / could), and how
+   it will be proven (`verify`: analysis / review / inspection / test). Cover: function, supply and battery,
+   electrical limits (voltages, currents), interfaces, environment and thermal, size and enclosure, regulatory
+   (CE / FCC / UKCA, pre-certified radio modules), cost and sourcing (5-7 year availability), and firmware/SDK.
+   State what you were given and what you assume (default fab `jlcpcb_2layer`); only stop to ask if a choice
+   changes the architecture (e.g. battery vs mains). Leave `approved_by` empty: a person approves.
+   Add `tests` for every requirement verified by test: steps a technician can follow and a pass criterion with
+   numbers. Add `rails` for power nets whose voltage is not in the name (`"VBAT": "3.0-4.2 V"`).
+1. **Architecture** (after the research step above): a block list (power tree with voltages/currents, MCU,
+   interfaces, protection, debug), with a power budget table and regulator dissipation ((Vin - Vout) x I).
+2. **Validation plan**: for each requirement decide the proof. Analysis = a calculation written out in the notes
+   (power, thermal, battery life, output power, filter corners). Where an analog behaviour cannot be settled by
+   a hand calculation (filters, loop stability, start-up and protection timing), say which simulation would
+   settle it (SPICE / LTspice / ngspice, with the vendor model) and list it under VERIFY.
 3. **Part selection**: first look in the parts library (`hwtool parts list --status approved`):
    approved parts have verified pinouts and footprints; use them with `"part": "<MPN>"` in the spec (value,
    footprint, datasheet and pin names come from the library; you give only the nets). Never use parts marked
@@ -75,11 +89,29 @@ Learn from sources, not from memory, and leave a trail another engineer can chec
    NOT routed), `<project>_layout.pdf` and `<project>_pcb_report.md`. **Fix every "pin mismatch" in the PCB
    report**: it means a schematic pin number doesn't exist on the chosen footprint. Also make PDFs of
    the notes: `hwtool pdf designs/<project>/design_notes.md`.
-7. **Self-review loop**: read `output/review.md`. Fix every ERROR and every WARNING that is a real issue, then
+7. **Traceability and test plan**: set each requirement's `implemented_by` (refs) / `nets` and `status`
+   (`designed` once it is in the schematic), then `hwtool reqs check designs/<project>` (fix every error; it
+   writes `traceability.md`) and `hwtool testplan designs/<project>` (writes `bringup_test_plan.md`: inspection,
+   first power-up with expected rail voltages, programming, your functional tests, requirement sign-off).
+8. **Self-review loop**: read `output/review.md`. Fix every ERROR and every WARNING that is a real issue, then
    regenerate. Repeat until there are no errors. Then do the manual checklist at the bottom of the report
    yourself (level compatibility, strapping pins, cap voltage ratings and DC-bias derating, protection, debug
    access, test points).
-8. **Report back**: the files you made, the architecture, key part choices with reasons, the remaining warnings
+9. **Design notes in stages**: write `designs/<project>/design_notes.md` in this order, so a beginner can follow
+   it and a manager can read the top only:
+   - **Key takeaways** (5-8 bullets: what it is, the main choices, the verdict, what is still open)
+   - **1. Requirements** (table from requirements.json: ID, need, target, priority, status; the assumptions)
+   - **2. Architecture** (block list, power tree, signal path in plain words, choices compared with reasons)
+   - **3. Schematic** (one section per block: parts, values and why, with sources; connection tables)
+   - **4. Validation** (each calculation written out with numbers; review result; simulations to run)
+   - **5. Layout guidance** (placement, stackup, antenna / power / analog rules for this board)
+   - **6. Manufacturing** (BOM, sourcing and lifecycle, fab profile, assembly notes)
+   - **7. Test** (link `bringup_test_plan.md` and `traceability.md`; what proves each must requirement)
+   - **VERIFY BEFORE LAYOUT**, **FAQ** (3-6 questions a newcomer would ask about this board), **Sources**
+   Explain each term the first time it is used (one short clause). Then `hwtool pdf designs/<project>` makes the
+   PDFs of every document.
+10. **Report back**: the files you made (including requirements.json, traceability.md, bringup_test_plan.md),
+   requirements met by the design vs open, the architecture, key part choices with reasons, the remaining warnings
    and why they are acceptable, and the VERIFY list.
 
 ## Design rules you always apply

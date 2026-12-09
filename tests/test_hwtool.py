@@ -913,6 +913,83 @@ class TestReviewWorkflow(unittest.TestCase):
             self.assertIn("clean", dashboard.to_markdown(rows, bench))
 
 
+class TestRequirements(unittest.TestCase):
+    """Stage 0 requirements, traceability and the bring-up test plan (hwtool/reqs.py)."""
+
+    def _design(self, td, reqs_data):
+        d = Path(td) / "demo"
+        d.mkdir()
+        (d / "spec.json").write_text((EX / "esp32_sensor" / "spec.json").read_text(encoding="utf-8"), encoding="utf-8")
+        if reqs_data is not None:
+            (d / "requirements.json").write_text(json.dumps(reqs_data), encoding="utf-8")
+        return d
+
+    GOOD = {"project": "demo", "approved_by": "A. Engineer", "approved_date": "2026-12-09",
+            "requirements": [
+                {"id": "R-01", "priority": "must", "text": "Runs from USB", "target": "5 V USB-C, 500 mA",
+                 "implemented_by": ["U2"], "nets": ["+3V3"], "verify": "test", "tests": ["T-01"], "status": "met"},
+                {"id": "R-02", "priority": "should", "text": "Low idle current", "target": "< 50 mA",
+                 "implemented_by": ["U1"], "verify": "analysis", "evidence": "design_notes.md power budget",
+                 "status": "designed"}],
+            "tests": [{"id": "T-01", "stage": "power", "title": "USB power", "steps": ["Plug USB"],
+                       "expect": "+3V3 = 3.3 V +-5 %"}]}
+
+    def test_clean_file_has_no_problems(self):
+        from hwtool import reqs
+        with tempfile.TemporaryDirectory() as td:
+            d = self._design(td, self.GOOD)
+            data, design = reqs.load(d)
+            self.assertEqual(reqs.check(data, design), [])
+            md = reqs.trace_markdown(data, [], d / "requirements.json")
+            self.assertIn("| R-01 | must | Runs from USB", md)
+            self.assertIn("T-01 USB power", md)
+            self.assertNotIn(str(td), md)                       # reports never carry absolute paths
+
+    def test_problems_found(self):
+        from hwtool import reqs
+        bad = json.loads(json.dumps(self.GOOD))
+        bad["approved_by"] = ""
+        bad["requirements"][0].update(implemented_by=["U99"], nets=["NO_SUCH"], tests=["T-09"])
+        bad["requirements"][1].update(verify="guess", status="not_met")
+        bad["requirements"].append(dict(bad["requirements"][1], id="R-01"))
+        with tempfile.TemporaryDirectory() as td:
+            data, design = reqs.load(self._design(td, bad))
+            msgs = [(lv, i, m) for lv, i, m in reqs.check(data, design)]
+        text = " / ".join(m for _lv, _i, m in msgs)
+        for expect in ("not approved", "parts not in the spec: U99", "nets not in the spec: NO_SUCH",
+                       "test T-09 is not defined", "verify must be one of", "duplicate requirement id",
+                       "requirement not met"):
+            self.assertIn(expect, text)
+        self.assertIn(("info", "T-01", "test is not linked to any requirement"), msgs)
+
+    def test_init_and_cli(self):
+        from hwtool.cli import main
+        with tempfile.TemporaryDirectory() as td:
+            d = self._design(td, None)
+            self.assertEqual(main(["reqs", "init", str(d)]), 0)
+            data = json.loads((d / "requirements.json").read_text(encoding="utf-8"))
+            self.assertEqual(data["project"], "esp32_sensor")
+            self.assertEqual(main(["reqs", "check", str(d)]), 0)  # template: warnings only
+            self.assertTrue((d / "traceability.md").exists())
+            (d / "requirements.json").write_text(json.dumps(self.GOOD), encoding="utf-8")
+            self.assertEqual(main(["testplan", str(d)]), 0)
+            plan = (d / "bringup_test_plan.md").read_text(encoding="utf-8")
+        self.assertIn("| 2.", plan)
+        self.assertIn("+3V3 | U2 |", plan)                      # rail, the regulator that makes it
+        self.assertIn("3.3 V", plan)
+        self.assertIn("### T-01 USB power", plan)
+        self.assertIn("Proves: R-01", plan)
+        self.assertIn("Requirement sign-off", plan)
+
+    def test_dashboard_shows_requirements(self):
+        from hwtool import dashboard
+        with tempfile.TemporaryDirectory() as td:
+            self._design(td, self.GOOD)
+            rows, _ = dashboard.build(td)
+            self.assertEqual(rows[0]["reqs"], "1/2 met")
+            self.assertIn("1/2 met", dashboard.to_markdown(rows, None))
+
+
 class TestKnowledge(unittest.TestCase):
     def test_kb_lint_clean(self):
         from hwtool import kb

@@ -1,0 +1,29 @@
+{
+  "mpn": "DW01A",
+  "aliases": [
+    "DW01",
+    "DW01-G",
+    "DW01A-G"
+  ],
+  "manufacturer": "Fortune Semiconductor / multiple second sources",
+  "package": "SOT-23-6",
+  "datasheet": "https://hmsemi.com/downfile/DW01A.PDF",
+  "datasheet_rev": "DW01 (DW01-EV) datasheet via DigiKey copy; KiCad Battery_Management:DW01A symbol agrees",
+  "source": "DW01 datasheet 'Pin Configuration' table (1 OD, 2 CS, 3 OC, 4 TD, 5 VCC, 6 GND); KiCad 8 symbol Battery_Management:DW01A identical",
+  "pins": {
+    "1": "OD",
+    "2": "CS",
+    "3": "OC",
+    "4": "TD",
+    "5": "VCC",
+    "6": "GND"
+  },
+  "warning": "Many second-source DW01A variants exist; thresholds and R1 minimum (some require >= 470 ohm) differ. Check the datasheet of the vendor you buy.",
+  "ratings": {
+    "v_overcharge": 4.3,
+    "v_overdischarge": 2.4,
+    "v_overcurrent_mv": 150
+  },
+  "extracted_by": "Claude (hw agent) from the manufacturer datasheet",
+  "checked_by": ""
+}

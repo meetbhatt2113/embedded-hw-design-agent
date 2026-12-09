@@ -17,10 +17,14 @@ The designer and the reviewer are separate agents, so the review is an independe
 Delegate to **hw-schematic-designer** (Agent tool, subagent_type `hw-schematic-designer`) with the full
 requirement. It must:
 - research first: `hwtool kb for` the parts, reuse proven blocks (`hwtool blocks list`), look up datasheets/app notes for anything new, cite sources in design_notes.md and save new findings to `knowledge/` (`hwtool kb lint` clean),
-- state its assumptions, then write `designs/<project>/design_notes.md` (architecture, power budget, part choices,
-  VERIFY list),
+- write the requirements first (stage 0): `designs/<project>/requirements.json` with measurable targets, a
+  priority and a proof method for each, plus bench tests (`hwtool reqs init`), and state its assumptions,
+- write `designs/<project>/design_notes.md` in stages (Key takeaways, 1. Requirements, 2. Architecture,
+  3. Schematic, 4. Validation, 5. Layout guidance, 6. Manufacturing, 7. Test, VERIFY, FAQ, Sources),
 - write `designs/<project>/spec.json` using datasheet pin numbers,
 - run `hwtool generate designs/<project>/spec.json` and fix its own hwtool errors,
+- trace every requirement to parts and tests: `hwtool reqs check designs/<project>` (no errors) and
+  `hwtool testplan designs/<project>`,
 - return the project name and the output folder.
 
 If the requirement leaves out something that changes the architecture (supply source, MCU family, key
@@ -29,7 +33,8 @@ interfaces), ask the user one short question first. Otherwise go ahead with stat
 ## Step 2 - Independent review
 Delegate to **hw-design-reviewer** (subagent_type `hw-design-reviewer`) with
 `designs/<project>/output/<project>.kicad_sch`, `designs/<project>/spec.json`, `design_notes.md` and the original
-requirement. Ask for a schematic review that also checks **that the design meets the requirement** (every
+requirement, plus `requirements.json` and `traceability.md`. Ask for a schematic review that also checks **that the
+design meets every requirement in requirements.json** (every
 requested feature is present, voltages and currents are adequate). It writes
 `designs/<project>/reviews/round<N>.md`.
 
@@ -52,9 +57,12 @@ order) and adjust the `.kicad_dru`. Skip this step if the user only asked for a 
 - **Files:** `.kicad_pro`/`.kicad_sch` (KiCad; Altium can import via File > Import Wizard > KiCad),
   `.kicad_pcb` (initial board: real footprints, nets, block placement, outline, GND pour; not routed),
   `_protel.NET` (Altium/PADS/OrCAD/EasyEDA), `.net`, `_bom.csv`, `.kicad_dru`, `design_notes.md`,
+  `requirements.json`, `traceability.md`, `bringup_test_plan.md` (first power-up and test checklist),
   `layout/layout_plan.md`, review reports, **plus PDFs**: `<project>_schematic.pdf`, `design_notes.pdf`,
   `layout/layout_plan.pdf`, `reviews/round<N>.pdf` (and `<board>_layout.pdf` once a `.kicad_pcb` exists).
   Before answering, run `hwtool pdf designs/<project>` to (re)create every PDF.
+- **Requirements:** how many are met by the design, which are open or need a bench test, and that a person must
+  approve `requirements.json` (approved_by) before ordering.
 - **Design summary:** the blocks and the key parts with the reason for each.
 - **Fixed during review:** a short list of the problems the review found and how each was fixed.
 - **Sources used:** the knowledge topics, datasheets and app notes the design follows (with URLs), and any new `knowledge/` files or blocks created.

@@ -25,7 +25,7 @@ from pathlib import Path
 from .checks import run_checks
 from .fab import get_profile, kicad_dru, PROFILES, DEFAULT, all_profiles
 from .parsers import load_inputs, load, FORMATS
-from .report import to_markdown, to_json
+from .report import to_markdown, to_json, display_path
 from .classify import parse_value, is_power, is_ground, kind, fmt_si
 from . import calc
 from .gen.spec import load_spec
@@ -543,6 +543,37 @@ def cmd_lesson(a):
     return 0
 
 
+def cmd_reqs(a):
+    from . import reqs
+    if a.action == "init":
+        path = reqs.init(a.target)
+        print(f"{display_path(path)}: fill in the requirements (measurable targets) and have them approved")
+        return 0
+    data, design = reqs.load(a.target)
+    problems = reqs.check(data, design)
+    folder, _spec, req_path = reqs.design_paths(a.target)
+    for lv, item, msg in problems:
+        print(f"{lv.upper():7} {item:6} {msg}")
+    s = reqs.summary(data)
+    print(f"{s['total']} requirements: {s['met']} met, {s['designed']} designed, {s['open']} open, "
+          f"{s['not_met']} not met, {s['waived']} waived")
+    out = Path(a.output) if a.output else folder / "traceability.md"
+    _out(reqs.trace_markdown(data, problems, req_path), out)
+    return 1 if any(p[0] == "error" for p in problems) else 0
+
+
+def cmd_testplan(a):
+    from . import reqs
+    folder, spec_path, req_path = reqs.design_paths(a.target)
+    if not spec_path.exists():
+        raise SystemExit(f"No spec.json in {display_path(folder)}")
+    spec, design, _errors = load_spec(spec_path)
+    data = reqs.load(a.target)[0] if req_path.exists() else None
+    out = Path(a.output) if a.output else folder / "bringup_test_plan.md"
+    _out(reqs.testplan_markdown(design, data, spec), out)
+    return 0
+
+
 def cmd_example(a):
     from importlib import resources
     text = resources.files("hwtool").joinpath("data/example_spec.json").read_text(encoding="utf-8")
@@ -771,6 +802,15 @@ def main(argv=None):
     pn.add_argument("--offline", action="store_true", help="use only local KiCad / cached libraries")
     pn.add_argument("--pinmap", help="datasheet pin map file or folder (default: datasheets/pinmaps/)")
     pn.set_defaults(fn=cmd_pins)
+    rq = sub.add_parser("reqs", help="requirements: init | check <design> (validates, writes traceability.md)")
+    rq.add_argument("action", choices=["init", "check"])
+    rq.add_argument("target", help="design folder (designs/<project>) or its requirements.json")
+    rq.add_argument("-o", "--output", help="traceability report (default <design>/traceability.md)")
+    rq.set_defaults(fn=cmd_reqs)
+    tp = sub.add_parser("testplan", help="bring-up and test plan from the spec + requirements.json")
+    tp.add_argument("target", help="design folder (designs/<project>)")
+    tp.add_argument("-o", "--output", help="default <design>/bringup_test_plan.md")
+    tp.set_defaults(fn=cmd_testplan)
     ex = sub.add_parser("example", help="print a complete reference spec.json to start a new design from")
     ex.add_argument("-o", "--output", help="write to this file instead of the screen")
     ex.set_defaults(fn=cmd_example)

@@ -1,0 +1,30 @@
+{
+  "mpn": "TPS61023DRLR",
+  "aliases": [
+    "TPS61023",
+    "TPS61023DRL"
+  ],
+  "manufacturer": "Texas Instruments",
+  "package": "SOT563 (DRL) 6-pin",
+  "datasheet": "https://www.ti.com/lit/ds/symlink/tps61023.pdf",
+  "datasheet_rev": "SLVSF14B, revised August 2020",
+  "source": "Page 3, section 5 'Pin Configuration and Functions', Figure 5-1 and Pin Functions table",
+  "pins": {
+    "1": "FB",
+    "2": "EN",
+    "3": "VIN",
+    "4": "GND",
+    "5": "SW",
+    "6": "VOUT"
+  },
+  "ratings": {
+    "vin_operating_max": 5.5,
+    "vout_max": 5.5,
+    "i_limit_valley_a": 3.7,
+    "vref_v": 0.595,
+    "i_max": 1.5
+  },
+  "extracted_by": "Claude (hw agent) from the manufacturer datasheet",
+  "checked_by": "",
+  "ratings_note": "i_max = 1.5 A at VOUT 5 V from a 1S Li-ion input (datasheet section 8.2 Typical Application); lower at VIN < 3 V"
+}

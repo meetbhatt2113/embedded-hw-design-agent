@@ -1,0 +1,23 @@
+{
+  "meta": {
+    "filename": "bt_speaker.kicad_pro",
+    "version": 1
+  },
+  "boards": [],
+  "libraries": {},
+  "sheets": [
+    [
+      "87fac432-0add-5dc2-b4a4-67a03c1d4764",
+      "Root"
+    ],
+    [
+      "22b50853-c733-58c4-8617-3e56695c620f",
+      "2. 1 USB-C 5V Input + Protection, 2 Li-ion Charger MCP73831 "
+    ],
+    [
+      "e9d604f0-2d1b-58ac-bea6-a081d26410a0",
+      "3. 5 3V3 LDO TLV75733P + Reset Supervisor, 6 MCU ESP32-WROOM"
+    ]
+  ],
+  "text_variables": {}
+}

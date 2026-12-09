@@ -1,0 +1,1821 @@
+{
+ "project": "bt_speaker",
+ "title": "Portable Bluetooth speaker, mono 3 W, 1S Li-ion, USB-C charging",
+ "rev": "A",
+ "company": "",
+ "drawn_by": "hw-schematic-designer (AI)",
+ "checked_by": "",
+ "doc_number": "BTS-001",
+ "fab": "jlcpcb_2layer",
+ "notes": "USB-C 5V (Rd 5.1k) -> PTC -> TVS -> MCP73831 charger (500 mA) -> 1S cell via DW01A/FS8205A. AN1149 load sharing (SS34 + AO3401A) -> VSYS -> slide switch P-FET -> VSYS_SW -> TLV75733P (ESP32) and TPS61023 5V boost (MAX98357A). ESP32-WROOM-32E A2DP sink -> I2S (IO26 BCK, IO27 LRCK, IO25 DATA) -> MAX98357A -> 4 ohm speaker.",
+ "rails": {
+  "+5V_AMP": {
+   "current_a": 0.75
+  },
+  "+3V3": {
+   "current_a": 0.5
+  }
+ },
+ "components": [
+  {
+   "ref": "J1",
+   "value": "USB-C receptacle (power only)",
+   "footprint": "Connector_USB:USB_C_Receptacle_HRO_TYPE-C-31-M-12",
+   "mpn": "TYPE-C-31-M-12",
+   "manufacturer": "Korean Hroparts (HRO)",
+   "lcsc": "C165948",
+   "datasheet": "https://datasheet.lcsc.com/lcsc/1811131825_Korean-Hroparts-Elec-TYPE-C-31-M-12_C165948.pdf",
+   "block": "1 USB-C 5V Input + Protection",
+   "description": "USB-C sink, 5 V only (no data: ESP32 has no USB). CC1/CC2 each 5.1k Rd to GND",
+   "pins": [
+    {
+     "num": "A1",
+     "name": "GND",
+     "net": "GND",
+     "type": "power_in"
+    },
+    {
+     "num": "B12",
+     "name": "GND",
+     "net": "GND",
+     "type": "power_in"
+    },
+    {
+     "num": "B1",
+     "name": "GND",
+     "net": "GND",
+     "type": "power_in"
+    },
+    {
+     "num": "A12",
+     "name": "GND",
+     "net": "GND",
+     "type": "power_in"
+    },
+    {
+     "num": "A4",
+     "name": "VBUS",
+     "net": "VBUS_IN",
+     "type": "power_out"
+    },
+    {
+     "num": "A9",
+     "name": "VBUS",
+     "net": "VBUS_IN",
+     "type": "power_out"
+    },
+    {
+     "num": "B4",
+     "name": "VBUS",
+     "net": "VBUS_IN",
+     "type": "power_out"
+    },
+    {
+     "num": "B9",
+     "name": "VBUS",
+     "net": "VBUS_IN",
+     "type": "power_out"
+    },
+    {
+     "num": "A5",
+     "name": "CC1",
+     "net": "USB_CC1",
+     "type": "bidirectional"
+    },
+    {
+     "num": "B5",
+     "name": "CC2",
+     "net": "USB_CC2",
+     "type": "bidirectional"
+    },
+    {
+     "num": "A6",
+     "name": "D+",
+     "net": "NC",
+     "type": "bidirectional"
+    },
+    {
+     "num": "B6",
+     "name": "D+",
+     "net": "NC",
+     "type": "bidirectional"
+    },
+    {
+     "num": "A7",
+     "name": "D-",
+     "net": "NC",
+     "type": "bidirectional"
+    },
+    {
+     "num": "B7",
+     "name": "D-",
+     "net": "NC",
+     "type": "bidirectional"
+    },
+    {
+     "num": "A8",
+     "name": "SBU1",
+     "net": "NC",
+     "type": "bidirectional"
+    },
+    {
+     "num": "B8",
+     "name": "SBU2",
+     "net": "NC",
+     "type": "bidirectional"
+    },
+    {
+     "num": "S1",
+     "name": "SHIELD",
+     "net": "GND",
+     "type": "passive"
+    }
+   ]
+  },
+  {
+   "ref": "R1",
+   "value": "5.1k",
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "mpn": "5.1k 1% 0603 thick film (generic)",
+   "description": "CC1 Rd pull-down (USB-C sink, separate per CC)",
+   "nets": [
+    "USB_CC1",
+    "GND"
+   ],
+   "block": "1 USB-C 5V Input + Protection"
+  },
+  {
+   "ref": "R2",
+   "value": "5.1k",
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "mpn": "5.1k 1% 0603 thick film (generic)",
+   "description": "CC2 Rd pull-down (USB-C sink, separate per CC)",
+   "nets": [
+    "USB_CC2",
+    "GND"
+   ],
+   "block": "1 USB-C 5V Input + Protection"
+  },
+  {
+   "ref": "F1",
+   "value": "1.5A hold PTC",
+   "footprint": "Fuse:Fuse_1206_3216Metric",
+   "mpn": "1206L150THYR",
+   "manufacturer": "Littelfuse",
+   "datasheet": "https://www.littelfuse.com/assetdocs/littelfuse-ptc-1206l-datasheet",
+   "block": "1 USB-C 5V Input + Protection",
+   "description": "Resettable fuse 1.5 A hold / 3.0 A trip, 6 V",
+   "nets": [
+    "VBUS_IN",
+    "VBUS"
+   ]
+  },
+  {
+   "ref": "D1",
+   "value": "SMAJ5.0A",
+   "footprint": "Diode_SMD:D_SMA",
+   "mpn": "SMAJ5.0A",
+   "manufacturer": "Littelfuse",
+   "datasheet": "https://www.littelfuse.com/assetdocs/littelfuse-tvs-diode-smaj-datasheet",
+   "block": "1 USB-C 5V Input + Protection",
+   "description": "VBUS TVS 5.0 V standoff at the connector, unidirectional (ESD / hot-plug surge)",
+   "pins": [
+    {
+     "num": "1",
+     "name": "K",
+     "net": "VBUS_IN",
+     "type": "passive"
+    },
+    {
+     "num": "2",
+     "name": "A",
+     "net": "GND",
+     "type": "passive"
+    }
+   ]
+  },
+  {
+   "ref": "TP1",
+   "value": "TP VBUS",
+   "footprint": "TestPoint:TestPoint_Pad_D1.5mm",
+   "mpn": "test pad (no part)",
+   "description": "Test point VBUS",
+   "block": "1 USB-C 5V Input + Protection",
+   "pins": [
+    {
+     "num": "1",
+     "name": "TP",
+     "net": "VBUS",
+     "type": "passive"
+    }
+   ]
+  },
+  {
+   "ref": "U1",
+   "value": "MCP73831-2-OT",
+   "footprint": "Package_TO_SOT_SMD:SOT-23-5",
+   "mpn": "MCP73831T-2ACI/OT",
+   "manufacturer": "Microchip",
+   "datasheet": "https://ww1.microchip.com/downloads/en/DeviceDoc/MCP73831-Family-Data-Sheet-DS20001984H.pdf",
+   "block": "2 Li-ion Charger MCP73831 (500 mA)",
+   "load_ma": 500,
+   "description": "1S Li-ion/Li-Po linear charger, 4.20 V, I = 1000/RPROG(k) mA",
+   "pins": [
+    {
+     "num": "1",
+     "name": "STAT",
+     "net": "CHG_STAT",
+     "type": "tri_state"
+    },
+    {
+     "num": "2",
+     "name": "VSS",
+     "net": "GND",
+     "type": "power_in"
+    },
+    {
+     "num": "3",
+     "name": "VBAT",
+     "net": "VBAT",
+     "type": "power_out"
+    },
+    {
+     "num": "4",
+     "name": "VDD",
+     "net": "VBUS",
+     "type": "power_in"
+    },
+    {
+     "num": "5",
+     "name": "PROG",
+     "net": "CHG_PROG",
+     "type": "input"
+    }
+   ]
+  },
+  {
+   "ref": "C1",
+   "value": "4.7uF 10V X5R",
+   "footprint": "Capacitor_SMD:C_0603_1608Metric",
+   "mpn": "4.7uF 10V X5R MLCC (generic)",
+   "description": "Charger VDD bypass (>= 4.7 uF per datasheet)",
+   "nets": [
+    "VBUS",
+    "GND"
+   ],
+   "block": "2 Li-ion Charger MCP73831 (500 mA)"
+  },
+  {
+   "ref": "C2",
+   "value": "4.7uF 10V X5R",
+   "footprint": "Capacitor_SMD:C_0603_1608Metric",
+   "mpn": "4.7uF 10V X5R MLCC (generic)",
+   "description": "Charger VBAT bypass (>= 4.7 uF, loop stability without battery)",
+   "nets": [
+    "VBAT",
+    "GND"
+   ],
+   "block": "2 Li-ion Charger MCP73831 (500 mA)"
+  },
+  {
+   "ref": "R3",
+   "value": "2k",
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "mpn": "2k 1% 0603 thick film (generic)",
+   "description": "RPROG: 1000/2k = 500 mA fast charge",
+   "nets": [
+    "CHG_PROG",
+    "GND"
+   ],
+   "block": "2 Li-ion Charger MCP73831 (500 mA)"
+  },
+  {
+   "ref": "R4",
+   "value": "1k",
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "mpn": "1k 1% 0603 thick film (generic)",
+   "description": "Red LED series R (~3 mA)",
+   "nets": [
+    "VBUS",
+    "LED_CHG_A"
+   ],
+   "block": "2 Li-ion Charger MCP73831 (500 mA)"
+  },
+  {
+   "ref": "D2",
+   "value": "LED red CHG",
+   "footprint": "LED_SMD:LED_0603_1608Metric",
+   "mpn": "KT-0603R",
+   "description": "Charging (STAT low)",
+   "block": "2 Li-ion Charger MCP73831 (500 mA)",
+   "pins": [
+    {
+     "num": "1",
+     "name": "K",
+     "net": "CHG_STAT",
+     "type": "passive"
+    },
+    {
+     "num": "2",
+     "name": "A",
+     "net": "LED_CHG_A",
+     "type": "passive"
+    }
+   ]
+  },
+  {
+   "ref": "R5",
+   "value": "1k",
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "mpn": "1k 1% 0603 thick film (generic)",
+   "description": "Green LED series R (~1.3 mA)",
+   "nets": [
+    "CHG_STAT",
+    "LED_FULL_A"
+   ],
+   "block": "2 Li-ion Charger MCP73831 (500 mA)"
+  },
+  {
+   "ref": "D3",
+   "value": "LED green FULL",
+   "footprint": "LED_SMD:LED_0603_1608Metric",
+   "mpn": "KT-0603G",
+   "description": "Charge complete (STAT high)",
+   "block": "2 Li-ion Charger MCP73831 (500 mA)",
+   "pins": [
+    {
+     "num": "1",
+     "name": "K",
+     "net": "GND",
+     "type": "passive"
+    },
+    {
+     "num": "2",
+     "name": "A",
+     "net": "LED_FULL_A",
+     "type": "passive"
+    }
+   ]
+  },
+  {
+   "ref": "J2",
+   "value": "BATTERY 1S",
+   "footprint": "Connector_JST:JST_PH_S2B-PH-K_1x02_P2.00mm_Horizontal",
+   "mpn": "S2B-PH-K-S",
+   "manufacturer": "JST",
+   "datasheet": "https://www.jst-mfg.com/product/pdf/eng/ePH.pdf",
+   "block": "3 1S Li-ion Battery + Protection (DW01A/FS8205A)",
+   "description": "1S Li-ion/Li-Po 3.7 V, >= 2000 mAh: 1 = BAT+ (red), 2 = BAT- (black). CHECK CELL POLARITY",
+   "pins": [
+    {
+     "num": "1",
+     "name": "BAT+",
+     "net": "VBAT",
+     "type": "passive"
+    },
+    {
+     "num": "2",
+     "name": "BAT-",
+     "net": "GND_BAT",
+     "type": "passive"
+    }
+   ]
+  },
+  {
+   "ref": "U2",
+   "value": "DW01A",
+   "footprint": "Package_TO_SOT_SMD:SOT-23-6",
+   "mpn": "DW01A",
+   "manufacturer": "Fortune / H&M Semi",
+   "datasheet": "https://hmsemi.com/downfile/DW01A.PDF",
+   "block": "3 1S Li-ion Battery + Protection (DW01A/FS8205A)",
+   "description": "1-cell protection: overcharge 4.3 V, overdischarge 2.4 V, overcurrent 150 mV/(2xRds) ~3 A",
+   "pins": [
+    {
+     "num": "1",
+     "name": "OD",
+     "net": "PROT_OD",
+     "type": "output"
+    },
+    {
+     "num": "2",
+     "name": "CS",
+     "net": "PROT_CS",
+     "type": "input"
+    },
+    {
+     "num": "3",
+     "name": "OC",
+     "net": "PROT_OC",
+     "type": "output"
+    },
+    {
+     "num": "4",
+     "name": "TD",
+     "net": "NC",
+     "type": "passive"
+    },
+    {
+     "num": "5",
+     "name": "VCC",
+     "net": "PROT_VCC",
+     "type": "power_in"
+    },
+    {
+     "num": "6",
+     "name": "GND",
+     "net": "GND_BAT",
+     "type": "power_in"
+    }
+   ]
+  },
+  {
+   "ref": "R6",
+   "value": "470R",
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "mpn": "470R 1% 0603 thick film (generic)",
+   "description": "DW01A VCC filter R (470-1k per DW01A sheets)",
+   "nets": [
+    "VBAT",
+    "PROT_VCC"
+   ],
+   "block": "3 1S Li-ion Battery + Protection (DW01A/FS8205A)"
+  },
+  {
+   "ref": "C3",
+   "value": "100nF 16V X7R",
+   "footprint": "Capacitor_SMD:C_0603_1608Metric",
+   "mpn": "100nF 16V X7R MLCC (generic)",
+   "description": "DW01A VCC filter C",
+   "nets": [
+    "PROT_VCC",
+    "GND_BAT"
+   ],
+   "block": "3 1S Li-ion Battery + Protection (DW01A/FS8205A)"
+  },
+  {
+   "ref": "R7",
+   "value": "1k",
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "mpn": "1k 1% 0603 thick film (generic)",
+   "description": "DW01A CS series R (charger-detect / latch-up)",
+   "nets": [
+    "PROT_CS",
+    "GND"
+   ],
+   "block": "3 1S Li-ion Battery + Protection (DW01A/FS8205A)"
+  },
+  {
+   "ref": "Q1",
+   "value": "FS8205A",
+   "footprint": "Package_SO:TSSOP-8_4.4x3mm_P0.65mm",
+   "mpn": "FS8205A",
+   "manufacturer": "Fortune Semiconductor",
+   "lcsc": "C16052",
+   "datasheet": "https://www.lcsc.com/datasheet/lcsc_datasheet_Fortune-Semicon-FS8205A_C16052.pdf",
+   "block": "3 1S Li-ion Battery + Protection (DW01A/FS8205A)",
+   "description": "Dual N-MOSFET, common drain, 20 V, 25 mohm @4.5 V: FET1 discharge (OD), FET2 charge (OC)",
+   "pins": [
+    {
+     "num": "1",
+     "name": "D",
+     "net": "PROT_D",
+     "type": "passive"
+    },
+    {
+     "num": "8",
+     "name": "D",
+     "net": "PROT_D",
+     "type": "passive"
+    },
+    {
+     "num": "2",
+     "name": "S1",
+     "net": "GND_BAT",
+     "type": "passive"
+    },
+    {
+     "num": "3",
+     "name": "S1",
+     "net": "GND_BAT",
+     "type": "passive"
+    },
+    {
+     "num": "4",
+     "name": "G1",
+     "net": "PROT_OD",
+     "type": "input"
+    },
+    {
+     "num": "5",
+     "name": "G2",
+     "net": "PROT_OC",
+     "type": "input"
+    },
+    {
+     "num": "6",
+     "name": "S2",
+     "net": "GND",
+     "type": "passive"
+    },
+    {
+     "num": "7",
+     "name": "S2",
+     "net": "GND",
+     "type": "passive"
+    }
+   ]
+  },
+  {
+   "ref": "R8",
+   "value": "470k",
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "mpn": "470k 1% 0603 thick film (generic)",
+   "description": "Battery divider top (ADC, 4.5 uA drain)",
+   "nets": [
+    "VBAT",
+    "BAT_ADC"
+   ],
+   "block": "3 1S Li-ion Battery + Protection (DW01A/FS8205A)"
+  },
+  {
+   "ref": "R9",
+   "value": "470k",
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "mpn": "470k 1% 0603 thick film (generic)",
+   "description": "Battery divider bottom (VBAT/2 -> IO34)",
+   "nets": [
+    "BAT_ADC",
+    "GND"
+   ],
+   "block": "3 1S Li-ion Battery + Protection (DW01A/FS8205A)"
+  },
+  {
+   "ref": "C4",
+   "value": "100nF 16V X7R",
+   "footprint": "Capacitor_SMD:C_0603_1608Metric",
+   "mpn": "100nF 16V X7R MLCC (generic)",
+   "description": "ADC sampling reservoir",
+   "nets": [
+    "BAT_ADC",
+    "GND"
+   ],
+   "block": "3 1S Li-ion Battery + Protection (DW01A/FS8205A)"
+  },
+  {
+   "ref": "TP2",
+   "value": "TP VBAT",
+   "footprint": "TestPoint:TestPoint_Pad_D1.5mm",
+   "mpn": "test pad (no part)",
+   "description": "Test point VBAT",
+   "block": "3 1S Li-ion Battery + Protection (DW01A/FS8205A)",
+   "pins": [
+    {
+     "num": "1",
+     "name": "TP",
+     "net": "VBAT",
+     "type": "passive"
+    }
+   ]
+  },
+  {
+   "ref": "D4",
+   "value": "SS34",
+   "footprint": "Diode_SMD:D_SMA",
+   "mpn": "SS34",
+   "manufacturer": "onsemi",
+   "datasheet": "https://www.onsemi.com/pdf/datasheet/ss34-d.pdf",
+   "block": "4 Load Sharing + Power Switch",
+   "description": "Schottky 40 V 3 A: VBUS feeds the system while USB is plugged (AN1149)",
+   "pins": [
+    {
+     "num": "1",
+     "name": "K",
+     "net": "VSYS",
+     "type": "passive"
+    },
+    {
+     "num": "2",
+     "name": "A",
+     "net": "VBUS",
+     "type": "passive"
+    }
+   ]
+  },
+  {
+   "ref": "Q2",
+   "value": "AO3401A",
+   "footprint": "Package_TO_SOT_SMD:SOT-23",
+   "mpn": "AO3401A",
+   "manufacturer": "Alpha & Omega",
+   "datasheet": "https://www.aosmd.com/res/datasheets/AO3401A.pdf",
+   "block": "4 Load Sharing + Power Switch",
+   "description": "Load-sharing P-FET: ON from battery when VBUS absent; body diode VBAT->VSYS",
+   "pins": [
+    {
+     "num": "1",
+     "name": "G",
+     "net": "VBUS",
+     "type": "passive"
+    },
+    {
+     "num": "2",
+     "name": "S",
+     "net": "VSYS",
+     "type": "passive"
+    },
+    {
+     "num": "3",
+     "name": "D",
+     "net": "VBAT",
+     "type": "passive"
+    }
+   ]
+  },
+  {
+   "ref": "R10",
+   "value": "100k",
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "mpn": "100k 1% 0603 thick film (generic)",
+   "description": "Q2 gate pull-down when USB is absent (AN1149 RPULL)",
+   "nets": [
+    "VBUS",
+    "GND"
+   ],
+   "block": "4 Load Sharing + Power Switch"
+  },
+  {
+   "ref": "C5",
+   "value": "10uF 10V X5R",
+   "footprint": "Capacitor_SMD:C_0805_2012Metric",
+   "mpn": "10uF 10V X5R MLCC (generic)",
+   "description": "VSYS bulk",
+   "nets": [
+    "VSYS",
+    "GND"
+   ],
+   "block": "4 Load Sharing + Power Switch"
+  },
+  {
+   "ref": "Q3",
+   "value": "AO3401A",
+   "footprint": "Package_TO_SOT_SMD:SOT-23",
+   "mpn": "AO3401A",
+   "manufacturer": "Alpha & Omega",
+   "datasheet": "https://www.aosmd.com/res/datasheets/AO3401A.pdf",
+   "block": "4 Load Sharing + Power Switch",
+   "description": "Main power switch, high side (gate pulled to GND by SW1 = ON)",
+   "pins": [
+    {
+     "num": "1",
+     "name": "G",
+     "net": "PWR_G",
+     "type": "passive"
+    },
+    {
+     "num": "2",
+     "name": "S",
+     "net": "VSYS",
+     "type": "passive"
+    },
+    {
+     "num": "3",
+     "name": "D",
+     "net": "VSYS_SW",
+     "type": "passive"
+    }
+   ]
+  },
+  {
+   "ref": "R11",
+   "value": "100k",
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "mpn": "100k 1% 0603 thick film (generic)",
+   "description": "Q3 gate pull-up (OFF when SW1 open)",
+   "nets": [
+    "VSYS",
+    "PWR_G"
+   ],
+   "block": "4 Load Sharing + Power Switch"
+  },
+  {
+   "ref": "SW1",
+   "value": "POWER",
+   "footprint": "Button_Switch_SMD:SW_SPDT_PCM12",
+   "mpn": "PCM12SMTR",
+   "manufacturer": "C&K",
+   "datasheet": "https://www.ckswitches.com/media/1424/pcm.pdf",
+   "block": "4 Load Sharing + Power Switch",
+   "description": "Slide power switch: 2 (common) to 1 = ON (gate to GND)",
+   "pins": [
+    {
+     "num": "1",
+     "name": "A",
+     "net": "GND",
+     "type": "passive"
+    },
+    {
+     "num": "2",
+     "name": "C",
+     "net": "PWR_G",
+     "type": "passive"
+    },
+    {
+     "num": "3",
+     "name": "B",
+     "net": "NC",
+     "type": "passive"
+    }
+   ]
+  },
+  {
+   "ref": "C6",
+   "value": "22uF 10V X5R",
+   "footprint": "Capacitor_SMD:C_0805_2012Metric",
+   "mpn": "22uF 10V X5R MLCC (generic)",
+   "description": "Switched rail bulk",
+   "nets": [
+    "VSYS_SW",
+    "GND"
+   ],
+   "block": "4 Load Sharing + Power Switch"
+  },
+  {
+   "ref": "R12",
+   "value": "100k",
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "mpn": "100k 1% 0603 thick film (generic)",
+   "description": "USB present divider top (-> IO35)",
+   "nets": [
+    "VBUS",
+    "USB_DET"
+   ],
+   "block": "4 Load Sharing + Power Switch"
+  },
+  {
+   "ref": "R13",
+   "value": "100k",
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "mpn": "100k 1% 0603 thick film (generic)",
+   "description": "USB present divider bottom",
+   "nets": [
+    "USB_DET",
+    "GND"
+   ],
+   "block": "4 Load Sharing + Power Switch"
+  },
+  {
+   "ref": "TP3",
+   "value": "TP VSYS_SW",
+   "footprint": "TestPoint:TestPoint_Pad_D1.5mm",
+   "mpn": "test pad (no part)",
+   "description": "Test point VSYS_SW",
+   "block": "4 Load Sharing + Power Switch",
+   "pins": [
+    {
+     "num": "1",
+     "name": "TP",
+     "net": "VSYS_SW",
+     "type": "passive"
+    }
+   ]
+  },
+  {
+   "ref": "TP7",
+   "value": "TP VSYS",
+   "footprint": "TestPoint:TestPoint_Pad_D1.5mm",
+   "mpn": "test pad (no part)",
+   "description": "Test point VSYS",
+   "block": "4 Load Sharing + Power Switch",
+   "pins": [
+    {
+     "num": "1",
+     "name": "TP",
+     "net": "VSYS",
+     "type": "passive"
+    }
+   ]
+  },
+  {
+   "ref": "U3",
+   "value": "TLV75733PDBV",
+   "footprint": "Package_TO_SOT_SMD:SOT-23-5",
+   "mpn": "TLV75733PDBVR",
+   "manufacturer": "Texas Instruments",
+   "datasheet": "https://www.ti.com/lit/ds/symlink/tlv757p.pdf",
+   "block": "5 3V3 LDO TLV75733P + Reset Supervisor",
+   "description": "1 A LDO 3.3 V, dropout 300 mV typ / 450 max @1 A, stable with >= 1 uF MLCC",
+   "pins": [
+    {
+     "num": "1",
+     "name": "VIN",
+     "net": "VSYS_SW",
+     "type": "power_in"
+    },
+    {
+     "num": "2",
+     "name": "GND",
+     "net": "GND",
+     "type": "power_in"
+    },
+    {
+     "num": "3",
+     "name": "EN",
+     "net": "VSYS_SW",
+     "type": "input"
+    },
+    {
+     "num": "4",
+     "name": "NC",
+     "net": "NC",
+     "type": "passive"
+    },
+    {
+     "num": "5",
+     "name": "VOUT",
+     "net": "+3V3",
+     "type": "power_out"
+    }
+   ]
+  },
+  {
+   "ref": "C7",
+   "value": "1uF 16V X7R",
+   "footprint": "Capacitor_SMD:C_0603_1608Metric",
+   "mpn": "1uF 16V X7R MLCC (generic)",
+   "description": "LDO input cap at pin 1 (>= 1 uF per TI)",
+   "nets": [
+    "VSYS_SW",
+    "GND"
+   ],
+   "block": "5 3V3 LDO TLV75733P + Reset Supervisor"
+  },
+  {
+   "ref": "C8",
+   "value": "10uF 10V X5R",
+   "footprint": "Capacitor_SMD:C_0805_2012Metric",
+   "mpn": "10uF 10V X5R MLCC (generic)",
+   "description": "LDO output cap",
+   "nets": [
+    "+3V3",
+    "GND"
+   ],
+   "block": "5 3V3 LDO TLV75733P + Reset Supervisor"
+  },
+  {
+   "ref": "U4",
+   "value": "TLV803S",
+   "footprint": "Package_TO_SOT_SMD:SOT-23",
+   "mpn": "TLV803SDBZR",
+   "manufacturer": "Texas Instruments",
+   "datasheet": "https://www.ti.com/lit/ds/symlink/tlv803.pdf",
+   "block": "5 3V3 LDO TLV75733P + Reset Supervisor",
+   "load_ma": 1,
+   "description": "Supervisor 2.93 V, open-drain RESET, 200 ms: holds ESP32 EN low",
+   "pins": [
+    {
+     "num": "1",
+     "name": "GND",
+     "net": "GND",
+     "type": "power_in"
+    },
+    {
+     "num": "2",
+     "name": "RESET",
+     "net": "EN",
+     "type": "open_collector"
+    },
+    {
+     "num": "3",
+     "name": "VDD",
+     "net": "+3V3",
+     "type": "power_in"
+    }
+   ]
+  },
+  {
+   "ref": "C9",
+   "value": "100nF 16V X7R",
+   "footprint": "Capacitor_SMD:C_0402_1005Metric",
+   "mpn": "100nF 16V X7R MLCC (generic)",
+   "description": "TLV803 VDD bypass",
+   "nets": [
+    "+3V3",
+    "GND"
+   ],
+   "block": "5 3V3 LDO TLV75733P + Reset Supervisor"
+  },
+  {
+   "ref": "TP4",
+   "value": "TP +3V3",
+   "footprint": "TestPoint:TestPoint_Pad_D1.5mm",
+   "mpn": "test pad (no part)",
+   "description": "Test point +3V3",
+   "block": "5 3V3 LDO TLV75733P + Reset Supervisor",
+   "pins": [
+    {
+     "num": "1",
+     "name": "TP",
+     "net": "+3V3",
+     "type": "passive"
+    }
+   ]
+  },
+  {
+   "ref": "U5",
+   "value": "ESP32-WROOM-32E",
+   "footprint": "RF_Module:ESP32-WROOM-32",
+   "mpn": "ESP32-WROOM-32E-N4",
+   "lcsc": "C701341",
+   "manufacturer": "Espressif",
+   "datasheet": "https://www.espressif.com/sites/default/files/documentation/esp32-wroom-32e_esp32-wroom-32ue_datasheet_en.pdf",
+   "block": "6 MCU ESP32-WROOM-32E (Classic BT A2DP sink)",
+   "load_ma": 500,
+   "description": "Dual-mode BT 4.2 BR/EDR + BLE module, 4 MB flash, PCB antenna (pin 39 = EPAD GND)",
+   "pins": [
+    {
+     "num": "1",
+     "name": "GND",
+     "net": "GND",
+     "type": "power_in"
+    },
+    {
+     "num": "2",
+     "name": "3V3",
+     "net": "+3V3",
+     "type": "power_in"
+    },
+    {
+     "num": "3",
+     "name": "EN",
+     "net": "EN",
+     "type": "input"
+    },
+    {
+     "num": "4",
+     "name": "SENSOR_VP",
+     "net": "NC",
+     "type": "input"
+    },
+    {
+     "num": "5",
+     "name": "SENSOR_VN",
+     "net": "NC",
+     "type": "input"
+    },
+    {
+     "num": "6",
+     "name": "IO34",
+     "net": "BAT_ADC",
+     "type": "input"
+    },
+    {
+     "num": "7",
+     "name": "IO35",
+     "net": "USB_DET",
+     "type": "input"
+    },
+    {
+     "num": "8",
+     "name": "IO32",
+     "net": "BTN_PLAY",
+     "type": "bidirectional"
+    },
+    {
+     "num": "9",
+     "name": "IO33",
+     "net": "BTN_VOLUP",
+     "type": "bidirectional"
+    },
+    {
+     "num": "10",
+     "name": "IO25",
+     "net": "I2S_DIN_MCU",
+     "type": "bidirectional"
+    },
+    {
+     "num": "11",
+     "name": "IO26",
+     "net": "I2S_BCLK_MCU",
+     "type": "bidirectional"
+    },
+    {
+     "num": "12",
+     "name": "IO27",
+     "net": "I2S_LRCLK_MCU",
+     "type": "bidirectional"
+    },
+    {
+     "num": "13",
+     "name": "IO14",
+     "net": "NC",
+     "type": "bidirectional"
+    },
+    {
+     "num": "14",
+     "name": "IO12",
+     "net": "NC",
+     "type": "bidirectional"
+    },
+    {
+     "num": "15",
+     "name": "GND",
+     "net": "GND",
+     "type": "power_in"
+    },
+    {
+     "num": "16",
+     "name": "IO13",
+     "net": "BTN_VOLDN",
+     "type": "bidirectional"
+    },
+    {
+     "num": "17",
+     "name": "NC",
+     "net": "NC",
+     "type": "passive"
+    },
+    {
+     "num": "18",
+     "name": "NC",
+     "net": "NC",
+     "type": "passive"
+    },
+    {
+     "num": "19",
+     "name": "NC",
+     "net": "NC",
+     "type": "passive"
+    },
+    {
+     "num": "20",
+     "name": "NC",
+     "net": "NC",
+     "type": "passive"
+    },
+    {
+     "num": "21",
+     "name": "NC",
+     "net": "NC",
+     "type": "passive"
+    },
+    {
+     "num": "22",
+     "name": "NC",
+     "net": "NC",
+     "type": "passive"
+    },
+    {
+     "num": "23",
+     "name": "IO15",
+     "net": "NC",
+     "type": "bidirectional"
+    },
+    {
+     "num": "24",
+     "name": "IO2",
+     "net": "NC",
+     "type": "bidirectional"
+    },
+    {
+     "num": "25",
+     "name": "IO0",
+     "net": "IO0",
+     "type": "bidirectional"
+    },
+    {
+     "num": "26",
+     "name": "IO4",
+     "net": "LED_STATUS",
+     "type": "bidirectional"
+    },
+    {
+     "num": "27",
+     "name": "IO16",
+     "net": "NC",
+     "type": "bidirectional"
+    },
+    {
+     "num": "28",
+     "name": "IO17",
+     "net": "NC",
+     "type": "bidirectional"
+    },
+    {
+     "num": "29",
+     "name": "IO5",
+     "net": "NC",
+     "type": "bidirectional"
+    },
+    {
+     "num": "30",
+     "name": "IO18",
+     "net": "NC",
+     "type": "bidirectional"
+    },
+    {
+     "num": "31",
+     "name": "IO19",
+     "net": "BOOST_EN",
+     "type": "bidirectional"
+    },
+    {
+     "num": "32",
+     "name": "NC",
+     "net": "NC",
+     "type": "passive"
+    },
+    {
+     "num": "33",
+     "name": "IO21",
+     "net": "AMP_SD",
+     "type": "bidirectional"
+    },
+    {
+     "num": "34",
+     "name": "RXD0",
+     "net": "ESP_RXD",
+     "type": "input"
+    },
+    {
+     "num": "35",
+     "name": "TXD0",
+     "net": "ESP_TXD",
+     "type": "output"
+    },
+    {
+     "num": "36",
+     "name": "IO22",
+     "net": "NC",
+     "type": "bidirectional"
+    },
+    {
+     "num": "37",
+     "name": "IO23",
+     "net": "NC",
+     "type": "bidirectional"
+    },
+    {
+     "num": "38",
+     "name": "GND",
+     "net": "GND",
+     "type": "power_in"
+    },
+    {
+     "num": "39",
+     "name": "GND",
+     "net": "GND",
+     "type": "power_in"
+    }
+   ]
+  },
+  {
+   "ref": "C10",
+   "value": "22uF 10V X5R",
+   "footprint": "Capacitor_SMD:C_0805_2012Metric",
+   "mpn": "22uF 10V X5R MLCC (generic)",
+   "description": "ESP32 bulk at 3V3 pin",
+   "nets": [
+    "+3V3",
+    "GND"
+   ],
+   "block": "6 MCU ESP32-WROOM-32E (Classic BT A2DP sink)"
+  },
+  {
+   "ref": "C11",
+   "value": "100nF 16V X7R",
+   "footprint": "Capacitor_SMD:C_0402_1005Metric",
+   "mpn": "100nF 16V X7R MLCC (generic)",
+   "description": "ESP32 decoupling at pin 2",
+   "nets": [
+    "+3V3",
+    "GND"
+   ],
+   "block": "6 MCU ESP32-WROOM-32E (Classic BT A2DP sink)"
+  },
+  {
+   "ref": "R14",
+   "value": "10k",
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "mpn": "10k 1% 0603 thick film (generic)",
+   "description": "EN pull-up (Espressif checklist 10k + 1uF)",
+   "nets": [
+    "+3V3",
+    "EN"
+   ],
+   "block": "6 MCU ESP32-WROOM-32E (Classic BT A2DP sink)"
+  },
+  {
+   "ref": "C12",
+   "value": "1uF 16V X7R",
+   "footprint": "Capacitor_SMD:C_0603_1608Metric",
+   "mpn": "1uF 16V X7R MLCC (generic)",
+   "description": "EN RC delay",
+   "nets": [
+    "EN",
+    "GND"
+   ],
+   "block": "6 MCU ESP32-WROOM-32E (Classic BT A2DP sink)"
+  },
+  {
+   "ref": "SW2",
+   "value": "RESET",
+   "footprint": "Button_Switch_SMD:SW_SPST_TL3342",
+   "mpn": "TL3342F160QG",
+   "manufacturer": "E-Switch",
+   "datasheet": "https://www.e-switch.com/wp-content/uploads/2022/06/TL3342.pdf",
+   "block": "6 MCU ESP32-WROOM-32E (Classic BT A2DP sink)",
+   "description": "Reset (EN to GND)",
+   "nets": [
+    "EN",
+    "GND"
+   ]
+  },
+  {
+   "ref": "R15",
+   "value": "10k",
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "mpn": "10k 1% 0603 thick film (generic)",
+   "description": "GPIO0 strap pull-up (normal boot)",
+   "nets": [
+    "+3V3",
+    "IO0"
+   ],
+   "block": "6 MCU ESP32-WROOM-32E (Classic BT A2DP sink)"
+  },
+  {
+   "ref": "SW3",
+   "value": "BOOT",
+   "footprint": "Button_Switch_SMD:SW_SPST_TL3342",
+   "mpn": "TL3342F160QG",
+   "manufacturer": "E-Switch",
+   "datasheet": "https://www.e-switch.com/wp-content/uploads/2022/06/TL3342.pdf",
+   "block": "6 MCU ESP32-WROOM-32E (Classic BT A2DP sink)",
+   "description": "Hold + press RESET = UART download mode",
+   "nets": [
+    "IO0",
+    "GND"
+   ]
+  },
+  {
+   "ref": "R16",
+   "value": "499R",
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "mpn": "499R 1% 0603 thick film (generic)",
+   "description": "U0TXD series R (Espressif checklist 499 ohm)",
+   "nets": [
+    "ESP_TXD",
+    "PROG_TXD"
+   ],
+   "block": "6 MCU ESP32-WROOM-32E (Classic BT A2DP sink)"
+  },
+  {
+   "ref": "R17",
+   "value": "499R",
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "mpn": "499R 1% 0603 thick film (generic)",
+   "description": "U0RXD series R (header protection)",
+   "nets": [
+    "PROG_RXD",
+    "ESP_RXD"
+   ],
+   "block": "6 MCU ESP32-WROOM-32E (Classic BT A2DP sink)"
+  },
+  {
+   "ref": "J3",
+   "value": "PROG (ESP-Prog)",
+   "footprint": "Connector_PinHeader_2.54mm:PinHeader_2x03_P2.54mm_Vertical",
+   "mpn": "2.54 mm 2x03 male header (generic)",
+   "block": "6 MCU ESP32-WROOM-32E (Classic BT A2DP sink)",
+   "description": "ESP-Prog PROG pinout: 1 EN, 2 VDD (NC: board self-powered), 3 TXD, 4 GND, 5 RXD, 6 IO0",
+   "pins": [
+    {
+     "num": "1",
+     "name": "ESP_EN",
+     "net": "EN",
+     "type": "passive"
+    },
+    {
+     "num": "2",
+     "name": "VDD",
+     "net": "NC",
+     "type": "passive"
+    },
+    {
+     "num": "3",
+     "name": "ESP_TXD",
+     "net": "PROG_TXD",
+     "type": "passive"
+    },
+    {
+     "num": "4",
+     "name": "GND",
+     "net": "GND",
+     "type": "passive"
+    },
+    {
+     "num": "5",
+     "name": "ESP_RXD",
+     "net": "PROG_RXD",
+     "type": "passive"
+    },
+    {
+     "num": "6",
+     "name": "ESP_IO0",
+     "net": "IO0",
+     "type": "passive"
+    }
+   ]
+  },
+  {
+   "ref": "R18",
+   "value": "10k",
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "mpn": "10k 1% 0603 thick film (generic)",
+   "description": "PLAY/PAIR pull-up (IO32, RTC GPIO: deep-sleep wake)",
+   "nets": [
+    "+3V3",
+    "BTN_PLAY"
+   ],
+   "block": "7 Buttons + Status LED"
+  },
+  {
+   "ref": "SW4",
+   "value": "PLAY/PAIR",
+   "footprint": "Button_Switch_SMD:SW_SPST_TL3342",
+   "mpn": "TL3342F160QG",
+   "manufacturer": "E-Switch",
+   "datasheet": "https://www.e-switch.com/wp-content/uploads/2022/06/TL3342.pdf",
+   "block": "7 Buttons + Status LED",
+   "description": "PLAY/PAIR button to GND (IO32), firmware debounce",
+   "nets": [
+    "BTN_PLAY",
+    "GND"
+   ]
+  },
+  {
+   "ref": "R19",
+   "value": "10k",
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "mpn": "10k 1% 0603 thick film (generic)",
+   "description": "VOL+ pull-up (IO33, RTC GPIO: deep-sleep wake)",
+   "nets": [
+    "+3V3",
+    "BTN_VOLUP"
+   ],
+   "block": "7 Buttons + Status LED"
+  },
+  {
+   "ref": "SW5",
+   "value": "VOL+",
+   "footprint": "Button_Switch_SMD:SW_SPST_TL3342",
+   "mpn": "TL3342F160QG",
+   "manufacturer": "E-Switch",
+   "datasheet": "https://www.e-switch.com/wp-content/uploads/2022/06/TL3342.pdf",
+   "block": "7 Buttons + Status LED",
+   "description": "VOL+ button to GND (IO33), firmware debounce",
+   "nets": [
+    "BTN_VOLUP",
+    "GND"
+   ]
+  },
+  {
+   "ref": "R20",
+   "value": "10k",
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "mpn": "10k 1% 0603 thick film (generic)",
+   "description": "VOL- pull-up (IO13, RTC GPIO: deep-sleep wake)",
+   "nets": [
+    "+3V3",
+    "BTN_VOLDN"
+   ],
+   "block": "7 Buttons + Status LED"
+  },
+  {
+   "ref": "SW6",
+   "value": "VOL-",
+   "footprint": "Button_Switch_SMD:SW_SPST_TL3342",
+   "mpn": "TL3342F160QG",
+   "manufacturer": "E-Switch",
+   "datasheet": "https://www.e-switch.com/wp-content/uploads/2022/06/TL3342.pdf",
+   "block": "7 Buttons + Status LED",
+   "description": "VOL- button to GND (IO13), firmware debounce",
+   "nets": [
+    "BTN_VOLDN",
+    "GND"
+   ]
+  },
+  {
+   "ref": "R21",
+   "value": "220R",
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "mpn": "220R 1% 0603 thick film (generic)",
+   "description": "Blue LED series R (~2.7 mA at Vf 2.7 V)",
+   "nets": [
+    "LED_STATUS",
+    "LED_BT_A"
+   ],
+   "block": "7 Buttons + Status LED"
+  },
+  {
+   "ref": "D5",
+   "value": "LED blue BT",
+   "footprint": "LED_SMD:LED_0603_1608Metric",
+   "mpn": "KT-0603B",
+   "description": "BT status (IO4): blink = pairing, on = connected",
+   "block": "7 Buttons + Status LED",
+   "pins": [
+    {
+     "num": "1",
+     "name": "K",
+     "net": "GND",
+     "type": "passive"
+    },
+    {
+     "num": "2",
+     "name": "A",
+     "net": "LED_BT_A",
+     "type": "passive"
+    }
+   ]
+  },
+  {
+   "ref": "U6",
+   "value": "TPS61023",
+   "footprint": "Package_TO_SOT_SMD:SOT-563",
+   "mpn": "TPS61023DRLR",
+   "manufacturer": "Texas Instruments",
+   "datasheet": "https://www.ti.com/lit/ds/symlink/tps61023.pdf",
+   "block": "8 Amp Supply 5V Boost TPS61023",
+   "load_ma": 1500,
+   "description": "Sync boost 3.7 A valley limit, VOUT = 0.595*(1+R22/R23) = 4.95 V; true disconnect in shutdown",
+   "pins": [
+    {
+     "num": "1",
+     "name": "FB",
+     "net": "BOOST_FB",
+     "type": "input"
+    },
+    {
+     "num": "2",
+     "name": "EN",
+     "net": "BOOST_EN",
+     "type": "input"
+    },
+    {
+     "num": "3",
+     "name": "VIN",
+     "net": "VSYS_SW",
+     "type": "power_in"
+    },
+    {
+     "num": "4",
+     "name": "GND",
+     "net": "GND",
+     "type": "power_in"
+    },
+    {
+     "num": "5",
+     "name": "SW",
+     "net": "BOOST_SW",
+     "type": "passive"
+    },
+    {
+     "num": "6",
+     "name": "VOUT",
+     "net": "+5V_AMP",
+     "type": "power_out"
+    }
+   ]
+  },
+  {
+   "ref": "L1",
+   "value": "1uH 9A",
+   "footprint": "Inductor_SMD:L_Wuerth_MAPI-4030",
+   "mpn": "74438357010",
+   "manufacturer": "Wurth Elektronik",
+   "datasheet": "https://www.we-online.com/components/products/datasheet/74438357010.pdf",
+   "block": "8 Amp Supply 5V Boost TPS61023",
+   "description": "Boost inductor (TI table 8-2), Isat > 3.7 A valley + ripple",
+   "nets": [
+    "VSYS_SW",
+    "BOOST_SW"
+   ]
+  },
+  {
+   "ref": "C13",
+   "value": "10uF 10V X5R",
+   "footprint": "Capacitor_SMD:C_0805_2012Metric",
+   "mpn": "10uF 10V X5R MLCC (generic)",
+   "description": "Boost input cap at VIN pin (TI fig 8-1)",
+   "nets": [
+    "VSYS_SW",
+    "GND"
+   ],
+   "block": "8 Amp Supply 5V Boost TPS61023"
+  },
+  {
+   "ref": "C14",
+   "value": "22uF 10V X5R",
+   "footprint": "Capacitor_SMD:C_0805_2012Metric",
+   "mpn": "22uF 10V X5R MLCC (generic)",
+   "description": "Boost output cap 1/2 (TI fig 8-1: 2 x 22 uF)",
+   "nets": [
+    "+5V_AMP",
+    "GND"
+   ],
+   "block": "8 Amp Supply 5V Boost TPS61023"
+  },
+  {
+   "ref": "C15",
+   "value": "22uF 10V X5R",
+   "footprint": "Capacitor_SMD:C_0805_2012Metric",
+   "mpn": "22uF 10V X5R MLCC (generic)",
+   "description": "Boost output cap 2/2",
+   "nets": [
+    "+5V_AMP",
+    "GND"
+   ],
+   "block": "8 Amp Supply 5V Boost TPS61023"
+  },
+  {
+   "ref": "R22",
+   "value": "732k",
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "mpn": "732k 1% 0603 thick film (generic)",
+   "description": "FB divider top (TI fig 8-1)",
+   "nets": [
+    "+5V_AMP",
+    "BOOST_FB"
+   ],
+   "block": "8 Amp Supply 5V Boost TPS61023"
+  },
+  {
+   "ref": "R23",
+   "value": "100k",
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "mpn": "100k 1% 0603 thick film (generic)",
+   "description": "FB divider bottom",
+   "nets": [
+    "BOOST_FB",
+    "GND"
+   ],
+   "block": "8 Amp Supply 5V Boost TPS61023"
+  },
+  {
+   "ref": "R24",
+   "value": "100k",
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "mpn": "100k 1% 0603 thick film (generic)",
+   "description": "Boost EN pull-down: amp rail off until firmware enables",
+   "nets": [
+    "BOOST_EN",
+    "GND"
+   ],
+   "block": "8 Amp Supply 5V Boost TPS61023"
+  },
+  {
+   "ref": "TP5",
+   "value": "TP +5V_AMP",
+   "footprint": "TestPoint:TestPoint_Pad_D1.5mm",
+   "mpn": "test pad (no part)",
+   "description": "Test point +5V_AMP",
+   "block": "8 Amp Supply 5V Boost TPS61023",
+   "pins": [
+    {
+     "num": "1",
+     "name": "TP",
+     "net": "+5V_AMP",
+     "type": "passive"
+    }
+   ]
+  },
+  {
+   "ref": "R25",
+   "value": "33R",
+   "footprint": "Resistor_SMD:R_0402_1005Metric",
+   "mpn": "33R 1% 0402 thick film (generic)",
+   "description": "BCLK series R (edge damping), at ESP32",
+   "nets": [
+    "I2S_BCLK_MCU",
+    "I2S_BCLK"
+   ],
+   "block": "9 I2S Class-D Amp MAX98357A + Speaker"
+  },
+  {
+   "ref": "R26",
+   "value": "33R",
+   "footprint": "Resistor_SMD:R_0402_1005Metric",
+   "mpn": "33R 1% 0402 thick film (generic)",
+   "description": "LRCLK series R, at ESP32",
+   "nets": [
+    "I2S_LRCLK_MCU",
+    "I2S_LRCLK"
+   ],
+   "block": "9 I2S Class-D Amp MAX98357A + Speaker"
+  },
+  {
+   "ref": "R27",
+   "value": "33R",
+   "footprint": "Resistor_SMD:R_0402_1005Metric",
+   "mpn": "33R 1% 0402 thick film (generic)",
+   "description": "DIN series R, at ESP32",
+   "nets": [
+    "I2S_DIN_MCU",
+    "I2S_DIN"
+   ],
+   "block": "9 I2S Class-D Amp MAX98357A + Speaker"
+  },
+  {
+   "ref": "U7",
+   "value": "MAX98357A",
+   "footprint": "Package_DFN_QFN:TQFN-16-1EP_3x3mm_P0.5mm_EP1.23x1.23mm",
+   "mpn": "MAX98357AETE+T",
+   "manufacturer": "Analog Devices (Maxim)",
+   "datasheet": "https://www.analog.com/media/en/technical-documentation/data-sheets/MAX98357A-MAX98357B.pdf",
+   "block": "9 I2S Class-D Amp MAX98357A + Speaker",
+   "load_ma": 750,
+   "description": "I2S DAC + filterless Class-D, 3.2 W @5 V 4 ohm 10% THD; gain 9 dB (GAIN_SLOT open)",
+   "pins": [
+    {
+     "num": "1",
+     "name": "DIN",
+     "net": "I2S_DIN",
+     "type": "input"
+    },
+    {
+     "num": "2",
+     "name": "GAIN_SLOT",
+     "net": "NC",
+     "type": "input"
+    },
+    {
+     "num": "3",
+     "name": "GND",
+     "net": "GND",
+     "type": "power_in"
+    },
+    {
+     "num": "4",
+     "name": "SD_MODE",
+     "net": "AMP_SDMODE",
+     "type": "input"
+    },
+    {
+     "num": "5",
+     "name": "N.C.",
+     "net": "NC",
+     "type": "passive"
+    },
+    {
+     "num": "6",
+     "name": "N.C.",
+     "net": "NC",
+     "type": "passive"
+    },
+    {
+     "num": "7",
+     "name": "VDD",
+     "net": "+5V_AMP",
+     "type": "power_in"
+    },
+    {
+     "num": "8",
+     "name": "VDD",
+     "net": "+5V_AMP",
+     "type": "power_in"
+    },
+    {
+     "num": "9",
+     "name": "OUTP",
+     "net": "SPK_P",
+     "type": "output"
+    },
+    {
+     "num": "10",
+     "name": "OUTN",
+     "net": "SPK_N",
+     "type": "output"
+    },
+    {
+     "num": "11",
+     "name": "GND",
+     "net": "GND",
+     "type": "power_in"
+    },
+    {
+     "num": "12",
+     "name": "N.C.",
+     "net": "NC",
+     "type": "passive"
+    },
+    {
+     "num": "13",
+     "name": "N.C.",
+     "net": "NC",
+     "type": "passive"
+    },
+    {
+     "num": "14",
+     "name": "LRCLK",
+     "net": "I2S_LRCLK",
+     "type": "input"
+    },
+    {
+     "num": "15",
+     "name": "GND",
+     "net": "GND",
+     "type": "power_in"
+    },
+    {
+     "num": "16",
+     "name": "BCLK",
+     "net": "I2S_BCLK",
+     "type": "input"
+    },
+    {
+     "num": "17",
+     "name": "EP",
+     "net": "GND",
+     "type": "passive"
+    }
+   ]
+  },
+  {
+   "ref": "C16",
+   "value": "10uF 10V X5R",
+   "footprint": "Capacitor_SMD:C_0805_2012Metric",
+   "mpn": "10uF 10V X5R MLCC (generic)",
+   "description": "MAX98357A VDD bulk at pins 7/8",
+   "nets": [
+    "+5V_AMP",
+    "GND"
+   ],
+   "block": "9 I2S Class-D Amp MAX98357A + Speaker"
+  },
+  {
+   "ref": "C17",
+   "value": "100nF 16V X7R",
+   "footprint": "Capacitor_SMD:C_0402_1005Metric",
+   "mpn": "100nF 16V X7R MLCC (generic)",
+   "description": "MAX98357A VDD HF bypass at pins 7/8",
+   "nets": [
+    "+5V_AMP",
+    "GND"
+   ],
+   "block": "9 I2S Class-D Amp MAX98357A + Speaker"
+  },
+  {
+   "ref": "R28",
+   "value": "634k",
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "mpn": "634k 1% 0603 thick film (generic)",
+   "description": "SD_MODE RLARGE for 3.3 V GPIO: (L+R)/2 mono; GPIO low = shutdown",
+   "nets": [
+    "AMP_SD",
+    "AMP_SDMODE"
+   ],
+   "block": "9 I2S Class-D Amp MAX98357A + Speaker"
+  },
+  {
+   "ref": "J4",
+   "value": "SPEAKER 4R",
+   "footprint": "Connector_JST:JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical",
+   "mpn": "B2B-XH-A",
+   "manufacturer": "JST",
+   "datasheet": "https://www.jst-mfg.com/product/pdf/eng/eXH.pdf",
+   "block": "9 I2S Class-D Amp MAX98357A + Speaker",
+   "description": "Speaker 4 ohm >= 5 W (e.g. Dayton Audio CE48-4): 1 = OUTP (+), 2 = OUTN (-). Neither side is GND!",
+   "pins": [
+    {
+     "num": "1",
+     "name": "SPK+",
+     "net": "SPK_P",
+     "type": "passive"
+    },
+    {
+     "num": "2",
+     "name": "SPK-",
+     "net": "SPK_N",
+     "type": "passive"
+    }
+   ]
+  },
+  {
+   "ref": "TP6",
+   "value": "TP GND",
+   "footprint": "TestPoint:TestPoint_Pad_D1.5mm",
+   "mpn": "test pad (no part)",
+   "description": "Test point GND",
+   "block": "9 I2S Class-D Amp MAX98357A + Speaker",
+   "pins": [
+    {
+     "num": "1",
+     "name": "TP",
+     "net": "GND",
+     "type": "passive"
+    }
+   ]
+  }
+ ]
+}

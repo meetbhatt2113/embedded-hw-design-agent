@@ -1,0 +1,42 @@
+{
+  "mpn": "MAX98357AETE+T",
+  "aliases": [
+    "MAX98357A",
+    "MAX98357AETE+",
+    "MAX98357AETE"
+  ],
+  "manufacturer": "Analog Devices (Maxim Integrated)",
+  "package": "16-pin TQFN 3x3 mm, EP (package code T1633+4, outline 21-0136)",
+  "datasheet": "https://www.analog.com/media/en/technical-documentation/data-sheets/MAX98357A-MAX98357B.pdf",
+  "datasheet_rev": "19-6779; Rev 7; 2/16",
+  "source": "Page 15, 'Pin Description' table, column TQFN; confirmed by 'Pin Configurations' TQFN top view",
+  "pins": {
+    "1": "DIN",
+    "2": "GAIN_SLOT",
+    "3": "GND",
+    "4": "SD_MODE",
+    "5": "N.C.",
+    "6": "N.C.",
+    "7": "VDD",
+    "8": "VDD",
+    "9": "OUTP",
+    "10": "OUTN",
+    "11": "GND",
+    "12": "N.C.",
+    "13": "N.C.",
+    "14": "LRCLK",
+    "15": "GND",
+    "16": "BCLK",
+    "17": "EP"
+  },
+  "notes": "EP (numbered 17 in the KiCad TQFN footprint) is not internally connected; connect to the ground plane for heat.",
+  "ratings": {
+    "v_max": 6.0,
+    "vdd_operating_min": 2.5,
+    "vdd_operating_max": 5.5,
+    "i_max": 1.6,
+    "theta_ja_c_per_w": 48
+  },
+  "extracted_by": "Claude (hw agent) from the manufacturer datasheet",
+  "checked_by": ""
+}
