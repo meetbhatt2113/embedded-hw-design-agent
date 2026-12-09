@@ -1,0 +1,19 @@
+{
+  "description": "12 V barrel jack feeds a regulator through a fuse with only a TVS: no reverse-polarity protection (lesson: swapped DC plug destroys the board)",
+  "inputs": [
+    "spec.json"
+  ],
+  "must_find": [
+    {
+      "rule": "S043",
+      "severity": "warning",
+      "refs": [
+        "J1"
+      ],
+      "nets": [
+        "+12V_IN"
+      ]
+    }
+  ],
+  "allow": []
+}

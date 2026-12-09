@@ -1,0 +1,108 @@
+{
+ "project": "reverse_polarity",
+ "title": "12 V barrel jack straight into the regulator (planted bug)",
+ "components": [
+  {
+   "ref": "J1",
+   "value": "Barrel_Jack",
+   "footprint": "Connector_BarrelJack:BarrelJack_Horizontal",
+   "description": "12 V DC input",
+   "pins": {
+    "1": "+12V_IN",
+    "2": "GND"
+   }
+  },
+  {
+   "ref": "F1",
+   "value": "PTC 1A",
+   "footprint": "Fuse:Fuse_1206_3216Metric",
+   "nets": [
+    "+12V_IN",
+    "+12V"
+   ]
+  },
+  {
+   "ref": "U2",
+   "value": "AMS1117-3.3",
+   "footprint": "Package_TO_SOT_SMD:SOT-223-3_TabPin2",
+   "mpn": "AMS1117-3.3",
+   "pins": [
+    {
+     "num": "1",
+     "name": "GND",
+     "net": "GND",
+     "type": "power_in"
+    },
+    {
+     "num": "2",
+     "name": "VOUT",
+     "net": "+3V3",
+     "type": "power_out"
+    },
+    {
+     "num": "3",
+     "name": "VIN",
+     "net": "+12V",
+     "type": "power_in"
+    }
+   ]
+  },
+  {
+   "ref": "C1",
+   "value": "10uF",
+   "footprint": "Capacitor_SMD:C_1206_3216Metric",
+   "description": "25 V",
+   "nets": [
+    "+12V",
+    "GND"
+   ]
+  },
+  {
+   "ref": "C2",
+   "value": "22uF",
+   "footprint": "Capacitor_SMD:C_1206_3216Metric",
+   "description": "10 V",
+   "nets": [
+    "+3V3",
+    "GND"
+   ]
+  },
+  {
+   "ref": "C3",
+   "value": "100nF",
+   "footprint": "Capacitor_SMD:C_0402_1005Metric",
+   "nets": [
+    "+3V3",
+    "GND"
+   ]
+  },
+  {
+   "ref": "D1",
+   "value": "SMAJ15A",
+   "footprint": "Diode_SMD:D_SMA",
+   "mpn": "SMAJ15A",
+   "description": "TVS only: clamps surges, does not block a reversed supply",
+   "pins": [
+    {
+     "num": "1",
+     "name": "K",
+     "net": "+12V_IN"
+    },
+    {
+     "num": "2",
+     "name": "A",
+     "net": "GND"
+    }
+   ]
+  },
+  {
+   "ref": "J2",
+   "value": "3V3 out",
+   "footprint": "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical",
+   "pins": {
+    "1": "+3V3",
+    "2": "GND"
+   }
+  }
+ ]
+}

@@ -1,5 +1,6 @@
 """Run: python -m unittest discover -s tests -v"""
 import json
+import math
 import os
 import re
 import sys
@@ -75,6 +76,193 @@ class TestGenerateRoundTrip(unittest.TestCase):
         _, d, _ = load_spec(EX / "esp32_sensor" / "spec.json")
         f = run_checks([d], FAB)
         self.assertEqual(ids(f, "error"), set(), [x.title for x in f if x.severity == "error"])
+
+
+class TestPinConflicts(unittest.TestCase):
+    """S018: drivers on different parts fight; several pins of one part on the same net do not."""
+
+    def _design(self, comps):
+        from hwtool.gen.spec import spec_to_design
+        base = [{"ref": "C1", "value": "10uF", "nets": ["VBUS", "GND"]}]
+        return spec_to_design({"project": "t", "components": base + comps})[0]
+
+    def test_one_part_with_several_power_out_pins_is_fine(self):
+        d = self._design([{"ref": "J1", "value": "USB-C", "pins": [
+            {"num": n, "name": "VBUS", "net": "VBUS", "type": "power_out"} for n in ("A4", "A9", "B4", "B9")] +
+            [{"num": "A1", "name": "GND", "net": "GND", "type": "passive"}]}])
+        self.assertNotIn("S018", ids(run_checks(d, FAB)))
+
+    def test_two_regulators_on_one_rail_are_flagged(self):
+        reg = lambda ref: {"ref": ref, "value": "LDO", "pins": [
+            {"num": "1", "name": "VIN", "net": "+12V", "type": "power_in"},
+            {"num": "2", "name": "GND", "net": "GND", "type": "power_in"},
+            {"num": "3", "name": "VOUT", "net": "VBUS", "type": "power_out"}]}
+        d = self._design([reg("U1"), reg("U2")])
+        self.assertIn("S018", ids(run_checks(d, FAB), "warning"))
+
+
+class TestNewRules(unittest.TestCase):
+    """S043 reverse polarity and S044 debug access: fire on the bench cases, stay quiet on fixed variants."""
+
+    def _spec(self, path, edit):
+        from hwtool.gen.spec import spec_to_design
+        s = json.loads((ROOT / path).read_text(encoding="utf-8"))
+        edit(s["components"])
+        return spec_to_design(s)[0]
+
+    def test_series_diode_or_pfet_clears_s043(self):
+        def diode(comps):
+            for c in comps:
+                if c["ref"] == "F1":
+                    c["nets"] = ["+12V_D", "+12V"]
+            comps.append({"ref": "D9", "value": "SS34", "footprint": "Diode_SMD:D_SMA",
+                          "pins": [{"num": "1", "name": "K", "net": "+12V_D"}, {"num": "2", "name": "A", "net": "+12V_IN"}]})
+        self.assertNotIn("S043", ids(run_checks(self._spec("bench/reverse_polarity/spec.json", diode), FAB)))
+
+        def pfet(comps):
+            for c in comps:
+                if c["ref"] == "F1":
+                    c["nets"] = ["+12V_P", "+12V"]
+            comps.append({"ref": "Q9", "value": "AO3401A", "footprint": "Package_TO_SOT_SMD:SOT-23",
+                          "pins": [{"num": "1", "name": "G", "net": "GND"}, {"num": "2", "name": "S", "net": "+12V_P"},
+                                   {"num": "3", "name": "D", "net": "+12V_IN"}]})
+        self.assertNotIn("S043", ids(run_checks(self._spec("bench/reverse_polarity/spec.json", pfet), FAB)))
+
+    def test_output_headers_are_not_supply_inputs(self):
+        for ex in ("rp2040_minimal", "stm32f103_usb", "lipo_charger_mcp73831"):   # +5V / +3V3 / VBAT headers
+            _, d, _ = load_spec(EX / ex / "spec.json")
+            self.assertNotIn("S043", ids(run_checks(d, FAB)), ex)
+
+    def test_debug_pins_left_open_is_info_and_series_resistor_counts(self):
+        def open_pins(comps):
+            comps[:] = [c for c in comps if c["ref"] != "J2"]
+            for c in comps:
+                if c["ref"] == "U1":
+                    for p in c["pins"]:
+                        if p["net"] in ("SWDIO", "SWCLK"):
+                            p["net"] = "NC"
+        fs = run_checks(self._spec("examples/stm32f103_usb/spec.json", open_pins), FAB)
+        self.assertEqual({f.severity for f in fs if f.id == "S044"}, {"info"})
+
+        def via_resistor(comps):
+            for c in comps:
+                if c["ref"] == "J2":
+                    c["pins"] = {k: ("SWDIO_H" if v == "SWDIO" else v) for k, v in c["pins"].items()}
+            comps.append({"ref": "R99", "value": "22R", "footprint": "Resistor_SMD:R_0402_1005Metric",
+                          "nets": ["SWDIO", "SWDIO_H"]})
+        self.assertNotIn("S044", ids(run_checks(self._spec("examples/stm32f103_usb/spec.json", via_resistor), FAB)))
+
+
+class TestJlcParts(unittest.TestCase):
+    CSV = ("LCSC Part,First Category,MFR.Part,Package,Library Type,Stock\n"
+           "C1,MCU,RP2040,LQFN-56,Extended,25000\n"
+           "C2,LDO,AP2112K-3.3TRG1,SOT-23-5,Basic,9000\n"
+           "C3,Flash,W25Q16JVSSIQ,SOIC-8,Extended,3\n")
+
+    def test_stock_type_and_lcsc_suggestions(self):
+        from hwtool import bomcheck
+        _, d, _ = load_spec(EX / "rp2040_minimal" / "spec.json")
+        with tempfile.TemporaryDirectory() as td:
+            f = Path(td) / "jlc.csv"
+            f.write_text(self.CSV, encoding="utf-8")
+            jlc = bomcheck.load_jlc_parts(f)
+        rows, _ = bomcheck.check(d, {}, fab="jlcpcb_2layer")
+        extended = bomcheck.check_jlc(rows, d, jlc, boards=5)
+        by = {r["mpn"]: r for r in rows}
+        self.assertEqual(extended, 2)
+        self.assertEqual(by["AP2112K-3.3TRG1"]["jlc_type"], "Basic")
+        self.assertIn("add LCSC number C2", by["AP2112K-3.3TRG1"]["issues"])
+        self.assertNotIn("no LCSC number", by["AP2112K-3.3TRG1"]["issues"])
+        self.assertIn("JLCPCB stock 3 < 5 needed", by["W25Q16JVSSIQ"]["issues"])
+        self.assertIn("not in the JLCPCB parts list", by["USBLC6-2SC6"]["issues"])
+        self.assertIn("2 Extended part(s)", bomcheck.to_markdown(d.name, rows, False, extended))
+
+    def test_unknown_columns_are_refused(self):
+        from hwtool import bomcheck
+        with tempfile.TemporaryDirectory() as td:
+            f = Path(td) / "x.csv"
+            f.write_text("a,b\n1,2\n", encoding="utf-8")
+            with self.assertRaises(SystemExit):
+                bomcheck.load_jlc_parts(f)
+
+
+class TestKicadPlugin(unittest.TestCase):
+    """The plugin runs inside KiCad; here pcbnew is replaced by a stand-in with the calls the plugin uses."""
+
+    def test_install_and_run_with_stand_in_pcbnew(self):
+        import types
+        import webbrowser
+        from hwtool.kicad_plugin import install
+        calls = {}
+        fake = types.ModuleType("pcbnew")
+        fake.ActionPlugin = type("ActionPlugin", (), {"register": lambda self: calls.setdefault("plugin", self)})
+        with tempfile.TemporaryDirectory() as td:
+            proj = Path(td) / "proj"
+            proj.mkdir()
+            (proj / "mini.kicad_pcb").write_bytes((EX / "mini_pcb" / "mini.kicad_pcb").read_bytes())
+            fake.GetBoard = lambda: types.SimpleNamespace(GetFileName=lambda: str(proj / "mini.kicad_pcb"))
+            target = install(Path(td) / "plugins")
+            self.assertTrue((target / "hwtool" / "cli.py").exists() and (target / "icon.png").exists())
+            saved = sys.modules.get("pcbnew"), webbrowser.open
+            sys.modules["pcbnew"] = fake
+            webbrowser.open = lambda url: calls.setdefault("opened", url)
+            sys.path.insert(0, str(target.parent))
+            try:
+                import importlib
+                mod = importlib.import_module("hwtool_review")
+                p = calls["plugin"]
+                p.defaults()
+                self.assertEqual(p.name, "Review with hwtool")
+                p.Run()
+            finally:
+                sys.path.remove(str(target.parent))
+                sys.modules.pop("hwtool_review", None)
+                webbrowser.open = saved[1]
+                if saved[0] is None:
+                    sys.modules.pop("pcbnew", None)
+            report = proj / "mini_hwtool_review.html"
+            self.assertTrue(report.exists())
+            self.assertIn("opened", calls)
+            self.assertIn("P001", report.read_text(encoding="utf-8"))   # planted bug in mini_pcb found
+            del mod
+
+
+class TestReportFormats(unittest.TestCase):
+    def setUp(self):
+        self.d = load(str(EX / "bad_stm32" / "bad_stm32_protel.NET"))
+        self.f = run_checks(self.d, FAB)
+
+    def test_baseline_hides_known_findings_only(self):
+        from hwtool.report import split_baseline, to_json
+        base = to_json([self.d], self.f[1:], FAB)               # the first finding is "new"
+        new, known = split_baseline(self.f, base)
+        self.assertEqual([x.id for x in new], [self.f[0].id])
+        self.assertEqual(known, len(self.f) - 1)
+        self.assertEqual(split_baseline(self.f, "not json")[1], 0)
+
+    def test_github_annotations(self):
+        from hwtool.report import to_github_annotations
+        lines = to_github_annotations([self.d], self.f).splitlines()
+        self.assertEqual(len(lines), sum(x.severity in ("error", "warning") for x in self.f))
+        self.assertTrue(lines[0].startswith("::error file="), lines[0])
+        self.assertIn("bad_stm32_protel.NET", lines[0])
+        self.assertIn("%0AFix: ", lines[0])                 # multi-line message escaped onto one line
+
+    def test_html_report_is_self_contained(self):
+        from hwtool.report import to_html
+        page = to_html([self.d], self.f, FAB)
+        self.assertTrue(page.startswith("<!DOCTYPE html>"))
+        self.assertEqual(page.count('class="f '), len(self.f))
+        self.assertNotIn("<script src", page)
+        self.assertNotIn(str(ROOT), page)
+
+    def test_per_folder_grouping(self):
+        from hwtool.cli import review_folders
+        folder = (EX / "bad_stm32").as_posix()
+        g = dict(review_folders(["a/b.kicad_sch", "a/b.kicad_pcb", "c/spec.json", "c/bom.csv", folder]))
+        self.assertEqual(g["a"], ["a"])                      # KiCad file -> whole project folder
+        self.assertEqual(g["c"], ["c/spec.json", "c/bom.csv"])
+        self.assertEqual(g[folder], [str(Path(folder))])   # a folder is reviewed as it is
 
 
 class TestBadDesign(unittest.TestCase):
@@ -223,6 +411,34 @@ class TestPCBGen(unittest.TestCase):
             self.assertEqual(netsets(back), netsets(d), "pad nets differ from schematic")
             f = run_checks([back], FAB)
             self.assertIn("P006", ids(f))  # unrouted, as expected for an initial placement
+
+    def test_ring_place_puts_each_cap_beside_its_supply_pad(self):
+        from hwtool.gen.kicad_pcb import _ring_place
+        box = (-4.0, -4.0, 4.0, 4.0)                       # 8 x 8 mm IC
+        pads = [(-3.5, -2.0, "+3V3"), (3.5, 1.0, "+3V3"), (0.0, 3.5, "+1V1")]
+        caps = [(f"C{i}", 1.6, 0.9, {"+3V3"}) for i in range(1, 3)] + [("C3", 1.6, 0.9, {"+1V1"})]
+        pos = _ring_place(box, pads, caps)
+        self.assertEqual(set(pos), {"C1", "C2", "C3"})
+        near = {c: min(math.hypot(x - px, y - py) for px, py, n in pads if n in rails)
+                for (c, _, _, rails), (x, y) in ((cap, pos[cap[0]]) for cap in caps)}
+        self.assertTrue(all(v < 2.0 for v in near.values()), near)
+        rects = [(x - .8, y - .45, x + .8, y + .45) for x, y in pos.values()]
+        for i, a in enumerate(rects):                     # no overlap with the IC or each other
+            self.assertFalse(a[2] > box[0] and a[0] < box[2] and a[3] > box[1] and a[1] < box[3])
+            for b in rects[i + 1:]:
+                self.assertFalse(a[2] > b[0] and a[0] < b[2] and a[3] > b[1] and a[1] < b[3])
+        self.assertNotIn("T", "".join("T" for x, y in _ring_place(box, [(0, -3.5, "V")], [("C", 1, 1, {"V"})],
+                                                                    forbid="T").values() if y < box[1]))
+
+    def test_crystal_is_placed_with_its_mcu(self):
+        from hwtool.gen.kicad_pcb import write_kicad_pcb
+        _, d, _ = load_spec(EX / "rp2040_minimal" / "spec.json")
+        with tempfile.TemporaryDirectory() as td:
+            pcb = Path(td) / "t.kicad_pcb"
+            write_kicad_pcb(d, pcb, download=False)
+            b = load(pcb)
+            u1, y1 = b.components["U1"], b.components["Y1"]
+            self.assertLess(math.hypot(u1.x - y1.x, u1.y - y1.y), 15.0)
 
 
 class TestGerber(unittest.TestCase):
@@ -691,6 +907,27 @@ class TestPackaging(unittest.TestCase):
 
 
 class TestReferenceExamples(unittest.TestCase):
+    REFERENCE = ("rp2040_minimal", "stm32f103_usb", "lipo_charger_mcp73831")
+
+    def test_every_reference_design_is_clean_and_matches_its_script(self):
+        import subprocess
+        for name in self.REFERENCE:
+            with self.subTest(name):
+                spec = EX / name / "spec.json"
+                _, d, errors = load_spec(spec)
+                self.assertEqual(errors, [])
+                fs = run_checks(d, FAB)
+                self.assertEqual([f.title for f in fs if f.severity in ("error", "warning")], [])
+                with tempfile.TemporaryDirectory() as td:   # spec.json is what make_spec.py writes
+                    out = Path(td) / "spec.json"
+                    r = subprocess.run([sys.executable, str(EX / name / "make_spec.py"), str(out)],
+                                       capture_output=True, text=True)
+                    if r.returncode != 0 and "not found" in r.stdout + r.stderr:
+                        self.skipTest("KiCad symbol library not available offline")
+                    self.assertEqual(r.returncode, 0, r.stderr)
+                    self.assertEqual(json.loads(out.read_text(encoding="utf-8")),
+                                     json.loads(spec.read_text(encoding="utf-8")))
+
     def test_rp2040_minimal_is_clean(self):
         _, d, errors = load_spec(EX / "rp2040_minimal" / "spec.json")
         self.assertEqual(errors, [])

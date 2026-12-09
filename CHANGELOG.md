@@ -1,5 +1,31 @@
 # Changelog
 
+## 0.7.0 - 2026-12-09
+### Added
+- KiCad plugin: `hwtool kicad-plugin` installs a "Review with hwtool" button in KiCad's PCB editor (KiCad 6-9). It
+  reviews the saved project, writes and opens an HTML report and shows the counts.
+- HTML report: `hwtool review ... -o report.html` (one file, filter by severity, search).
+- `hwtool review --baseline old.json` (only new findings), `--github` (Actions annotations), `--per-folder`.
+- GitHub Action: errors and warnings as annotations on the design files (`annotations`), `new-only` on pull
+  requests (compares with the base branch), HTML report in the artifact.
+- pre-commit hook `hwtool-review` (`.pre-commit-hooks.yaml`).
+- `hwtool bom-check --jlc-parts parts.csv --boards N`: JLCPCB stock, Basic/Extended and LCSC numbers from the parts
+  list you download (offline; JLCPCB has no public API).
+- Rules S043 (DC supply input without reverse-polarity protection) and S044 (MCU debug interface not reachable),
+  with benchmark cases `reverse_polarity` and `debug_access`.
+- Reference designs `examples/stm32f103_usb` (ST AN2586) and `examples/lipo_charger_mcp73831` (MCP73831
+  datasheet); `tools/specgen.py` reads IC pins from the KiCad symbols. A test regenerates every reference spec.
+- Release workflow: manual run publishes an existing tag to PyPI; releases are titled "hwtool v<version>".
+### Changed
+- Board generator: a crystal wired to an IC is placed with that IC; decoupling capacitors are placed around the IC,
+  each beside a supply pin of its rail (RP2040 example: caps further than 3 mm from their pin 15 -> 2), never on
+  the antenna edge of an RF module.
+- GitHub actions updated to their Node 24 versions (checkout v7, setup-python v7, upload-artifact v7,
+  download-artifact v8).
+### Fixed
+- S018 flagged several pins of one part on the same net (4x VBUS on a USB-C connector) as fighting power outputs;
+  only drivers on different parts count now.
+
 ## 0.6.2 - 2026-12-09
 ### Added
 - GitHub Action input `artifact-name` (default `hwtool-review`), so the Action can run more than once in a job.

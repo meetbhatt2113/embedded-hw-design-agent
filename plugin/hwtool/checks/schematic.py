@@ -439,12 +439,14 @@ def chk_pin_conflicts(c):
         types = [(r, p, (c.d.components[r].pins[p].type or "").split("+")[0]) for r, p in nodes]
         outs = [f"{r}.{p}" for r, p, t in types if t == "output"]
         pouts = [f"{r}.{p}" for r, p, t in types if t == "power_out"]
-        if len(outs) >= 2:
+        # pins of the same part on one net (4x VBUS on a USB-C connector, 2x VOUT on a regulator) are joined inside
+        # the part and cannot fight: only drivers on different parts count
+        if len({o.split(".")[0] for o in outs}) >= 2:
             out.append(_f("S018", "error", f"Two or more outputs drive net '{net}'",
                           f"Outputs: {', '.join(outs)}. Push-pull outputs fighting = short circuit when they disagree.",
                           "Keep one driver per net, or use open-drain/tri-state outputs.",
                           sorted({o.split('.')[0] for o in outs}), [net]))
-        if len(pouts) >= 2:
+        if len({o.split(".")[0] for o in pouts}) >= 2:
             out.append(_f("S018", "warning", f"Several power outputs on net '{net}'",
                           f"{', '.join(pouts)}. Paralleling regulators back-feeds one into the other.",
                           "Use ideal-diode / power-mux ORing, or confirm the parts support paralleling.",

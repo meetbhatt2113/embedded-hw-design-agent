@@ -1,0 +1,15 @@
+{
+  "meta": {
+    "filename": "lipo_charger_mcp73831.kicad_pro",
+    "version": 1
+  },
+  "boards": [],
+  "libraries": {},
+  "sheets": [
+    [
+      "8cfb0a2d-4008-5e64-bfbf-a0984773a108",
+      "Root"
+    ]
+  ],
+  "text_variables": {}
+}

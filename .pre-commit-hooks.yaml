@@ -1,0 +1,9 @@
+# pre-commit hook: review the hardware design folders a commit touches and block the commit on errors.
+# Use it from another repository's .pre-commit-config.yaml - see README "pre-commit".
+- id: hwtool-review
+  name: hwtool hardware design review
+  description: Review KiCad / Altium / netlist files in the commit; fails when a design has errors.
+  entry: hwtool review --per-folder --strict
+  language: python
+  files: (?i)\.(kicad_sch|kicad_pcb|kicad_pro|schdoc|pcbdoc|prjpcb|net)$
+  require_serial: true

@@ -1,0 +1,22 @@
+{
+  "description": "STM32F103 board with SWDIO/SWCLK routed nowhere: no way to program or debug it",
+  "inputs": [
+    "spec.json"
+  ],
+  "must_find": [
+    {
+      "rule": "S044",
+      "severity": "warning",
+      "refs": [
+        "U1"
+      ],
+      "nets": [
+        "SWDIO",
+        "SWCLK"
+      ]
+    }
+  ],
+  "allow": [
+    "S001"
+  ]
+}

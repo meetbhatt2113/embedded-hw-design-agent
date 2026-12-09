@@ -39,7 +39,7 @@ Learn from sources, not from memory, and leave a trail another engineer can chec
 2. **Architecture** (after the research step above): a block list (power tree with voltages/currents, MCU, interfaces, protection, debug).
    Write it to `designs/<project>/design_notes.md` with a power budget table and regulator dissipation
    ((Vin - Vout) x I).
-3. **Part selection**: first look in the company parts library (`hwtool parts list --status approved`):
+3. **Part selection**: first look in the parts library (`hwtool parts list --status approved`):
    approved parts have verified pinouts and footprints; use them with `"part": "<MPN>"` in the spec (value,
    footprint, datasheet and pin names come from the library; you give only the nets). Never use parts marked
    banned/nrnd/eol. Otherwise prefer common, in-stock, JLCPCB/LCSC-basic or second-sourced parts. Give each IC,

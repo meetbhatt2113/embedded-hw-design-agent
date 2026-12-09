@@ -13,7 +13,7 @@ None of these need you to understand the engine. Open a pull request with:
 | **A design rule** | `knowledge/<topic>.md` | The rule, and the datasheet / app-note section it comes from (see "The knowledge base" below) |
 | **A lesson from a real board** | `hwtool lesson add ...` | What failed, why, the fix; ideally a `bench/` case that reproduces it |
 | **A datasheet pin map** | `datasheets/pinmaps/<mpn>.json` | Pins copied from the datasheet table, with page number and revision |
-| **A reference design** | `examples/<board>/` | A spec whose IC pins come from datasheets or KiCad symbols (see `examples/rp2040_minimal/make_spec.py`), reviewing at 0 errors / 0 warnings, and a test |
+| **A reference design** | `examples/<board>/make_spec.py` | A script using `tools/specgen.py` (IC pins read from the KiCad symbols, see `examples/stm32f103_usb/`), reviewing at 0 errors / 0 warnings; add it to `TestReferenceExamples.REFERENCE` |
 | **A false positive or missed bug** | GitHub issue ("Tool bug" template) | The smallest design file that shows it |
 
 Issues labelled `good first issue` are a good place to start.
@@ -136,3 +136,6 @@ stored in the repository:
 3. In the GitHub repository settings, create the environment `pypi` (optionally with required reviewers).
 4. Add the repository variable `PUBLISH_PYPI` = `true` (Settings > Secrets and variables > Actions > Variables).
 After that, every pushed `v*` tag publishes that version. Until then, tags only create the GitHub release.
+
+To publish a version that was tagged before PyPI was set up: *Actions > release > Run workflow*, enter the tag
+(e.g. `v0.7.0`). It builds that tag again and uploads it to PyPI; the GitHub release is left as it is.

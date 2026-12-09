@@ -7,7 +7,7 @@ _Generated from the check code by `python tools/gen_rules_doc.py` - do not edit 
 
 | Group | Rules |
 |---|---|
-| [Schematic (S0xx)](#schematic-s0xx) | 28 |
+| [Schematic (S0xx)](#schematic-s0xx) | 30 |
 | [PCB layout (P0xx)](#pcb-layout-p0xx) | 18 |
 | [Schematic vs PCB (X0xx)](#schematic-vs-pcb-x0xx) | 3 |
 | [BOM and parts (B0xx)](#bom-and-parts-b0xx) | 8 |
@@ -47,6 +47,8 @@ Connectivity, power, interfaces and part usage, from any schematic or netlist.
 | [S040](#s040) | error/warning | ... signal(s) drive an input above its supply voltage |
 | [S041](#s041) | varies | ... strapping pin ... has a ... |
 | [S042](#s042) | info | ... rail(s) without a test point |
+| [S043](#s043) | warning | Supply input ... '...' has no reverse-polarity protection |
+| [S044](#s044) | warning/info | ... (...) debug pins are not connected |
 
 ### S001
 
@@ -381,6 +383,29 @@ Connectivity, power, interfaces and part usage, from any schematic or netlist.
 
 **Code:** `hwtool/checks/extra.py`
 
+### S043
+
+**Reports:** Supply input ... '...' has no reverse-polarity protection
+
+**Why it matters:** ... feeds '...' to the board with nothing in series that blocks a reversed supply. A swapped barrel plug or terminal wiring drives current backwards through every IC's ESD diodes and reverse-biases polarised capacitors: the board is usually destroyed.
+
+**Fix:** Add a series Schottky diode (simple, ~0.3-0.5 V drop), a P-MOSFET with gate to GND through a resistor (zener gate clamp above ~12 V), or an ideal-diode controller for high current. A TVS alone does not protect against reverse polarity at supply currents.
+
+**Code:** `hwtool/checks/extra.py`
+
+### S044
+
+**Reports:**
+
+- ... (...) debug pins are not connected
+- ... (...) debug interface has no header or test point
+
+**Why it matters:** Debug pins ... are left open: the board can only be programmed through a bootloader, and a bricked or locked part cannot be recovered.
+
+**Fix:** Bring SWDIO, SWCLK, NRST, GND and VREF to a header or test pads (Tag-Connect footprint costs no parts), even if production uses the bootloader.
+
+**Code:** `hwtool/checks/extra.py`
+
 ## PCB layout (P0xx)
 
 Fab limits, routing, placement and spacing, from a .kicad_pcb, .PcbDoc or .brd.
@@ -630,7 +655,7 @@ Part data, sourcing and the parts library.
 |---|---|---|
 | [B001](#b001) | warning | ... key part(s) without manufacturer part number |
 | [B002](#b002) | info | No ESD/TVS protection parts in the BOM |
-| [B010](#b010) | info | ... part(s) not in the company parts library |
+| [B010](#b010) | info | ... part(s) not in the parts library |
 | [B011](#b011) | error | ... banned part(s) used |
 | [B012](#b012) | warning | ... part(s) not recommended for new designs / end of life |
 | [B013](#b013) | error | ... pinout differs from the parts library (...) |
@@ -659,7 +684,7 @@ Part data, sourcing and the parts library.
 
 ### B010
 
-**Reports:** ... part(s) not in the company parts library
+**Reports:** ... part(s) not in the parts library
 
 **Fix:** Prefer library parts. For new parts: `hwtool parts import <spec.json>`, verify the pinout, then approve.
 

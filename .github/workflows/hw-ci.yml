@@ -8,10 +8,10 @@ jobs:
   check:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0            # needed to diff against the base branch
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       - name: Engine tests
@@ -26,7 +26,7 @@ jobs:
         run: python tools/review_changed.py --base origin/${{ github.base_ref || 'main' }}
       - name: Upload review reports
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: design-reviews
           path: reviews/ci/
@@ -38,7 +38,7 @@ jobs:
     # Runs this repository's reusable GitHub Action (action.yml) the way another repository would.
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Clean design passes with fail-on warning
         uses: ./
         with:

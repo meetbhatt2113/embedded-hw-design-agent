@@ -1,0 +1,13 @@
+Item,Qty,Designator,Value,Footprint,MPN,Description,DNP
+1,2,"C1, C2",4.7uF,Capacitor_SMD:C_0805_2012Metric,,"Charger input capacitor (datasheet: 4.7 uF), 10 V X5R",
+2,1,D1,LED red,LED_SMD:LED_0603_1608Metric,,Charging: on while STAT pulls low,
+3,1,D2,LED green,LED_SMD:LED_0603_1608Metric,,Charge done: on when STAT drives high (both LEDs off when STAT is hi-Z),
+4,1,D3,SMAJ5.0A,Diode_SMD:D_SMA,SMAJ5.0A,"TVS on VBUS at the connector, before the fuse (5 V standoff)",
+5,1,F1,PTC 750mA,Fuse:Fuse_1206_3216Metric,1206L075/16WR,Resettable fuse: hold above the 500 mA charge current,
+6,1,J1,USB_C_Receptacle_PowerOnly_6P,Connector_USB:USB_C_Receptacle_GCT_USB4125-xx-x-0190_6P_TopMnt_Horizontal,USB4125-GF-A,5 V input (connector pins are passive),
+7,1,J2,Battery,Connector_JST:JST_PH_B2B-PH-K_1x02_P2.00mm_Vertical,,"1-cell Li-Po with protection circuit, JST PH (check the pack's polarity!)",
+8,1,J3,Output,Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical,,"USB 5 V, battery and ground to the load board",
+9,2,"R1, R2",5.1k,Resistor_SMD:R_0402_1005Metric,,"CC1 pull-down: sink, up to 900 mA / 1.5 A from a Type-C source",
+10,1,R3,2k,Resistor_SMD:R_0402_1005Metric,,Charge current: 1000 V / 2 kohm = 500 mA,
+11,2,"R4, R5",1k,Resistor_SMD:R_0402_1005Metric,,Charge LED current limit (~3 mA),
+12,1,U1,MCP73831-2-OT,Package_TO_SOT_SMD:SOT-23-5,MCP73831T-2ACI/OT,"Linear Li-Po charger, 4.20 V; 500 mA set by R3",

@@ -1,6 +1,6 @@
 # Hardware Design Review - rp2040_minimal
 
-_Generated 2026-12-09 10:11 by hwtool 0.5.0 | fab profile: `jlcpcb_2layer`_
+_Generated 2026-12-09 11:33 by hwtool 0.7.0 | fab profile: `jlcpcb_2layer`_
 
 | Source | Format | Contents |
 |---|---|---|
@@ -16,7 +16,7 @@ _Generated 2026-12-09 10:11 by hwtool 0.5.0 | fab profile: `jlcpcb_2layer`_
 
 | # | Severity | Rule | Issue | Where |
 |---|---|---|---|---|
-| 1 | INFO | B010 | 10 part(s) not in the company parts library | J1, J2, J3, J4, SW1, U1 |
+| 1 | INFO | B010 | 10 part(s) not in the parts library | J1, J2, J3, J4, SW1, U1 |
 | 2 | INFO | B015 | 3 part(s) in the library but not yet verified | D1, F1, SW2 |
 | 3 | INFO | S006 | Crystal Y1: effective load ~11.5pF | Y1 |
 | 4 | INFO | S009 | Connector J1: 2 signal(s) without ESD protection | J1, CC1, CC2 |
@@ -28,7 +28,7 @@ _Generated 2026-12-09 10:11 by hwtool 0.5.0 | fab profile: `jlcpcb_2layer`_
 
 ## Details and fixes
 
-### 1. [INFO] B010 - 10 part(s) not in the company parts library
+### 1. [INFO] B010 - 10 part(s) not in the parts library
 - **Parts:** J1, J2, J3, J4, SW1, U1, U2, U3, U4, Y1
 - **Problem:** J1 (USB4105-GF-A), J2 (SWD), J3 (GPIO 0-15), J4 (GPIO 16-29), SW1 (BOOTSEL), U1 (RP2040), U2 (AP2112K-3.3TRG1), U3 (USBLC6-2SC6), U4 (W25Q16JVSSIQ), Y1 (ABM8-272-T3)
 - **Fix:** Prefer library parts. For new parts: `hwtool parts import <spec.json>`, verify the pinout, then approve.

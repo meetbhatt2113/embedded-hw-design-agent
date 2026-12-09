@@ -56,7 +56,7 @@ def _library_for(spec, source):
 
 
 def _expand_part(c, lib, errors):
-    """"part": "MPN" pulls value, footprint, mpn, datasheet and pin names from the company parts library."""
+    """"part": "MPN" pulls value, footprint, mpn, datasheet and pin names from the parts library (parts/library.json)."""
     if not c.get("part"):
         return c
     e = lib.get(c["part"])

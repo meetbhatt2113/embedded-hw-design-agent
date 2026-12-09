@@ -12,7 +12,7 @@ from collections import defaultdict
 
 from .. import sexpr
 from ..sexpr import Q, find, findall
-from ..classify import kind, is_ground, is_power, prefix
+from ..classify import kind, is_ground, is_power, parse_value, prefix
 from .footprints import load_footprint
 from .kicad_sch import NS
 from .spec import natural_key
@@ -108,9 +108,14 @@ def _anchor(c, k):
 
 def _groups(d, kinds):
     gnd = {n for n in d.nets if is_ground(n)}
-    anchors = [r for r, c in d.components.items() if _anchor(c, kinds[r])]
     sig_nets = {r: {n for n in d.comp_nets(r) if n not in gnd and not is_power(n)} for r in d.components}
     pwr_nets = {r: {n for n in d.comp_nets(r) if is_power(n)} for r in d.components}
+    ics = [r for r in d.components if kinds[r] == "ic"]
+
+    def crystal_of_ic(r):  # a crystal wired to an IC's oscillator pins belongs next to that IC, not in its own block
+        return kinds[r] == "crystal" and any(sig_nets[r] & sig_nets[i] for i in ics)
+
+    anchors = [r for r, c in d.components.items() if _anchor(c, kinds[r]) and not crystal_of_ic(r)]
     groups = {a: [a] for a in anchors}
     rest = [r for r in d.components if r not in groups]
 
@@ -122,9 +127,14 @@ def _groups(d, kinds):
                     score[a] += len(sig_nets[r] & sig_nets[m]) * 3
             if pass_caps and not any(score.values()) and kinds[r] == "capacitor":
                 for a in groups:
-                    if kinds[a] == "ic":  # decoupling: prefer the load IC over the regulator feeding the rail
+                    rails = pwr_nets[r] & pwr_nets[a]
+                    if kinds[a] == "ic" and rails:
+                        # decoupling: one cap per supply pin, so the IC with the most still-uncovered supply pins on
+                        # this rail gets it; the regulator feeding the rail comes after the load ICs
+                        pins = sum(1 for p in d.components[a].pins.values() if p.net in rails)
+                        have = sum(1 for m in groups[a] if kinds[m] == "capacitor" and pwr_nets[m] & rails)
                         reg = bool(re.search(REG_HINT, d.components[a].value, re.I))
-                        score[a] += len(pwr_nets[r] & pwr_nets[a]) * (1 if reg else 2)
+                        score[a] += 1 + max(0, pins - have) * (1 if reg else 4)
             if any(score.values()):
                 best = max(score, key=lambda a: (score[a], -len(groups[a])))
                 groups[best].append(r)
@@ -140,6 +150,51 @@ def _groups(d, kinds):
     for r in rest:  # leftovers become their own blocks
         groups[r] = [r]
     return groups
+
+
+def _ring_place(abox, supply_pads, caps, gap=0.2, forbid=""):
+    """Decoupling caps around an IC, each beside a supply pad on its rail (one cap per pad while pads last).
+
+    abox: IC courtyard box; supply_pads: [(x, y, net)] in IC footprint coordinates; caps: [(ref, w, h, rails)],
+    most important first. -> {ref: (cx, cy)} cap centres in IC footprint coordinates."""
+    ax0, ay0, ax1, ay1 = abox
+    rects = [abox]
+    used, out = defaultdict(int), {}
+
+    def free(r):
+        return all(r[2] <= o[0] or r[0] >= o[2] or r[3] <= o[1] or r[1] >= o[3] for o in rects)
+
+    for ref, w, h, rails in caps:
+        pads = [p for p in supply_pads if p[2] in rails]
+        if not pads:
+            continue
+        px, py, _ = min(pads, key=lambda p: used[p])  # least-used supply pad on this rail
+        used[(px, py, _)] += 1
+        edge = min(e for e in ((px - ax0, "L"), (ax1 - px, "R"), (py - ay0, "T"), (ay1 - py, "B"))
+                   if e[1] not in forbid)[1]
+        step = (h if edge in "LR" else w) + 0.15
+        done = False
+        for ring in range(3):
+            out_off = ring * ((w if edge in "LR" else h) + gap)
+            for k in range(25):
+                slide = step * ((k + 1) // 2) * (1 if k % 2 else -1)
+                if edge == "L":
+                    cx, cy = ax0 - gap - w / 2 - out_off, py + slide
+                elif edge == "R":
+                    cx, cy = ax1 + gap + w / 2 + out_off, py + slide
+                elif edge == "T":
+                    cx, cy = px + slide, ay0 - gap - h / 2 - out_off
+                else:
+                    cx, cy = px + slide, ay1 + gap + h / 2 + out_off
+                r = (cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2)
+                if free(r):
+                    rects.append(r)
+                    out[ref] = (cx, cy)
+                    done = True
+                    break
+            if done:
+                break
+    return out
 
 
 def _pack(items, max_w, gap=GAP):
@@ -219,15 +274,41 @@ def write_kicad_pcb(d, path, extra_dirs=(), download=True, board_w=None):
     blocks = []
     for a, members in groups.items():
         members = [a] + sorted((m for m in members if m != a), key=lambda m: (
-            kinds[m] != "capacitor", -(boxes[m][2] - boxes[m][0]) * (boxes[m][3] - boxes[m][1])))
-        aw, ah = boxes[a][2] - boxes[a][0], boxes[a][3] - boxes[a][1]
-        items = [(m, boxes[m][2] - boxes[m][0], boxes[m][3] - boxes[m][1]) for m in members[1:]]
-        # support parts go in rows directly below the anchor (decoupling caps first = closest)
-        sub, sw, sh = _pack(items, max(aw, 20.0)) if items else ({}, 0.0, 0.0)
-        local = {a: (max(0.0, (sw - aw) / 2), 0.0)}
+            {"crystal": 0, "capacitor": 1}.get(kinds[m], 2), -(boxes[m][2] - boxes[m][0]) * (boxes[m][3] - boxes[m][1])))
+        ax0, ay0, ax1, ay1 = boxes[a]
+        ring = {}
+        if kinds[a] == "ic":  # decoupling caps go around the IC, each at a supply pin of its rail
+            gnd = {n for n in d.nets if is_ground(n)}
+            comp = d.components[a]
+            supply = []
+            for pad in findall(fps[a], "pad"):
+                pin, at = comp.pins.get(str(pad[1])), find(pad, "at")
+                if pin is not None and at and pin.net and is_power(pin.net) and pin.net not in gnd:
+                    supply.append((_f(at[1]), _f(at[2]), pin.net))
+            caps = []
+            for m in members[1:]:
+                nets = set(d.comp_nets(m))
+                rails = nets & {p[2] for p in supply}
+                if kinds[m] == "capacitor" and rails and nets & gnd:
+                    caps.append((m, boxes[m][2] - boxes[m][0], boxes[m][3] - boxes[m][1], rails))
+            # small caps (high-frequency decoupling) get the closest spots
+            caps.sort(key=lambda t: parse_value(d.components[t[0]].value) or 1.0)
+            # RF modules: nothing on the top edge, which goes to the board edge with the antenna
+            ring = _ring_place(boxes[a], supply, caps, forbid="T" if a in rf_body or RF_RE.search(
+                f"{comp.footprint} {comp.value}") else "")
+        xs = [ax0, ax1] + [cx + s_ * (boxes[m][2] - boxes[m][0]) / 2 for m, (cx, cy) in ring.items() for s_ in (-1, 1)]
+        ys = [ay0, ay1] + [cy + s_ * (boxes[m][3] - boxes[m][1]) / 2 for m, (cx, cy) in ring.items() for s_ in (-1, 1)]
+        rx0, ry0, rw, rh = min(xs), min(ys), max(xs) - min(xs), max(ys) - min(ys)
+        items = [(m, boxes[m][2] - boxes[m][0], boxes[m][3] - boxes[m][1]) for m in members[1:] if m not in ring]
+        # other support parts go in rows directly below (crystal first, then remaining caps = closest)
+        sub, sw, sh = _pack(items, max(rw, 20.0)) if items else ({}, 0.0, 0.0)
+        off = max(0.0, (sw - rw) / 2)
+        local = {a: (off + ax0 - rx0, ay0 - ry0)}
+        for m, (cx, cy) in ring.items():
+            local[m] = (off + cx - (boxes[m][2] - boxes[m][0]) / 2 - rx0, cy - (boxes[m][3] - boxes[m][1]) / 2 - ry0)
         for m, (lx, ly) in sub.items():
-            local[m] = (lx, ah + GAP + ly)
-        blocks.append((a, local, max(aw, sw), ah + (GAP + sh if items else 0.0)))
+            local[m] = (lx, rh + GAP + ly)
+        blocks.append((a, local, max(rw, sw), rh + (GAP + sh if items else 0.0)))
 
     def block_rank(b):
         a = b[0]

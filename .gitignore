@@ -24,3 +24,6 @@ _autosave-*
 
 # CI output (regenerated on every run by tools/review_changed.py)
 reviews/ci/
+
+# Report written next to the board by the KiCad plugin
+*_hwtool_review.html

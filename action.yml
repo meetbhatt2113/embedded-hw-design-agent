@@ -24,6 +24,12 @@ inputs:
   artifact-name:
     description: 'Name of the uploaded report artifact. Give each use a different name when the Action runs more than once in a job.'
     default: hwtool-review
+  annotations:
+    description: 'Show errors and warnings as annotations on the design files (run page and the pull request''s Files tab).'
+    default: "true"
+  new-only:
+    description: 'On pull requests, report (and fail on) only findings that are not already on the base branch.'
+    default: "false"
 
 outputs:
   errors:
@@ -39,7 +45,7 @@ outputs:
 runs:
   using: composite
   steps:
-    - uses: actions/setup-python@v5
+    - uses: actions/setup-python@v7
       with:
         python-version: ${{ inputs.python-version }}
 
@@ -47,19 +53,46 @@ runs:
       shell: bash
       run: python -m pip install --quiet "${{ github.action_path }}"
 
+    - name: Review the base branch (new-only)
+      if: inputs.new-only == 'true' && github.event_name == 'pull_request'
+      shell: bash
+      env:
+        HW_PATHS: ${{ inputs.path }}
+        HW_FAB: ${{ inputs.fab }}
+        BASE_SHA: ${{ github.event.pull_request.base.sha }}
+      run: |
+        set -f
+        echo '{"findings": []}' > hwtool-baseline.json
+        git fetch --no-tags --depth=1 origin "$BASE_SHA"
+        base="$RUNNER_TEMP/hwtool-base"
+        git worktree add --detach "$base" "$BASE_SHA"
+        args=()
+        for p in $HW_PATHS; do [ -e "$base/$p" ] && args+=("$p"); done   # paths new in this PR have no baseline
+        fab=()
+        [ -n "$HW_FAB" ] && fab=(--fab "$HW_FAB")
+        if [ ${#args[@]} -gt 0 ]; then
+          (cd "$base" && hwtool review "${args[@]}" "${fab[@]}" --json > "$GITHUB_WORKSPACE/hwtool-baseline.json") ||
+            echo '{"findings": []}' > hwtool-baseline.json
+        fi
+        git worktree remove --force "$base"
+
     - name: Review
       id: review
       shell: bash
       env:
         HW_PATHS: ${{ inputs.path }}
         HW_FAB: ${{ inputs.fab }}
+        HW_ANNOTATE: ${{ inputs.annotations }}
       run: |
         set -f                                 # no globbing; paths are split on spaces only
         args=($HW_PATHS)
         fab=()
         [ -n "$HW_FAB" ] && fab=(--fab "$HW_FAB")
+        [ -f hwtool-baseline.json ] && fab+=(--baseline hwtool-baseline.json)
         hwtool review "${args[@]}" "${fab[@]}" -o hwtool-review.md
         hwtool review "${args[@]}" "${fab[@]}" --json > hwtool-review.json
+        hwtool review "${args[@]}" "${fab[@]}" -o hwtool-review.html
+        if [ "$HW_ANNOTATE" = "true" ]; then hwtool review "${args[@]}" "${fab[@]}" --github; fi
         python - <<'EOF' >> "$GITHUB_OUTPUT"
         import json
         f = json.load(open("hwtool-review.json", encoding="utf-8"))["findings"]
@@ -88,11 +121,12 @@ runs:
 
     - name: Upload report
       if: always()
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@v7
       with:
         name: ${{ inputs.artifact-name }}
         path: |
           hwtool-review.md
+          hwtool-review.html
           hwtool-review.json
         if-no-files-found: ignore
 

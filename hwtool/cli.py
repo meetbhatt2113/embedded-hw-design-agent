@@ -59,14 +59,57 @@ def review_designs(designs, inputs, fab_name=None, config_file=None, reports=Non
     return active, waived, fab, cfg
 
 
+def review_folders(inputs):
+    """--per-folder: group the inputs by folder -> [(label, [inputs to review together])].
+
+    A KiCad / Altium file stands for its whole project folder (schematic and board are cross-checked); other files
+    (spec.json, netlists, BOMs) are reviewed together with the other given files of the same folder."""
+    groups = {}
+    for raw in inputs:
+        p = Path(raw)
+        if p.is_dir() or p.suffix.lower() == ".prjpcb":
+            groups.setdefault(p, {"whole": True, "files": []})["whole"] = True
+            continue
+        g = groups.setdefault(p.parent, {"whole": False, "files": []})
+        if p.suffix.lower() in (".kicad_sch", ".kicad_pcb", ".kicad_pro", ".schdoc", ".pcbdoc"):
+            g["whole"] = True
+        g["files"].append(str(raw))
+    return [(folder.as_posix(), [str(folder)] if g["whole"] else g["files"]) for folder, g in groups.items()]
+
+
 def cmd_review(a):
+    if getattr(a, "per_folder", False):
+        if a.output:
+            raise SystemExit("--per-folder writes to the console; leave out -o")
+        rc = 0
+        for label, group in review_folders(a.inputs):
+            print(f"\n=== {label}", file=sys.stderr)
+            sub = argparse.Namespace(**dict(vars(a), inputs=group, per_folder=False))
+            rc = max(rc, cmd_review(sub))
+        return rc
+    from .report import split_baseline, to_github_annotations, to_html
     designs = load_inputs(a.inputs, use_cli=not a.no_cli)
     findings, waived, fab, cfg = review_designs(designs, a.inputs, a.fab, a.config, a.report)
     signoff = cfg.get("signoff")
-    _out(to_json(designs, findings, fab, waived, signoff) if a.json else
-         to_markdown(designs, findings, fab, waived=waived, signoff=signoff), a.output)
+    known = 0
+    if a.baseline:
+        base = Path(a.baseline)
+        findings, known = split_baseline(findings, base.read_text(encoding="utf-8") if base.exists() else "{}")
+    if a.json:
+        text = to_json(designs, findings, fab, waived, signoff)
+    elif a.output and a.output.lower().endswith((".html", ".htm")):
+        text = to_html(designs, findings, fab, waived=waived, signoff=signoff)
+    else:
+        text = to_markdown(designs, findings, fab, waived=waived, signoff=signoff)
+        if a.baseline:
+            text = text.replace("\n## Summary", f"\n_Only findings that are new compared with the baseline: {known} "
+                                f"earlier finding(s) not shown._\n\n## Summary", 1)
+    if a.github:
+        print(to_github_annotations(designs, findings))
+    if a.output or not a.github:
+        _out(text, a.output)
     c = Counter(f.severity for f in findings)
-    extra = f", {len(waived)} waived" if waived else ""
+    extra = (f", {len(waived)} waived" if waived else "") + (f", {known} already in the baseline" if a.baseline else "")
     print(f"\n{c['error']} error(s), {c['warning']} warning(s), {c['info']} info{extra}", file=sys.stderr)
     return 1 if (a.strict and c["error"]) else 0
 
@@ -351,7 +394,11 @@ def cmd_bomcheck(a):
     cfg = cfgmod.load([a.input])
     fab = a.fab or cfg.get("fab") or "jlcpcb_2layer"
     rows, problems = bomcheck.check(d, cfg, online=a.online, fab=fab)
-    _out(bomcheck.to_markdown(d.name, rows, a.online), a.output)
+    extended = None
+    if a.jlc_parts:
+        extended = bomcheck.check_jlc(rows, d, bomcheck.load_jlc_parts(a.jlc_parts), a.boards)
+        problems = [r for r in rows if r["issues"]]
+    _out(bomcheck.to_markdown(d.name, rows, a.online, extended), a.output)
     print(f"\n{len(rows)} BOM line(s), {len(problems)} with sourcing issues", file=sys.stderr)
     return 0
 
@@ -541,12 +588,17 @@ def main(argv=None):
     r = sub.add_parser("review", help="review schematic / netlist / PCB / BOM files")
     r.add_argument("inputs", nargs="+")
     r.add_argument("--fab", default=None, help="fab profile (hwtool formats lists them)")
-    r.add_argument("-o", "--output")
+    r.add_argument("-o", "--output", help="report file: .md (default) or .html")
     r.add_argument("--json", action="store_true")
     r.add_argument("--strict", action="store_true", help="exit 1 if errors")
     r.add_argument("--no-cli", action="store_true", help="don't use kicad-cli even if installed")
     r.add_argument("--config", help="hwtool.json to use (default: searched upwards from the inputs)")
     r.add_argument("--report", action="append", help="Altium DRC/ERC report to include (also found automatically)")
+    r.add_argument("--baseline", help="JSON of an earlier review (--json): report only findings that are new")
+    r.add_argument("--github", action="store_true",
+                   help="print GitHub Actions annotations (errors/warnings shown on the design files)")
+    r.add_argument("--per-folder", action="store_true",
+                   help="review each input's folder separately (for pre-commit / many changed files)")
     r.set_defaults(fn=cmd_review)
     wv = sub.add_parser("waive", help="accept a finding with a reason: adds a waiver to <folder>/hwtool.json")
     wv.add_argument("folder", help="design folder (or a hwtool.json path)")
@@ -611,7 +663,7 @@ def main(argv=None):
     gb.set_defaults(fn=cmd_gerber)
     f = sub.add_parser("formats", help="list supported file formats")
     f.set_defaults(fn=cmd_formats)
-    pa = sub.add_parser("parts", help="company parts library: list | show MPN | import spec.json/design | approve MPN")
+    pa = sub.add_parser("parts", help="parts library: list | show MPN | import spec.json/design | approve MPN")
     pa.add_argument("action", choices=["list", "show", "import", "approve"])
     pa.add_argument("target", nargs="?", help="MPN (show/approve) or spec.json / design file (import)")
     pa.add_argument("--status", help="list only this status (approved, unverified, nrnd, eol, banned)")
@@ -669,6 +721,8 @@ def main(argv=None):
     bc.add_argument("input", help="spec.json, schematic, netlist or BOM")
     bc.add_argument("--online", action="store_true", help="query Mouser (needs MOUSER_API_KEY; sends MPNs only)")
     bc.add_argument("--fab", help="fab profile (jlcpcb* also checks LCSC numbers)")
+    bc.add_argument("--jlc-parts", help="JLCPCB parts list saved as CSV: in stock? Basic or Extended? (offline)")
+    bc.add_argument("--boards", type=int, default=1, help="boards to build, for the stock check (default 1)")
     bc.add_argument("-o", "--output")
     bc.set_defaults(fn=cmd_bomcheck)
     be = sub.add_parser("bench", help="measure the reviewer on the benchmark cases (default: repo bench/)")
@@ -684,5 +738,9 @@ def main(argv=None):
     ex.set_defaults(fn=cmd_example)
     dr = sub.add_parser("doctor", help="check the installation (Python, KiCad, footprint cache) and self-test")
     dr.set_defaults(fn=cmd_doctor)
+    kp = sub.add_parser("kicad-plugin", help="install the 'Review with hwtool' button into KiCad's PCB editor")
+    kp.add_argument("--dest", help="KiCad scripting plugin folder (default: the newest KiCad version found)")
+    kp.add_argument("--list", action="store_true", help="only list the KiCad plugin folders found")
+    kp.set_defaults(fn=lambda a: __import__("hwtool.kicad_plugin", fromlist=["main"]).main(a.dest, a.list))
     a = ap.parse_args(argv)
     return a.fn(a)

@@ -86,7 +86,7 @@
 	(footprint "Capacitor_SMD:C_0402_1005Metric"
 		(layer "F.Cu")
 		(uuid "d7ecf3fa-892f-581e-991d-dd495f3a5e6f")
-		(at 144.87 68.86)
+		(at 146.05 64.46)
 		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
 			(at 0 0 0)
 			(layer "F.Fab")
@@ -256,7 +256,7 @@
 	(footprint "Capacitor_SMD:C_0805_2012Metric"
 		(layer "F.Cu")
 		(uuid "af5b2c0e-2f29-50d1-8b9c-2f33cc648616")
-		(at 150.76 71.7)
+		(at 140.05 64.98)
 		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric"
 			(at 0 0 0)
 			(layer "F.Fab")
@@ -426,7 +426,7 @@
 	(footprint "Capacitor_SMD:C_0402_1005Metric"
 		(layer "F.Cu")
 		(uuid "f751ddd8-63bf-583a-94ab-119f1811c384")
-		(at 154.37 71.18)
+		(at 127.52 67.69)
 		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
 			(at 0 0 0)
 			(layer "F.Fab")
@@ -596,7 +596,7 @@
 	(footprint "Capacitor_SMD:C_0402_1005Metric"
 		(layer "F.Cu")
 		(uuid "77167605-8e94-557e-b80a-8c06f93bc470")
-		(at 157.19 71.18)
+		(at 127.52 71.29)
 		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
 			(at 0 0 0)
 			(layer "F.Fab")
@@ -766,7 +766,7 @@
 	(footprint "Capacitor_SMD:C_0402_1005Metric"
 		(layer "F.Cu")
 		(uuid "2099299a-ed8c-5ebf-b0fc-2226f39514bb")
-		(at 160.01 71.18)
+		(at 132.95 75.08)
 		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
 			(at 0 0 0)
 			(layer "F.Fab")
@@ -936,7 +936,7 @@
 	(footprint "Capacitor_SMD:C_0402_1005Metric"
 		(layer "F.Cu")
 		(uuid "bd1b9fca-27d4-545b-ac35-f41bbaaf9238")
-		(at 125.13 73.72)
+		(at 138 71.29)
 		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
 			(at 0 0 0)
 			(layer "F.Fab")
@@ -1106,7 +1106,7 @@
 	(footprint "Capacitor_SMD:C_0402_1005Metric"
 		(layer "F.Cu")
 		(uuid "301fa19b-7697-5a66-a475-8c8e57f51582")
-		(at 162.83 71.18)
+		(at 138 67.69)
 		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
 			(at 0 0 0)
 			(layer "F.Fab")
@@ -1276,7 +1276,7 @@
 	(footprint "Capacitor_SMD:C_0402_1005Metric"
 		(layer "F.Cu")
 		(uuid "1f5278b0-fa1c-50bb-8b81-af4dd173e92a")
-		(at 127.95 73.72)
+		(at 135.35 65.5)
 		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
 			(at 0 0 0)
 			(layer "F.Fab")
@@ -1446,7 +1446,7 @@
 	(footprint "Capacitor_SMD:C_0402_1005Metric"
 		(layer "F.Cu")
 		(uuid "02383746-7fe8-5d02-89b0-05534059995d")
-		(at 165.65 71.18)
+		(at 132.98 65.5)
 		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
 			(at 0 0 0)
 			(layer "F.Fab")
@@ -1616,7 +1616,7 @@
 	(footprint "Capacitor_SMD:C_0402_1005Metric"
 		(layer "F.Cu")
 		(uuid "171a95dd-6f03-542b-b975-21ba8ed2a723")
-		(at 130.77 73.72)
+		(at 162.92 64.46)
 		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
 			(at 0 0 0)
 			(layer "F.Fab")
@@ -1786,7 +1786,7 @@
 	(footprint "Capacitor_SMD:C_0402_1005Metric"
 		(layer "F.Cu")
 		(uuid "93c6c1a1-4fe8-5588-ad49-8abfb96d3cf4")
-		(at 149.97 74.14)
+		(at 137.29 65.5)
 		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
 			(at 0 0 0)
 			(layer "F.Fab")
@@ -1956,7 +1956,7 @@
 	(footprint "Capacitor_SMD:C_0402_1005Metric"
 		(layer "F.Cu")
 		(uuid "d6eabb1f-ab28-54f8-99bb-4dfd86657a8f")
-		(at 133.59 73.72)
+		(at 150.3 64.46)
 		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
 			(at 0 0 0)
 			(layer "F.Fab")
@@ -2126,7 +2126,7 @@
 	(footprint "Capacitor_SMD:C_0402_1005Metric"
 		(layer "F.Cu")
 		(uuid "acd04884-c792-5129-92c9-50e9c4b6e100")
-		(at 136.41 73.72)
+		(at 128.62 65.5)
 		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
 			(at 0 0 0)
 			(layer "F.Fab")
@@ -2296,7 +2296,7 @@
 	(footprint "Capacitor_SMD:C_0402_1005Metric"
 		(layer "F.Cu")
 		(uuid "3e6bac32-c572-5eb5-bfc4-48dfb2b2a917")
-		(at 139.23 73.72)
+		(at 135.32 75.08)
 		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
 			(at 0 0 0)
 			(layer "F.Fab")
@@ -2466,7 +2466,7 @@
 	(footprint "Capacitor_SMD:C_0402_1005Metric"
 		(layer "F.Cu")
 		(uuid "e52940ab-0585-50ad-b482-0ff77f8976e1")
-		(at 142.05 73.72)
+		(at 130.61 65.5)
 		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
 			(at 0 0 0)
 			(layer "F.Fab")
@@ -2636,7 +2636,7 @@
 	(footprint "Capacitor_SMD:C_0402_1005Metric"
 		(layer "F.Cu")
 		(uuid "c47865ef-db68-5e81-b2ea-2755275092d0")
-		(at 104.91 142.54)
+		(at 130.33 77)
 		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
 			(at 0 0 0)
 			(layer "F.Fab")
@@ -2806,7 +2806,7 @@
 	(footprint "Capacitor_SMD:C_0402_1005Metric"
 		(layer "F.Cu")
 		(uuid "294dfa9f-768e-5bbb-99ff-958ee7544b04")
-		(at 107.73 142.54)
+		(at 133.15 77)
 		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
 			(at 0 0 0)
 			(layer "F.Fab")
@@ -2976,7 +2976,7 @@
 	(footprint "Capacitor_SMD:C_0402_1005Metric"
 		(layer "F.Cu")
 		(uuid "e8cfc8a9-77c8-52e2-952d-aa5356c0930d")
-		(at 152.79 74.14)
+		(at 148.33 64.46)
 		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
 			(at 0 0 0)
 			(layer "F.Fab")
@@ -3146,7 +3146,7 @@
 	(footprint "LED_SMD:LED_0603_1608Metric"
 		(layer "F.Cu")
 		(uuid "d25efb4a-e456-545b-8e11-652a3c387914")
-		(at 130.3 128.76)
+		(at 139.8 130.12)
 		(property "Footprint" "LED_SMD:LED_0603_1608Metric"
 			(at 0 0 0)
 			(layer "F.Fab")
@@ -3330,7 +3330,7 @@
 	(footprint "Fuse:Fuse_1206_3216Metric"
 		(layer "F.Cu")
 		(uuid "820eac0f-28cd-57b4-a2cb-0e5c74b6b687")
-		(at 172.2 65.12)
+		(at 169.71 65.12)
 		(property "Footprint" "Fuse:Fuse_1206_3216Metric"
 			(at 0 0 0)
 			(layer "F.Fab")
@@ -3881,7 +3881,7 @@
 	(footprint "Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical"
 		(layer "F.Cu")
 		(uuid "c632077f-b4ea-5072-9335-217965870c16")
-		(at 126.02 129.83)
+		(at 135.52 131.19)
 		(property "Footprint" "Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical"
 			(at 0 0 0)
 			(layer "F.Fab")
@@ -4100,7 +4100,7 @@
 	(footprint "Connector_PinHeader_2.54mm:PinHeader_1x20_P2.54mm_Vertical"
 		(layer "F.Cu")
 		(uuid "f822da06-1758-5a83-bb98-a3fac899d17c")
-		(at 126.02 76.98)
+		(at 136.86 78.34)
 		(property "Footprint" "Connector_PinHeader_2.54mm:PinHeader_1x20_P2.54mm_Vertical"
 			(at 0 0 0)
 			(layer "F.Fab")
@@ -4523,7 +4523,7 @@
 	(footprint "Connector_PinHeader_2.54mm:PinHeader_1x16_P2.54mm_Vertical"
 		(layer "F.Cu")
 		(uuid "56450c07-b3cd-5274-a10c-dd59d581468d")
-		(at 130.62 76.98)
+		(at 141.46 78.34)
 		(property "Footprint" "Connector_PinHeader_2.54mm:PinHeader_1x16_P2.54mm_Vertical"
 			(at 0 0 0)
 			(layer "F.Fab")
@@ -5578,7 +5578,7 @@
 	(footprint "Resistor_SMD:R_0402_1005Metric"
 		(layer "F.Cu")
 		(uuid "0b7abd88-3814-5328-a3ed-4d11f9e4d1ba")
-		(at 133.71 128.5)
+		(at 143.21 129.86)
 		(property "Footprint" "Resistor_SMD:R_0402_1005Metric"
 			(at 0 0 0)
 			(layer "F.Fab")
@@ -5748,7 +5748,7 @@
 	(footprint "Resistor_SMD:R_0402_1005Metric"
 		(layer "F.Cu")
 		(uuid "7e85f2af-b795-510a-8ab8-a92e6d8a83ac")
-		(at 110.57 142.55)
+		(at 125.15 139.51)
 		(property "Footprint" "Resistor_SMD:R_0402_1005Metric"
 			(at 0 0 0)
 			(layer "F.Fab")
@@ -5918,7 +5918,7 @@
 	(footprint "Resistor_SMD:R_0402_1005Metric"
 		(layer "F.Cu")
 		(uuid "f36243a5-cc52-58c8-8a8f-a8780c794a8e")
-		(at 165.13 74.15)
+		(at 162.64 72.31)
 		(property "Footprint" "Resistor_SMD:R_0402_1005Metric"
 			(at 0 0 0)
 			(layer "F.Fab")
@@ -6088,7 +6088,7 @@
 	(footprint "Resistor_SMD:R_0402_1005Metric"
 		(layer "F.Cu")
 		(uuid "2bf23c9c-251c-573b-907f-1758a12d5238")
-		(at 167.99 74.15)
+		(at 165.5 72.31)
 		(property "Footprint" "Resistor_SMD:R_0402_1005Metric"
 			(at 0 0 0)
 			(layer "F.Fab")
@@ -6258,7 +6258,7 @@
 	(footprint "Resistor_SMD:R_0402_1005Metric"
 		(layer "F.Cu")
 		(uuid "c06bd395-33dd-5e64-bc78-4c4c379d312b")
-		(at 136.57 128.5)
+		(at 128.01 139.51)
 		(property "Footprint" "Resistor_SMD:R_0402_1005Metric"
 			(at 0 0 0)
 			(layer "F.Fab")
@@ -6428,7 +6428,7 @@
 	(footprint "Button_Switch_SMD:SW_SPST_TL3342"
 		(layer "F.Cu")
 		(uuid "2355e6bf-4878-579d-81fb-b7d8437e2653")
-		(at 158.95 76.68)
+		(at 156.46 74.84)
 		(property "Footprint" "Button_Switch_SMD:SW_SPST_TL3342"
 			(at 0 0 0)
 			(layer "F.Fab")
@@ -6862,7 +6862,7 @@
 	(footprint "Button_Switch_SMD:SW_SPST_TL3342"
 		(layer "F.Cu")
 		(uuid "2446c47e-4acd-5426-a8e1-ba786508cdcc")
-		(at 137.67 78.18)
+		(at 128.47 132.39)
 		(property "Footprint" "Button_Switch_SMD:SW_SPST_TL3342"
 			(at 0 0 0)
 			(layer "F.Fab")
@@ -7296,7 +7296,7 @@
 	(footprint "Package_DFN_QFN:QFN-56-1EP_7x7mm_P0.4mm_EP3.2x3.2mm"
 		(layer "F.Cu")
 		(uuid "5a644575-14d0-520a-9910-ac7259a5a8e9")
-		(at 133.59 68.13)
+		(at 132.75 70.29)
 		(property "Footprint" "Package_DFN_QFN:QFN-56-1EP_7x7mm_P0.4mm_EP3.2x3.2mm"
 			(at 0 0 0)
 			(layer "F.Fab")
@@ -8056,7 +8056,7 @@
 	(footprint "Package_TO_SOT_SMD:SOT-23-5"
 		(layer "F.Cu")
 		(uuid "ab0faa9b-19c8-5859-9cc2-4025fcc33531")
-		(at 146.01 65.7)
+		(at 147.19 66.82)
 		(property "Footprint" "Package_TO_SOT_SMD:SOT-23-5"
 			(at 0 0 0)
 			(layer "F.Fab")
@@ -8437,7 +8437,7 @@
 	(footprint "Package_SO:SOIC-8_5.23x5.23mm_P1.27mm"
 		(layer "F.Cu")
 		(uuid "4625eabc-2720-573e-aefe-2ec44846a369")
-		(at 158.99 66.86)
+		(at 159.32 67.98)
 		(property "Footprint" "Package_SO:SOIC-8_5.23x5.23mm_P1.27mm"
 			(at 0 0 0)
 			(layer "F.Fab")
@@ -8678,7 +8678,7 @@
 	(footprint "Crystal:Crystal_SMD_3225-4Pin_3.2x2.5mm"
 		(layer "F.Cu")
 		(uuid "15bbb833-5727-5c1a-ab31-a999d23e0190")
-		(at 107.75 139.38)
+		(at 126.32 78.24)
 		(property "Footprint" "Crystal:Crystal_SMD_3225-4Pin_3.2x2.5mm"
 			(at 0 0 0)
 			(layer "F.Fab")
@@ -8880,7 +8880,7 @@
 	)
 	(gr_rect
 		(start 100 60)
-		(end 178.48 147.02)
+		(end 175.99 143.98)
 		(stroke (width 0.1) (type default))
 		(fill none)
 		(layer "Edge.Cuts")
@@ -8906,7 +8906,7 @@
 		(filled_areas_thickness no)
 		(fill (thermal_gap 0.5) (thermal_bridge_width 0.5))
 		(polygon
-			(pts (xy 100 60) (xy 178.48 60) (xy 178.48 147.02) (xy 100 147.02))
+			(pts (xy 100 60) (xy 175.99 60) (xy 175.99 143.98) (xy 100 143.98))
 		)
 	)
 )

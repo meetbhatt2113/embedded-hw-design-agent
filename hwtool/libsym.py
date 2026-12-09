@@ -249,7 +249,7 @@ def _compare(c, pins, label):
 
 def verify(design, online=True, pinmap=None, library=None):
     """[(ref, value, status, detail)] status: ok | mismatch | not_found | skipped.
-    Reference order: approved company parts library > datasheet pin map > official KiCad symbol."""
+    Reference order: approved parts library > datasheet pin map > official KiCad symbol."""
     from .classify import kind
     maps = load_pinmaps(pinmap)
     out = []

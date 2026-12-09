@@ -1,0 +1,281 @@
+{
+ "project": "lipo_charger_mcp73831",
+ "title": "Li-Po charger MCP73831, USB-C",
+ "rev": "A",
+ "fab": "jlcpcb_2layer",
+ "datasheet": "https://ww1.microchip.com/downloads/en/DeviceDoc/20001984g.pdf",
+ "notes": "USB-C power-only sink (5.1k CC), PTC, SMAJ5.0A TVS -> MCP73831-2 linear charger (4.20 V, 500 mA via 2k PROG), 4.7 uF in/out, charging and done LEDs on STAT, JST PH battery connector for a protected 1-cell pack, output header. IC pin numbers come from the official KiCad symbols. Follows the MCP73831 datasheet typical application. Thermal: (5 - 3.7) V x 0.5 A = 0.65 W in SOT-23-5; the charger folds back current when hot - give U1 copper area.",
+ "components": [
+  {
+   "ref": "J1",
+   "value": "USB_C_Receptacle_PowerOnly_6P",
+   "footprint": "Connector_USB:USB_C_Receptacle_GCT_USB4125-xx-x-0190_6P_TopMnt_Horizontal",
+   "mpn": "USB4125-GF-A",
+   "datasheet": "https://gct.co/files/drawings/usb4125.pdf",
+   "description": "5 V input (connector pins are passive)",
+   "block": "USB-C input",
+   "pins": [
+    {
+     "num": "A5",
+     "name": "CC1",
+     "net": "CC1",
+     "type": "passive"
+    },
+    {
+     "num": "A9",
+     "name": "VBUS",
+     "net": "VBUS",
+     "type": "passive"
+    },
+    {
+     "num": "B5",
+     "name": "CC2",
+     "net": "CC2",
+     "type": "passive"
+    },
+    {
+     "num": "B9",
+     "name": "VBUS",
+     "net": "VBUS",
+     "type": "passive"
+    },
+    {
+     "num": "S1",
+     "name": "SHIELD",
+     "net": "GND",
+     "type": "passive"
+    },
+    {
+     "num": "A12",
+     "name": "GND",
+     "net": "GND",
+     "type": "passive"
+    },
+    {
+     "num": "B12",
+     "name": "GND",
+     "net": "GND",
+     "type": "passive"
+    }
+   ]
+  },
+  {
+   "ref": "R1",
+   "value": "5.1k",
+   "footprint": "Resistor_SMD:R_0402_1005Metric",
+   "description": "CC1 pull-down: sink, up to 900 mA / 1.5 A from a Type-C source",
+   "block": "USB-C input",
+   "nets": [
+    "CC1",
+    "GND"
+   ]
+  },
+  {
+   "ref": "R2",
+   "value": "5.1k",
+   "footprint": "Resistor_SMD:R_0402_1005Metric",
+   "description": "CC2 pull-down (separate resistor per CC pin)",
+   "block": "USB-C input",
+   "nets": [
+    "CC2",
+    "GND"
+   ]
+  },
+  {
+   "ref": "F1",
+   "value": "PTC 750mA",
+   "footprint": "Fuse:Fuse_1206_3216Metric",
+   "description": "Resettable fuse: hold above the 500 mA charge current",
+   "block": "USB-C input",
+   "nets": [
+    "VBUS",
+    "+5V"
+   ],
+   "mpn": "1206L075/16WR"
+  },
+  {
+   "ref": "D3",
+   "value": "SMAJ5.0A",
+   "footprint": "Diode_SMD:D_SMA",
+   "description": "TVS on VBUS at the connector, before the fuse (5 V standoff)",
+   "block": "USB-C input",
+   "pins": [
+    {
+     "num": "1",
+     "name": "K",
+     "net": "VBUS",
+     "type": "passive"
+    },
+    {
+     "num": "2",
+     "name": "A",
+     "net": "GND",
+     "type": "passive"
+    }
+   ],
+   "mpn": "SMAJ5.0A",
+   "datasheet": "https://www.littelfuse.com/assetdocs/littelfuse-tvs-diode-smaj-datasheet"
+  },
+  {
+   "ref": "U1",
+   "value": "MCP73831-2-OT",
+   "footprint": "Package_TO_SOT_SMD:SOT-23-5",
+   "mpn": "MCP73831T-2ACI/OT",
+   "datasheet": "https://ww1.microchip.com/downloads/en/DeviceDoc/20001984g.pdf",
+   "description": "Linear Li-Po charger, 4.20 V; 500 mA set by R3",
+   "block": "Charger",
+   "pins": [
+    {
+     "num": "1",
+     "name": "STAT",
+     "net": "STAT",
+     "type": "tri_state"
+    },
+    {
+     "num": "2",
+     "name": "V_{SS}",
+     "net": "GND",
+     "type": "power_in"
+    },
+    {
+     "num": "3",
+     "name": "V_{BAT}",
+     "net": "VBAT",
+     "type": "power_out"
+    },
+    {
+     "num": "4",
+     "name": "V_{DD}",
+     "net": "+5V",
+     "type": "power_in"
+    },
+    {
+     "num": "5",
+     "name": "PROG",
+     "net": "PROG",
+     "type": "passive"
+    }
+   ]
+  },
+  {
+   "ref": "C1",
+   "value": "4.7uF",
+   "footprint": "Capacitor_SMD:C_0805_2012Metric",
+   "description": "Charger input capacitor (datasheet: 4.7 uF), 10 V X5R",
+   "block": "Charger",
+   "nets": [
+    "+5V",
+    "GND"
+   ]
+  },
+  {
+   "ref": "C2",
+   "value": "4.7uF",
+   "footprint": "Capacitor_SMD:C_0805_2012Metric",
+   "description": "Charger output capacitor (datasheet: 4.7 uF), 10 V X5R",
+   "block": "Charger",
+   "nets": [
+    "VBAT",
+    "GND"
+   ]
+  },
+  {
+   "ref": "R3",
+   "value": "2k",
+   "footprint": "Resistor_SMD:R_0402_1005Metric",
+   "description": "Charge current: 1000 V / 2 kohm = 500 mA",
+   "block": "Charger",
+   "nets": [
+    "PROG",
+    "GND"
+   ]
+  },
+  {
+   "ref": "R4",
+   "value": "1k",
+   "footprint": "Resistor_SMD:R_0402_1005Metric",
+   "description": "Charge LED current limit (~3 mA)",
+   "block": "Charger",
+   "nets": [
+    "+5V",
+    "CHG_A"
+   ]
+  },
+  {
+   "ref": "D1",
+   "value": "LED red",
+   "footprint": "LED_SMD:LED_0603_1608Metric",
+   "description": "Charging: on while STAT pulls low",
+   "block": "Charger",
+   "pins": [
+    {
+     "num": "1",
+     "name": "K",
+     "net": "STAT",
+     "type": "passive"
+    },
+    {
+     "num": "2",
+     "name": "A",
+     "net": "CHG_A",
+     "type": "passive"
+    }
+   ]
+  },
+  {
+   "ref": "R5",
+   "value": "1k",
+   "footprint": "Resistor_SMD:R_0402_1005Metric",
+   "description": "Done LED current limit (~3 mA)",
+   "block": "Charger",
+   "nets": [
+    "STAT",
+    "DONE_A"
+   ]
+  },
+  {
+   "ref": "D2",
+   "value": "LED green",
+   "footprint": "LED_SMD:LED_0603_1608Metric",
+   "description": "Charge done: on when STAT drives high (both LEDs off when STAT is hi-Z)",
+   "block": "Charger",
+   "pins": [
+    {
+     "num": "1",
+     "name": "K",
+     "net": "GND",
+     "type": "passive"
+    },
+    {
+     "num": "2",
+     "name": "A",
+     "net": "DONE_A",
+     "type": "passive"
+    }
+   ]
+  },
+  {
+   "ref": "J2",
+   "value": "Battery",
+   "footprint": "Connector_JST:JST_PH_B2B-PH-K_1x02_P2.00mm_Vertical",
+   "description": "1-cell Li-Po with protection circuit, JST PH (check the pack's polarity!)",
+   "block": "Battery",
+   "pins": {
+    "1": "VBAT",
+    "2": "GND"
+   }
+  },
+  {
+   "ref": "J3",
+   "value": "Output",
+   "footprint": "Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical",
+   "description": "USB 5 V, battery and ground to the load board",
+   "block": "Battery",
+   "pins": {
+    "1": "+5V",
+    "2": "VBAT",
+    "3": "GND"
+   }
+  }
+ ]
+}

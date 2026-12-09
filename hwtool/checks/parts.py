@@ -1,4 +1,4 @@
-"""B01x: parts against the company parts library (status, pinout, footprint)."""
+"""B01x: parts against the parts library (status, pinout, footprint)."""
 from ..classify import kind
 from .. import parts as partslib
 from . import Finding
@@ -63,7 +63,7 @@ def run(designs, cfg):
                                "Have someone check pinout and footprint against the datasheet, then "
                                "`hwtool parts approve <MPN> --by <name>`.", unverified, source=d.name))
         if unknown:
-            out.append(Finding("B010", "info", f"{len(unknown)} part(s) not in the company parts library",
+            out.append(Finding("B010", "info", f"{len(unknown)} part(s) not in the parts library",
                                ", ".join(f"{r} ({d.components[r].mpn or d.components[r].value})" for r in unknown[:30]),
                                "Prefer library parts. For new parts: `hwtool parts import <spec.json>`, verify the "
                                "pinout, then approve.", unknown, source=d.name))

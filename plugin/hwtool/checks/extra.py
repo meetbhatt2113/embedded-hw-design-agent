@@ -1,12 +1,13 @@
 """Check packs: I/O voltage compatibility (S040), MCU strapping pins (S041), test-point coverage (S042),
-assembly spacing (P030), fiducials (P031), double-sided assembly (P032)."""
+reverse-polarity protection (S043), debug access (S044), assembly spacing (P030), fiducials (P031), double-sided
+assembly (P032)."""
 from __future__ import annotations
 
 import math
 import re
 from collections import defaultdict
 
-from ..classify import is_ground, is_power, kind
+from ..classify import is_ground, is_power, is_unconnected, kind
 from . import Finding
 from .power import net_v
 
@@ -278,5 +279,135 @@ def antenna_edge(d):
     return out
 
 
+# ---- S043: DC input without reverse-polarity protection ---------------------------------------------------------
+POWER_IN_CONN = re.compile(r"barrel|jack|dc.?in|terminal|screw|power|pwr|supply|vin|batt|BarrelJack|TerminalBlock",
+                           re.I)
+POWER_IN_NET = re.compile(r"(^|[^A-Z])(VIN|V_?IN|IN|EXT|DC|VSUP|VSUPPLY|VCC_?IN|PWR_?IN|BAT|VBAT_?IN)([^A-Z]|$)", re.I)
+REG_OUT_PIN = re.compile(r"^(VOUT|VO|OUT|OUTPUT|SW|LX|V_?BAT|BAT)$", re.I)
+PASS_THROUGH = ("fuse", "ferrite", "inductor")
+
+
+def _driven(c, net, seen=None):
+    """Is the rail driven from inside the board (regulator / charger output) or from a USB connector?"""
+    d = c.d
+    seen = seen or set()
+    if net in seen:
+        return False
+    seen.add(net)
+    for r, p in d.nets.get(net, []):
+        comp, pin = d.components[r], d.components[r].pins[p]
+        if (pin.type or "").startswith("power_out") or (c.kind.get(r) == "ic" and REG_OUT_PIN.match(pin.name or "")):
+            return True
+        if c.kind.get(r) == "connector" and re.search(r"USB", f"{r} {comp.value} {comp.footprint}", re.I):
+            return True
+        if c.kind.get(r) in PASS_THROUGH:
+            for other in d.comp_nets(r) - {net}:
+                if not is_ground(other) and _driven(c, other, seen):
+                    return True
+    return False
+
+
+def _series_protected(c, net, seen=None):
+    """A series diode or transistor (P-FET / ideal diode) on the input path, looking through fuses / ferrites."""
+    d = c.d
+    seen = seen or set()
+    if net in seen:
+        return False
+    seen.add(net)
+    for r in d.net_comps(net):
+        k = c.kind.get(r)
+        others = {o for o in d.comp_nets(r) - {net} if not is_ground(o)}
+        if k in ("diode", "transistor") and others:
+            return True
+        comp = d.components[r]
+        if k == "ic" and re.search(r"ideal.?diode|LM7480|LM5050|LTC4359|LTC4412|MAX40200|TPS2121|reverse",
+                                   f"{comp.value} {comp.mpn} {comp.description}", re.I):
+            return True
+        if k in PASS_THROUGH and any(_series_protected(c, o, seen) for o in others):
+            return True
+    return False
+
+
+def chk_reverse_polarity(c):
+    d = c.d
+    out = []
+    for ref, k in c.kind.items():
+        if k != "connector":
+            continue
+        comp = d.components[ref]
+        text = f"{ref} {comp.value} {comp.footprint} {comp.description}"
+        nets = comp.nets()
+        if re.search(r"USB", text, re.I) or not (nets & c.gnd):
+            continue  # USB is keyed; a supply input needs a ground pin
+        for net in sorted(n for n in nets if n in c.pwr and n not in c.gnd):
+            if _driven(c, net):
+                continue  # an output of this board (header / battery charger output), not a supply input
+            if not (POWER_IN_CONN.search(text) or POWER_IN_NET.search(net)):
+                continue
+            if not any(c.kind.get(r) == "ic" for n in [net] + [o for r in c.of_kind(net, *PASS_THROUGH)
+                                                                for o in d.comp_nets(r)] for r in d.net_comps(n)):
+                continue  # nothing powered from it (e.g. a pass-through terminal)
+            if _series_protected(c, net):
+                continue
+            out.append(_f("S043", "warning", f"Supply input {ref} '{net}' has no reverse-polarity protection",
+                          f"{ref} feeds '{net}' to the board with nothing in series that blocks a reversed supply. A "
+                          "swapped barrel plug or terminal wiring drives current backwards through every IC's ESD "
+                          "diodes and reverse-biases polarised capacitors: the board is usually destroyed.",
+                          "Add a series Schottky diode (simple, ~0.3-0.5 V drop), a P-MOSFET with gate to GND through "
+                          "a resistor (zener gate clamp above ~12 V), or an ideal-diode controller for high current. "
+                          "A TVS alone does not protect against reverse polarity at supply currents.",
+                          [ref], [net]))
+    return out
+
+
+# ---- S044: MCU debug / programming interface not reachable ------------------------------------------------------
+DEBUG_RE = re.compile(r"^(SWDIO|SWD|SWCLK|SWCK|SWO|TCK|TMS|TDI|TDO|JTCK|JTMS|JTDI|JTDO|NTRST)$", re.I)
+# MCUs whose symbols name the debug pins by port: STM32 (all families) PA13 = SWDIO, PA14 = SWCLK
+DEBUG_PIN_ALIASES = [(r"^STM32", {"PA13": "SWDIO", "PA14": "SWCLK"})]
+
+
+def _reaches_access(c, net, seen=None):
+    """Net reaches a connector or test point, directly or through one series resistor."""
+    d = c.d
+    if any(c.kind.get(r) in ("connector", "testpoint") for r in d.net_comps(net)):
+        return True
+    for r in c.of_kind(net, "resistor"):
+        for o in d.comp_nets(r) - {net}:
+            if o not in c.pwr and o not in c.gnd and any(c.kind.get(x) in ("connector", "testpoint")
+                                                         for x in d.net_comps(o)):
+                return True
+    return False
+
+
+def chk_debug_access(c):
+    d = c.d
+    out = []
+    for ref, k in c.kind.items():
+        if k != "ic":
+            continue
+        comp = d.components[ref]
+        alias = next((m for pat, m in DEBUG_PIN_ALIASES if re.search(pat, f"{comp.value} {comp.mpn}", re.I)), {})
+        dbg = [(alias.get((p.name or "").upper(), p.name), p.net) for p in comp.pins.values()
+               if DEBUG_RE.match((p.name or "").strip()) or (p.name or "").upper() in alias
+               or (p.net and DEBUG_RE.match(p.net.strip().lstrip("/")))]
+        if not dbg:
+            continue
+        used = [(n, net) for n, net in dbg if net and not is_unconnected(net)]
+        if not used:
+            out.append(_f("S044", "info", f"{ref} ({comp.value}) debug pins are not connected",
+                          f"Debug pins {', '.join(sorted({n for n, _ in dbg}))} are left open: the board can only "
+                          "be programmed through a bootloader, and a bricked or locked part cannot be recovered.",
+                          "Bring SWDIO, SWCLK, NRST, GND and VREF to a header or test pads (Tag-Connect footprint "
+                          "costs no parts), even if production uses the bootloader.", [ref]))
+            continue
+        if not any(_reaches_access(c, net) for _, net in used):
+            out.append(_f("S044", "warning", f"{ref} ({comp.value}) debug interface has no header or test point",
+                          f"Debug nets {', '.join(sorted({net for _, net in used}))} do not reach any connector or "
+                          "test point: there is no way to attach a probe to program or debug the board.",
+                          "Route SWDIO / SWCLK (or JTAG) with NRST, GND and VREF to a header, a Tag-Connect footprint "
+                          "or test pads.", [ref], sorted({net for _, net in used})))
+    return out
+
+
 def schematic_checks(c):
-    return chk_io_levels(c) + chk_strapping(c) + chk_test_points(c)
+    return chk_io_levels(c) + chk_strapping(c) + chk_test_points(c) + chk_reverse_polarity(c) + chk_debug_access(c)

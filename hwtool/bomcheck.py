@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 import os
+from pathlib import Path
 import re
 import urllib.request
 from collections import OrderedDict
@@ -97,18 +98,87 @@ def check(design, cfg=None, online=False, fab=None):
     return rows, problems
 
 
-def to_markdown(name, rows, online):
+def to_markdown(name, rows, online, jlc_extended=None):
+    jlc = jlc_extended is not None
     o = [f"# BOM health - {name}", "", "| Refs | Qty | Value | MPN | Library | " +
-         ("Stock | Lifecycle | Price@100 | " if online else "") + "Issues |",
-         "|---|---|---|---|---|" + ("---|---|---|" if online else "") + "---|"]
+         ("Stock | Lifecycle | Price@100 | " if online else "") + ("JLC type | JLC stock | " if jlc else "") +
+         "Issues |",
+         "|---|---|---|---|---|" + ("---|---|---|" if online else "") + ("---|---|" if jlc else "") + "---|"]
     for r in rows:
         refs = ", ".join(r["refs"][:6]) + (" ..." if len(r["refs"]) > 6 else "")
         extra = (f"{r.get('stock', r.get('error', '-'))} | {r.get('lifecycle', '-')} | {r.get('price_100', '-')} | "
                  if online else "")
+        if jlc:
+            extra += f"{r.get('jlc_type', '-')} | {r.get('jlc_stock', '-')} | "
         o.append(f"| {refs} | {r['qty']} | {r['value'].replace('|', '/')} | {r['mpn'] or '-'} | {r['status']} | "
                  f"{extra}{'; '.join(r['issues']) or 'OK'} |")
     n = sum(1 for r in rows if r["issues"])
     o += ["", f"{len(rows)} BOM lines, {n} with sourcing issues."]
+    if jlc:
+        o.append(f"JLCPCB: {jlc_extended} Extended part(s); each unique Extended part adds a loading fee per order "
+                 "(Basic parts do not). Stock is from the parts list file, so download a fresh one before ordering.")
     if not online:
         o.append("Run with --online (and MOUSER_API_KEY set) for stock, lifecycle and price.")
     return "\n".join(o)
+
+
+# ---- JLCPCB assembly parts list (offline) -------------------------------------------------------------------------
+# JLCPCB has no public parts API; its parts list can be downloaded from the website (save it as CSV). Column names
+# differ between exports, so the common spellings are accepted.
+JLC_COLUMNS = {
+    "lcsc": ("lcsc part", "lcsc part #", "lcsc", "lcsc part number", "c number", "jlcpcb part #"),
+    "mpn": ("mfr.part", "mfr.part #", "mfr part", "mfr. part", "manufacturer part", "manufacturer part number", "mpn"),
+    "type": ("library type", "type", "library", "basic/extended"),
+    "stock": ("stock", "stock qty", "qty in stock", "inventory"),
+}
+
+
+def load_jlc_parts(path):
+    """-> {"lcsc": {C-number: part}, "mpn": {MPN upper: part}} from a JLCPCB parts list CSV."""
+    import csv
+    text = Path(path).read_text(encoding="utf-8-sig", errors="replace")
+    reader = csv.DictReader(text.splitlines())
+    cols = {}
+    for field in reader.fieldnames or []:
+        low = field.strip().lower()
+        for key, names in JLC_COLUMNS.items():
+            if key not in cols and low in names:
+                cols[key] = field
+    if "lcsc" not in cols and "mpn" not in cols:
+        raise SystemExit(f"{path}: no 'LCSC Part' or 'MFR.Part' column found (columns: {reader.fieldnames})")
+    by_lcsc, by_mpn = {}, {}
+    for row in reader:
+        part = {"lcsc": (row.get(cols.get("lcsc"), "") or "").strip().upper(),
+                "mpn": (row.get(cols.get("mpn"), "") or "").strip(),
+                "type": (row.get(cols.get("type"), "") or "").strip().capitalize() or "?"}
+        stock = (row.get(cols.get("stock"), "") or "").replace(",", "").strip()
+        part["stock"] = int(float(stock)) if stock.replace(".", "", 1).isdigit() else None
+        if part["lcsc"]:
+            by_lcsc[part["lcsc"]] = part
+        if part["mpn"]:
+            by_mpn.setdefault(part["mpn"].upper(), part)
+    return {"lcsc": by_lcsc, "mpn": by_mpn}
+
+
+def check_jlc(rows, design, jlc, boards=1):
+    """Adds jlc_* fields and issues to bom rows; -> number of Extended parts (each adds a loading fee)."""
+    extended = 0
+    for r in rows:
+        c = design.components[r["refs"][0]]
+        lcsc = str(c.props.get("lcsc") or "").strip().upper()
+        part = jlc["lcsc"].get(lcsc) if lcsc else None
+        if part is None and r["mpn"]:
+            part = jlc["mpn"].get(r["mpn"].upper())
+        if part is None:
+            if lcsc or r["mpn"]:
+                r["issues"].append("not in the JLCPCB parts list")
+            r["jlc_type"], r["jlc_stock"] = "-", "-"
+            continue
+        r["jlc_type"], r["jlc_stock"] = part["type"], part["stock"] if part["stock"] is not None else "?"
+        if part["type"].lower() == "extended":
+            extended += 1
+        if part["stock"] is not None and part["stock"] < r["qty"] * boards:
+            r["issues"].append(f"JLCPCB stock {part['stock']} < {r['qty'] * boards} needed")
+        if not lcsc and part["lcsc"]:
+            r["issues"] = [i for i in r["issues"] if i != "no LCSC number"] + [f"add LCSC number {part['lcsc']}"]
+    return extended

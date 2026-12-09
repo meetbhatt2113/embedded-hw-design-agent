@@ -9,11 +9,12 @@ AI-assisted embedded hardware design: KiCad schematic generation, PCB layout pla
 review for KiCad and Altium.
 
 - **Review** any schematic, board or BOM (KiCad, Altium, OrCAD/Allegro, PADS, EAGLE) against
-  [59 rules](docs/RULES.md): missing decoupling, floating enables, USB-C CC mistakes, I2C pull-ups, regulator
-  overheating, fab limits, HV creepage and more. Every finding says what is wrong, why it matters and how to fix it.
+  [61 rules](docs/RULES.md): missing decoupling, floating enables, USB-C CC mistakes, I2C pull-ups, regulator
+  overheating, missing reverse-polarity protection, no debug access, fab limits, HV creepage and more. Every finding says what is wrong, why it matters and how to fix it.
 - **Generate** a KiCad schematic, placed board, netlists, BOM and PDF drawing set from a JSON spec.
-- **Use it your way:** as a plain command-line tool (Python standard library only, no AI needed), in CI with the
-  [GitHub Action](#github-action), or with the Claude Code agents that design, review and fix boards for you.
+- **Use it your way:** as a plain command-line tool (Python standard library only, no AI needed), inside KiCad with
+  the [KiCad plugin](#kicad-plugin), in CI with the [GitHub Action](#github-action), before every commit with
+  [pre-commit](#pre-commit), or with the Claude Code agents that design, review and fix boards for you.
 
 | Generated schematic ([RP2040 example](examples/rp2040_minimal)) | Review report ([planted-bug example](examples/bad_stm32)) |
 |---|---|
@@ -24,12 +25,36 @@ review for KiCad and Altium.
 pip install git+https://github.com/meetbhatt2113/embedded-hw-design-agent.git
 git clone https://github.com/meetbhatt2113/embedded-hw-design-agent.git && cd embedded-hw-design-agent
 
-hwtool review examples/bad_stm32            # a netlist with planted bugs: 6 errors, 14 warnings
-hwtool review path/to/your/kicad_project -o review.md --fab jlcpcb_2layer
+hwtool review examples/bad_stm32            # a netlist with planted bugs: 6 errors and a list of warnings
+hwtool review path/to/your/kicad_project -o review.html --fab jlcpcb_2layer   # or -o review.md
 hwtool generate examples/rp2040_minimal/spec.json   # schematic, board, netlists, BOM, PDFs
 ```
-Each finding comes with the rule ID, the parts and nets involved, the problem and the fix. Accept a finding you
-have checked with `hwtool waive`. `hwtool formats` lists what it reads, `hwtool doctor` checks the setup.
+Each finding comes with the rule ID, the parts and nets involved, the problem and the fix. The `.html` report is
+one file with filters by severity and a search box. Accept a finding you have checked with `hwtool waive`.
+`hwtool formats` lists what it reads, `hwtool doctor` checks the setup.
+
+**Reference designs** in [`examples/`](examples), each reviewing at 0 errors / 0 warnings, with IC pin numbers read
+from the official KiCad symbols by its `make_spec.py`:
+[RP2040 minimal](examples/rp2040_minimal) · [STM32F103 USB](examples/stm32f103_usb) ·
+[Li-Po charger MCP73831](examples/lipo_charger_mcp73831) · [ESP32 sensor](examples/esp32_sensor).
+
+**More review options**
+
+| Command | What it does |
+|---|---|
+| `hwtool review <design> --baseline old.json` | Only findings that are new compared with an earlier `--json` review |
+| `hwtool review <files...> --per-folder` | Reviews each project folder on its own (many changed files, pre-commit) |
+| `hwtool review <design> --github` | Findings as GitHub Actions annotations |
+| `hwtool bom-check <design> --jlc-parts parts.csv --boards 10` | JLCPCB assembly: in stock? Basic or Extended (loading fee)? LCSC numbers to add. Uses the parts list you download from JLCPCB and save as CSV; nothing is sent anywhere |
+
+## KiCad plugin
+A **Review with hwtool** button in KiCad's PCB editor (KiCad 6-9):
+```bash
+hwtool kicad-plugin             # installs into the newest KiCad version found (or --dest <plugin folder>)
+```
+In the PCB editor: *Tools > External Plugins > Refresh Plugins*, then click the green check button. It reviews the
+saved schematic and board, writes `<board>_hwtool_review.html` next to the board, opens it in your browser and
+shows the error / warning count. Save your edits first: it reviews the files on disk.
 
 ## GitHub Action
 Review the hardware in any repository on every push and pull request:
@@ -44,16 +69,33 @@ jobs:
   review:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: meetbhatt2113/embedded-hw-design-agent@v0.6.2
+      - uses: actions/checkout@v7
+      - uses: meetbhatt2113/embedded-hw-design-agent@v0.7.0
         with:
           path: hardware/               # files or folders, space-separated
           fab: jlcpcb_2layer            # or oshpark_2layer, eurocircuits_6B, ... (`hwtool formats`)
           fail-on: error                # error | warning | never
           comment: true                 # one review comment on the PR, updated on each push
+          new-only: true                # on PRs: report and fail only on findings the PR adds
 ```
-The report also appears on the run's summary page and as the `hwtool-review` artifact (`artifact-name` changes
-it; use a different name for each use in one job). Outputs: `errors`, `warnings`.
+Errors and warnings also show as annotations on the design files (`annotations: false` turns that off); GitHub
+shows up to 10 of each per step. The full report is on the run's summary page and in the `hwtool-review` artifact
+(Markdown, HTML and JSON; `artifact-name` changes the name, use a different one for each use in a job). Outputs:
+`errors`, `warnings`.
+
+## pre-commit
+Block commits that add design errors, with [pre-commit](https://pre-commit.com). In your repository's
+`.pre-commit-config.yaml`:
+```yaml
+repos:
+  - repo: https://github.com/meetbhatt2113/embedded-hw-design-agent
+    rev: v0.7.0
+    hooks:
+      - id: hwtool-review
+```
+It runs on staged KiCad / Altium / netlist files and reviews each touched project folder; the commit stops when a
+design has errors. Unrouted boards fail P006 until routed: accept it with `hwtool waive` while the layout is in
+progress.
 
 ## With Claude Code (optional)
 The repository also contains Claude Code agents and skills that use hwtool: they design a schematic from a

@@ -1,0 +1,15 @@
+{
+  "meta": {
+    "filename": "stm32f103_usb.kicad_pro",
+    "version": 1
+  },
+  "boards": [],
+  "libraries": {},
+  "sheets": [
+    [
+      "27133d1e-44b7-586e-bb82-b4721a690744",
+      "Root"
+    ]
+  ],
+  "text_variables": {}
+}
