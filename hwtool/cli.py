@@ -778,7 +778,9 @@ def main(argv=None):
     dr.set_defaults(fn=cmd_doctor)
     kp = sub.add_parser("kicad-plugin", help="install the 'Review with hwtool' button into KiCad's PCB editor")
     kp.add_argument("--dest", help="KiCad scripting plugin folder (default: the newest KiCad version found)")
-    kp.add_argument("--list", action="store_true", help="only list the KiCad plugin folders found")
-    kp.set_defaults(fn=lambda a: __import__("hwtool.kicad_plugin", fromlist=["main"]).main(a.dest, a.list))
+    kp.add_argument("--list", action="store_true", help="only list the KiCad version folders found")
+    kp.add_argument("--ipc", action="store_true",
+                    help="install the IPC API plugin (KiCad 9+; default for KiCad 11+, where SWIG plugins are gone)")
+    kp.set_defaults(fn=lambda a: __import__("hwtool.kicad_plugin", fromlist=["main"]).main(a.dest, a.list, a.ipc))
     a = ap.parse_args(argv)
     return a.fn(a)

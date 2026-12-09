@@ -37,6 +37,9 @@ jobs:
   action-selftest:
     # Runs this repository's reusable GitHub Action (action.yml) the way another repository would.
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write          # the PR-only step below posts its review comment
     steps:
       - uses: actions/checkout@v7
       - name: Clean design passes with fail-on warning
@@ -55,6 +58,15 @@ jobs:
           artifact-name: hwtool-review-planted-bugs
       - name: The planted errors were found
         run: test "${{ steps.bad.outputs.errors }}" -gt 0
+      - name: Pull requests - only new findings, as a PR comment
+        if: github.event_name == 'pull_request'
+        uses: ./
+        with:
+          path: examples/rp2040_minimal/spec.json examples/esp32s3_usb/spec.json examples/can_rs485_node/spec.json
+          new-only: true
+          comment: true
+          fail-on: never
+          artifact-name: hwtool-review-pr
 
   route-selftest:
     # Routes the RP2040 example with the official Freerouting CLI (checksum-verified, offline mode) via `hwtool route`.
@@ -87,8 +99,20 @@ jobs:
           summary=$(grep -E "Routed board|Review of the routed" route.log | tr '\n' ' ')
           echo "::notice title=hwtool route (exit $rc)::${summary:-no result - see log}"
           test -f routed.kicad_pcb
-      - name: Routed board is valid
-        run: python hw.py review routed.kicad_pcb > /dev/null
+      - name: Routed board is valid - report what is left
+        run: |
+          python hw.py review routed.kicad_pcb --json > routed.json
+          python - <<'PY'
+          import json
+          from hwtool.parsers import load
+          f = json.load(open("routed.json"))["findings"]
+          d = load("routed.kicad_pcb")
+          zones = sorted({z.net for z in d.zones if z.net})
+          for x in f:
+              if x["severity"] in ("error", "warning"):
+                  nets = ", ".join(x.get("nets") or [])
+                  print(f"::notice title={x['id']} {x['severity']}::{x['title']} | nets: {nets[:900]} | zone nets: {', '.join(zones)}")
+          PY
       - uses: actions/upload-artifact@v7
         if: always()
         with:

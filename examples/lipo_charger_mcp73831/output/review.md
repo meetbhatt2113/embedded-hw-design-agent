@@ -1,6 +1,6 @@
 # Hardware Design Review - lipo_charger_mcp73831
 
-_Generated 2026-12-09 11:33 by hwtool 0.7.0 | fab profile: `jlcpcb_2layer`_
+_Generated 2026-12-09 12:23 by hwtool 0.8.0 | fab profile: `jlcpcb_2layer`_
 
 | Source | Format | Contents |
 |---|---|---|

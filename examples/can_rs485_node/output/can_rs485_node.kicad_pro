@@ -1,0 +1,23 @@
+{
+  "meta": {
+    "filename": "can_rs485_node.kicad_pro",
+    "version": 1
+  },
+  "boards": [],
+  "libraries": {},
+  "sheets": [
+    [
+      "af2cbddd-e503-546f-abd7-22fb0dfa052e",
+      "Root"
+    ],
+    [
+      "25a819a8-7e9a-5c2f-8813-bf84357640f2",
+      "2. Power input, 5 V buck, 3.3 V ..."
+    ],
+    [
+      "4e907532-d1b2-5ab9-8b17-49c43a67fe4e",
+      "3. RS-485, I-O"
+    ]
+  ],
+  "text_variables": {}
+}

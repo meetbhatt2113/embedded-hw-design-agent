@@ -21,7 +21,7 @@ import json
 from pathlib import Path
 
 CONFIG_NAME = "hwtool.json"
-SPEC_KEYS = ("fab", "ambient_c", "rails", "hv_nets", "waivers", "signoff", "parts_library")
+SPEC_KEYS = ("fab", "ambient_c", "rails", "loads", "hv_nets", "waivers", "signoff", "parts_library")
 
 
 def find_files(inputs, levels=3):

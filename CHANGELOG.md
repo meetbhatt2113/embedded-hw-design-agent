@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.8.0 - 2026-12-09
+### Added
+- `hwtool route`: autorouting with Freerouting. hwtool writes the Specctra DSN itself (pads, planes, net classes
+  from the fab profile), runs Freerouting headless in offline mode, imports the SES into `<board>_routed.kicad_pcb`
+  and reviews it. `--dsn-only` / `--import` for routing in Freerouting's window. CI routes the RP2040 example with
+  the checksum-verified Freerouting CLI.
+- Power budget S035: loads per rail ("load_ma" / hwtool.json "loads", LEDs from their resistor, ESP32 modules
+  500 mA) carried through LDOs and bucks (85 % efficiency) and series diodes / fuses / ferrites, against each
+  regulator's rating (datasheet pin map, parts library, or headline rating). Complete rails feed S034.
+- KiCad IPC API plugin (`hwtool kicad-plugin --ipc`, KiCad 9+; default for KiCad 11 where SWIG plugins are gone):
+  plugin.json per KiCad's schema, kicad-python dependency, report in the browser.
+- Generated schematics draw wires inside a block where a clear orthogonal path exists, instead of label pairs.
+- Reference designs `examples/esp32s3_usb` (native USB) and `examples/can_rs485_node` (12-24 V input with
+  reverse-polarity protection, AP63205 buck, STM32F103 with CAN and RS-485).
+- CI: pull requests run the Action with `new-only` and a PR comment; GitHub Pages site in `docs/`.
+- Agents use the HTML report, `--baseline`, the power budget, `--jlc-parts` and `hwtool route`.
+### Fixed
+- Parts library: AP63205WU-7 footprint is TSOT-23-6 (TSOT26 per the datasheet pin map), not SOT-23-6.
+- `tools/specgen.py` `ldo_3v3()` takes the reference designators, so it can sit next to other parts named U2/C1/C2.
+
 ## 0.7.0 - 2026-12-09
 ### Added
 - KiCad plugin: `hwtool kicad-plugin` installs a "Review with hwtool" button in KiCad's PCB editor (KiCad 6-9). It

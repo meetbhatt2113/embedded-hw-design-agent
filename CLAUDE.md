@@ -54,6 +54,9 @@ AI-assisted schematic creation, PCB layout planning and design review for embedd
   KiCad plugin `hwtool/kicad_plugin.py` (`hwtool kicad-plugin`); pre-commit hook `.pre-commit-hooks.yaml`;
   report formats md / html / json / GitHub annotations + `--baseline` in hwtool/report.py; JLCPCB parts CSV check in
   hwtool/bomcheck.py; S043 reverse polarity / S044 debug access in checks/extra.py
+- Autorouting `hwtool route` (hwtool/route.py: DSN export / SES import, Freerouting run offline); power budget S035
+  (hwtool/checks/budget.py, fills rail currents for S034); KiCad IPC plugin (`--ipc`); drawn wires inside schematic
+  blocks (gen/kicad_sch.py `_wire_local_labels`, never merges nets); GitHub Pages site in docs/
 
 ## Conventions
 - Run hwtool from the repo root (`hwtool ...` or `python hw.py ...`). In agents/skills write `hwtool <command>`,

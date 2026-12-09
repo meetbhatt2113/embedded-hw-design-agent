@@ -7,7 +7,7 @@ _Generated from the check code by `python tools/gen_rules_doc.py` - do not edit 
 
 | Group | Rules |
 |---|---|
-| [Schematic (S0xx)](#schematic-s0xx) | 30 |
+| [Schematic (S0xx)](#schematic-s0xx) | 31 |
 | [PCB layout (P0xx)](#pcb-layout-p0xx) | 18 |
 | [Schematic vs PCB (X0xx)](#schematic-vs-pcb-x0xx) | 3 |
 | [BOM and parts (B0xx)](#bom-and-parts-b0xx) | 8 |
@@ -44,6 +44,7 @@ Connectivity, power, interfaces and part usage, from any schematic or netlist.
 | [S032](#s032) | error | ... TVS/zener with standoff below the rail voltage |
 | [S033](#s033) | error/warning | ... diode/transistor(s) above their voltage rating |
 | [S034](#s034) | error/warning/info | ... linear regulator(s) will overheat |
+| [S035](#s035) | error/warning/info | Power budget |
 | [S040](#s040) | error/warning | ... signal(s) drive an input above its supply voltage |
 | [S041](#s041) | varies | ... strapping pin ... has a ... |
 | [S042](#s042) | info | ... rail(s) without a test point |
@@ -346,6 +347,20 @@ Connectivity, power, interfaces and part usage, from any schematic or netlist.
 **Fix:** Use a buck converter, drop Vin (pre-regulator), or a larger package with copper/thermal vias.
 
 **Code:** `hwtool/checks/power.py`
+
+### S035
+
+**Reports:**
+
+- Power budget
+- ... regulator(s) loaded beyond their rating
+- ... regulator(s) above 80 % of their rating
+
+**Why it matters:** .... No current figure for: ....
+
+**Fix:** Use a regulator rated for the load with margin (>= 125 %), split the rail, or reduce the load. Check the load figures ('load_ma' / hwtool.json 'loads').
+
+**Code:** `hwtool/checks/budget.py`
 
 ### S040
 

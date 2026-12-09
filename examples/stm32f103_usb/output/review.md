@@ -1,6 +1,6 @@
 # Hardware Design Review - stm32f103_usb
 
-_Generated 2026-12-09 11:33 by hwtool 0.7.0 | fab profile: `jlcpcb_2layer`_
+_Generated 2026-12-09 12:23 by hwtool 0.8.0 | fab profile: `jlcpcb_2layer`_
 
 | Source | Format | Contents |
 |---|---|---|
@@ -10,7 +10,7 @@ _Generated 2026-12-09 11:33 by hwtool 0.7.0 | fab profile: `jlcpcb_2layer`_
 
 | Errors | Warnings | Info | Waived | Verdict |
 |---|---|---|---|---|
-| 0 | 0 | 9 | 0 | **No automated issues found** |
+| 0 | 0 | 10 | 0 | **No automated issues found** |
 
 ## Findings
 
@@ -24,7 +24,8 @@ _Generated 2026-12-09 11:33 by hwtool 0.7.0 | fab profile: `jlcpcb_2layer`_
 | 6 | INFO | S009 | Connector J3: 12 signal(s) without ESD protection | J3, PA0, PA1, PA10 |
 | 7 | INFO | S009 | Connector J4: 15 signal(s) without ESD protection | J4, PB0, PB1, PB10 |
 | 8 | INFO | S034 | Regulator temperature not checked: rail current unknown | U2 |
-| 9 | INFO | S042 | No test points | - |
+| 9 | INFO | S035 | Power budget | U2 |
+| 10 | INFO | S042 | No test points | - |
 
 ## Details and fixes
 
@@ -72,7 +73,12 @@ _Generated 2026-12-09 11:33 by hwtool 0.7.0 | fab profile: `jlcpcb_2layer`_
 - **Problem:** U2 (+3V3)
 - **Fix:** Add "rails": {"<net>": {"current_a": ...}} to hwtool.json or spec.json.
 
-### 9. [INFO] S042 - No test points
+### 9. [INFO] S035 - Power budget
+- **Parts:** U2
+- **Problem:** +3V3 from U2 AP2112K-3.3: 0 mA of 0.6 A (datasheet rating) (lower bound: loads unknown). No current figure for: U1 on +3V3.
+- **Fix:** Give the missing figures as "load_ma" on the spec component or "loads": {"U1": 120} (mA) in hwtool.json; use each datasheet's maximum active current.
+
+### 10. [INFO] S042 - No test points
 - **Problem:** 34 parts, rails +3V3, +3V3A, +5V, VBUS
 - **Fix:** Add a test point on every rail, GND and key signals (reset, UART, enable) for bring-up and production test.
 

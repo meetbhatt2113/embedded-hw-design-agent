@@ -34,8 +34,15 @@ named engineer approve it (`hwtool waive <folder> --rule S004 --nets X --reason 
 ## Step 2 - Automated checks
 Run these, then treat the findings as leads, not verdicts: confirm each against the design (naming heuristics
 can misfire, e.g. a net named `PWR_LED`). Drop false positives and say why.
-1. `hwtool review <design> -o reviews/<name>_hwtool.md` - rules, derating (S030-S034), HV spacing (P021),
-   parts library status/pinouts (B010-B015), layout, schematic vs PCB.
+1. `hwtool review <design> -o reviews/<name>_hwtool.md` - rules, derating (S030-S034), power budget (S035),
+   reverse polarity (S043), debug access (S044), HV spacing (P021), parts library status/pinouts (B010-B015),
+   layout, schematic vs PCB. Also write `-o reviews/<name>_hwtool.html` for people who will read it in a browser.
+   For a revision of a design reviewed before: `hwtool review <design> --json > reviews/<name>_new.json` and
+   `--baseline reviews/<name>_old.json` to show only what the change introduced. Every rule is explained in
+   `docs/RULES.md`.
+   S035 lists loads with no current figure: ask for (or look up) each IC's maximum active current in its datasheet
+   and give it as `"load_ma"` on the spec component or `"loads": {"U1": 120}` in hwtool.json, then review again -
+   the regulator temperature check (S034) only runs on rails whose budget is complete.
 2. `hwtool pins <spec.json or schematic>` - every IC/transistor pinout against the approved parts library,
    datasheet pin maps, then the official KiCad symbol library. A MISMATCH is a Critical finding until proven
    otherwise. For every part with no reference yet: download the manufacturer datasheet, read its pin table
@@ -43,7 +50,9 @@ can misfire, e.g. a net named `PWR_LED`). Drop false positives and say why.
    `datasheets/pinmaps/<MPN>.json` (mpn, aliases, package, datasheet URL + revision, `source` = page and table,
    pins, ratings, `extracted_by`, leave `checked_by` empty for a human). Then run `hwtool pins` again.
 3. `hwtool bom-check <design>` - sourcing: missing MPNs, banned/NRND parts, no second source, LCSC numbers
-   (`--online` adds Mouser stock and lifecycle when MOUSER_API_KEY is set).
+   (`--online` adds Mouser stock and lifecycle when MOUSER_API_KEY is set). For JLCPCB assembly, if the user has
+   JLCPCB's parts list saved as CSV: `--jlc-parts <file.csv> --boards <n>` (stock, Basic vs Extended, LCSC numbers
+   to add).
 4. If KiCad is installed: `hwtool verify <folder>` - KiCad's own ERC/DRC. Report its errors too.
 5. Altium designs: ask for Altium's DRC report (Tools > Design Rule Check, the .html) and the ERC messages
    (Project > Validate, export the Messages panel to .txt) and put them next to the design: `hwtool review`

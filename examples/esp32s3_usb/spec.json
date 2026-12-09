@@ -1,0 +1,692 @@
+{
+ "project": "esp32s3_usb",
+ "title": "ESP32-S3 native USB board, USB-C",
+ "rev": "A",
+ "fab": "jlcpcb_2layer",
+ "datasheet": "https://www.espressif.com/sites/default/files/documentation/esp32-s3-wroom-1_wroom-1u_datasheet_en.pdf",
+ "notes": "USB-C (5.1k CC, USBLC6 ESD, PTC) -> AMS1117-3.3 (1 A) -> ESP32-S3-WROOM-1 with its USB pins on the connector (flash / debug / CDC over USB, no bridge chip), EN RC reset, BOOT button on IO0, strapping pins IO3/IO45/IO46 left at their defaults, UART0 header, LED on IO2, spare GPIO on two headers. Antenna at the board edge with nothing under it. Module pin numbers come from the official KiCad symbol.",
+ "components": [
+  {
+   "ref": "J1",
+   "value": "USB_C_Receptacle_USB2.0_16P",
+   "footprint": "Connector_USB:USB_C_Receptacle_GCT_USB4105-xx-A_16P_TopMnt_Horizontal",
+   "mpn": "USB4105-GF-A",
+   "datasheet": "https://gct.co/files/drawings/usb4105.pdf",
+   "description": "USB 2.0 device, 5 V sink (connector pins are passive)",
+   "block": "USB-C and power",
+   "pins": [
+    {
+     "num": "A1",
+     "name": "GND",
+     "net": "GND",
+     "type": "passive"
+    },
+    {
+     "num": "A4",
+     "name": "VBUS",
+     "net": "VBUS",
+     "type": "passive"
+    },
+    {
+     "num": "A5",
+     "name": "CC1",
+     "net": "CC1",
+     "type": "passive"
+    },
+    {
+     "num": "A6",
+     "name": "D+",
+     "net": "USB_DP",
+     "type": "passive"
+    },
+    {
+     "num": "A7",
+     "name": "D-",
+     "net": "USB_DM",
+     "type": "passive"
+    },
+    {
+     "num": "A8",
+     "name": "SBU1",
+     "net": "NC",
+     "type": "passive"
+    },
+    {
+     "num": "A9",
+     "name": "VBUS",
+     "net": "VBUS",
+     "type": "passive"
+    },
+    {
+     "num": "B1",
+     "name": "GND",
+     "net": "GND",
+     "type": "passive"
+    },
+    {
+     "num": "B4",
+     "name": "VBUS",
+     "net": "VBUS",
+     "type": "passive"
+    },
+    {
+     "num": "B5",
+     "name": "CC2",
+     "net": "CC2",
+     "type": "passive"
+    },
+    {
+     "num": "B6",
+     "name": "D+",
+     "net": "USB_DP",
+     "type": "passive"
+    },
+    {
+     "num": "B7",
+     "name": "D-",
+     "net": "USB_DM",
+     "type": "passive"
+    },
+    {
+     "num": "B8",
+     "name": "SBU2",
+     "net": "NC",
+     "type": "passive"
+    },
+    {
+     "num": "B9",
+     "name": "VBUS",
+     "net": "VBUS",
+     "type": "passive"
+    },
+    {
+     "num": "S1",
+     "name": "SHIELD",
+     "net": "GND",
+     "type": "passive"
+    },
+    {
+     "num": "A12",
+     "name": "GND",
+     "net": "GND",
+     "type": "passive"
+    },
+    {
+     "num": "B12",
+     "name": "GND",
+     "net": "GND",
+     "type": "passive"
+    }
+   ]
+  },
+  {
+   "ref": "R1",
+   "value": "5.1k",
+   "footprint": "Resistor_SMD:R_0402_1005Metric",
+   "description": "CC1 pull-down: UFP/sink advertisement",
+   "block": "USB-C and power",
+   "nets": [
+    "CC1",
+    "GND"
+   ]
+  },
+  {
+   "ref": "R2",
+   "value": "5.1k",
+   "footprint": "Resistor_SMD:R_0402_1005Metric",
+   "description": "CC2 pull-down (separate resistor per CC pin)",
+   "block": "USB-C and power",
+   "nets": [
+    "CC2",
+    "GND"
+   ]
+  },
+  {
+   "ref": "U3",
+   "value": "USBLC6-2SC6",
+   "footprint": "Package_TO_SOT_SMD:SOT-23-6",
+   "mpn": "USBLC6-2SC6",
+   "datasheet": "https://www.st.com/resource/en/datasheet/usblc6-2.pdf",
+   "description": "USB data line ESD protection at the connector",
+   "block": "USB-C and power",
+   "pins": [
+    {
+     "num": "1",
+     "name": "I/O1",
+     "net": "USB_DP",
+     "type": "passive"
+    },
+    {
+     "num": "2",
+     "name": "GND",
+     "net": "GND",
+     "type": "power_in"
+    },
+    {
+     "num": "3",
+     "name": "I/O2",
+     "net": "USB_DM",
+     "type": "passive"
+    },
+    {
+     "num": "4",
+     "name": "I/O2",
+     "net": "USB_DM",
+     "type": "passive"
+    },
+    {
+     "num": "5",
+     "name": "VBUS",
+     "net": "VBUS",
+     "type": "power_in"
+    },
+    {
+     "num": "6",
+     "name": "I/O1",
+     "net": "USB_DP",
+     "type": "passive"
+    }
+   ]
+  },
+  {
+   "ref": "F1",
+   "value": "PTC 500mA",
+   "footprint": "Fuse:Fuse_1206_3216Metric",
+   "description": "Resettable fuse on VBUS",
+   "block": "USB-C and power",
+   "nets": [
+    "VBUS",
+    "+5V"
+   ],
+   "mpn": "1206L050YR"
+  },
+  {
+   "ref": "U2",
+   "value": "AMS1117-3.3",
+   "footprint": "Package_TO_SOT_SMD:SOT-223-3_TabPin2",
+   "mpn": "AMS1117-3.3",
+   "datasheet": "http://www.diodes.com/datasheets/AP1117.pdf",
+   "description": "1 A LDO, 5 V -> 3.3 V",
+   "block": "USB-C and power",
+   "pins": [
+    {
+     "num": "1",
+     "name": "GND",
+     "net": "GND",
+     "type": "power_in"
+    },
+    {
+     "num": "2",
+     "name": "VO",
+     "net": "+3V3",
+     "type": "power_out"
+    },
+    {
+     "num": "3",
+     "name": "VI",
+     "net": "+5V",
+     "type": "power_in"
+    }
+   ]
+  },
+  {
+   "ref": "C1",
+   "value": "10uF",
+   "footprint": "Capacitor_SMD:C_0805_2012Metric",
+   "description": "LDO input, 16 V X5R",
+   "block": "USB-C and power",
+   "nets": [
+    "+5V",
+    "GND"
+   ]
+  },
+  {
+   "ref": "C2",
+   "value": "22uF",
+   "footprint": "Capacitor_Tantalum_SMD:CP_EIA-3528-21_Kemet-B",
+   "description": "LDO output, tantalum 10 V (AMS1117 stability needs an ESR in range)",
+   "block": "USB-C and power",
+   "pins": [
+    {
+     "num": "1",
+     "name": "+",
+     "net": "+3V3",
+     "type": "passive"
+    },
+    {
+     "num": "2",
+     "name": "-",
+     "net": "GND",
+     "type": "passive"
+    }
+   ]
+  },
+  {
+   "ref": "U1",
+   "value": "ESP32-S3-WROOM-1",
+   "footprint": "RF_Module:ESP32-S3-WROOM-1",
+   "mpn": "ESP32-S3-WROOM-1-N8R2",
+   "datasheet": "https://www.espressif.com/sites/default/files/documentation/esp32-s3-wroom-1_wroom-1u_datasheet_en.pdf",
+   "description": "Dual-core Wi-Fi + BLE module, native USB (CDC / JTAG / DFU on GPIO19/20)",
+   "block": "ESP32-S3",
+   "pins": [
+    {
+     "num": "1",
+     "name": "GND",
+     "net": "GND",
+     "type": "power_in"
+    },
+    {
+     "num": "2",
+     "name": "3V3",
+     "net": "+3V3",
+     "type": "power_in"
+    },
+    {
+     "num": "3",
+     "name": "EN",
+     "net": "EN",
+     "type": "input"
+    },
+    {
+     "num": "4",
+     "name": "IO4",
+     "net": "IO4",
+     "type": "bidirectional"
+    },
+    {
+     "num": "5",
+     "name": "IO5",
+     "net": "IO5",
+     "type": "bidirectional"
+    },
+    {
+     "num": "6",
+     "name": "IO6",
+     "net": "IO6",
+     "type": "bidirectional"
+    },
+    {
+     "num": "7",
+     "name": "IO7",
+     "net": "IO7",
+     "type": "bidirectional"
+    },
+    {
+     "num": "8",
+     "name": "IO15",
+     "net": "IO15",
+     "type": "bidirectional"
+    },
+    {
+     "num": "9",
+     "name": "IO16",
+     "net": "IO16",
+     "type": "bidirectional"
+    },
+    {
+     "num": "10",
+     "name": "IO17",
+     "net": "IO17",
+     "type": "bidirectional"
+    },
+    {
+     "num": "11",
+     "name": "IO18",
+     "net": "IO18",
+     "type": "bidirectional"
+    },
+    {
+     "num": "12",
+     "name": "IO8",
+     "net": "IO8",
+     "type": "bidirectional"
+    },
+    {
+     "num": "13",
+     "name": "USB_D-",
+     "net": "USB_DM",
+     "type": "bidirectional"
+    },
+    {
+     "num": "14",
+     "name": "USB_D+",
+     "net": "USB_DP",
+     "type": "bidirectional"
+    },
+    {
+     "num": "15",
+     "name": "IO3",
+     "net": "NC",
+     "type": "bidirectional"
+    },
+    {
+     "num": "16",
+     "name": "IO46",
+     "net": "NC",
+     "type": "bidirectional"
+    },
+    {
+     "num": "17",
+     "name": "IO9",
+     "net": "IO9",
+     "type": "bidirectional"
+    },
+    {
+     "num": "18",
+     "name": "IO10",
+     "net": "IO10",
+     "type": "bidirectional"
+    },
+    {
+     "num": "19",
+     "name": "IO11",
+     "net": "IO11",
+     "type": "bidirectional"
+    },
+    {
+     "num": "20",
+     "name": "IO12",
+     "net": "IO12",
+     "type": "bidirectional"
+    },
+    {
+     "num": "21",
+     "name": "IO13",
+     "net": "IO13",
+     "type": "bidirectional"
+    },
+    {
+     "num": "22",
+     "name": "IO14",
+     "net": "IO14",
+     "type": "bidirectional"
+    },
+    {
+     "num": "23",
+     "name": "IO21",
+     "net": "IO21",
+     "type": "bidirectional"
+    },
+    {
+     "num": "24",
+     "name": "IO47",
+     "net": "IO47",
+     "type": "bidirectional"
+    },
+    {
+     "num": "25",
+     "name": "IO48",
+     "net": "IO48",
+     "type": "bidirectional"
+    },
+    {
+     "num": "26",
+     "name": "IO45",
+     "net": "NC",
+     "type": "bidirectional"
+    },
+    {
+     "num": "27",
+     "name": "IO0",
+     "net": "IO0",
+     "type": "bidirectional"
+    },
+    {
+     "num": "28",
+     "name": "IO35",
+     "net": "IO35",
+     "type": "bidirectional"
+    },
+    {
+     "num": "29",
+     "name": "IO36",
+     "net": "IO36",
+     "type": "bidirectional"
+    },
+    {
+     "num": "30",
+     "name": "IO37",
+     "net": "IO37",
+     "type": "bidirectional"
+    },
+    {
+     "num": "31",
+     "name": "IO38",
+     "net": "IO38",
+     "type": "bidirectional"
+    },
+    {
+     "num": "32",
+     "name": "IO39",
+     "net": "IO39",
+     "type": "bidirectional"
+    },
+    {
+     "num": "33",
+     "name": "IO40",
+     "net": "IO40",
+     "type": "bidirectional"
+    },
+    {
+     "num": "34",
+     "name": "IO41",
+     "net": "IO41",
+     "type": "bidirectional"
+    },
+    {
+     "num": "35",
+     "name": "IO42",
+     "net": "IO42",
+     "type": "bidirectional"
+    },
+    {
+     "num": "36",
+     "name": "RXD0",
+     "net": "ESP_RXD",
+     "type": "input"
+    },
+    {
+     "num": "37",
+     "name": "TXD0",
+     "net": "ESP_TXD",
+     "type": "output"
+    },
+    {
+     "num": "38",
+     "name": "IO2",
+     "net": "LED",
+     "type": "bidirectional"
+    },
+    {
+     "num": "39",
+     "name": "IO1",
+     "net": "IO1",
+     "type": "bidirectional"
+    },
+    {
+     "num": "40",
+     "name": "GND",
+     "net": "GND",
+     "type": "power_in"
+    },
+    {
+     "num": "41",
+     "name": "GND",
+     "net": "GND",
+     "type": "power_in"
+    }
+   ]
+  },
+  {
+   "ref": "C3",
+   "value": "22uF",
+   "footprint": "Capacitor_SMD:C_0805_2012Metric",
+   "description": "Module 3V3 bulk (module datasheet peripheral schematic)",
+   "block": "ESP32-S3",
+   "nets": [
+    "+3V3",
+    "GND"
+   ]
+  },
+  {
+   "ref": "C4",
+   "value": "100nF",
+   "footprint": "Capacitor_SMD:C_0402_1005Metric",
+   "description": "Module 3V3 decoupling, at pin 2",
+   "block": "ESP32-S3",
+   "nets": [
+    "+3V3",
+    "GND"
+   ]
+  },
+  {
+   "ref": "R3",
+   "value": "10k",
+   "footprint": "Resistor_SMD:R_0402_1005Metric",
+   "description": "EN pull-up (RC delay: chip starts after the rail settles)",
+   "block": "ESP32-S3",
+   "nets": [
+    "+3V3",
+    "EN"
+   ]
+  },
+  {
+   "ref": "C5",
+   "value": "1uF",
+   "footprint": "Capacitor_SMD:C_0603_1608Metric",
+   "description": "EN RC delay",
+   "block": "ESP32-S3",
+   "nets": [
+    "EN",
+    "GND"
+   ]
+  },
+  {
+   "ref": "SW1",
+   "value": "RESET",
+   "footprint": "Button_Switch_SMD:SW_SPST_TL3342",
+   "description": "Reset button",
+   "block": "ESP32-S3",
+   "nets": [
+    "EN",
+    "GND"
+   ]
+  },
+  {
+   "ref": "R4",
+   "value": "10k",
+   "footprint": "Resistor_SMD:R_0402_1005Metric",
+   "description": "IO0 pull-up: normal boot",
+   "block": "ESP32-S3",
+   "nets": [
+    "+3V3",
+    "IO0"
+   ]
+  },
+  {
+   "ref": "SW2",
+   "value": "BOOT",
+   "footprint": "Button_Switch_SMD:SW_SPST_TL3342",
+   "description": "Hold at reset for the ROM download mode (USB or UART)",
+   "block": "ESP32-S3",
+   "nets": [
+    "IO0",
+    "GND"
+   ]
+  },
+  {
+   "ref": "R5",
+   "value": "1k",
+   "footprint": "Resistor_SMD:R_0402_1005Metric",
+   "description": "LED current limit",
+   "block": "I/O",
+   "nets": [
+    "LED",
+    "LED_A"
+   ]
+  },
+  {
+   "ref": "D1",
+   "value": "LED green",
+   "footprint": "LED_SMD:LED_0603_1608Metric",
+   "description": "User LED on IO2",
+   "block": "I/O",
+   "pins": [
+    {
+     "num": "1",
+     "name": "K",
+     "net": "GND",
+     "type": "passive"
+    },
+    {
+     "num": "2",
+     "name": "A",
+     "net": "LED_A",
+     "type": "passive"
+    }
+   ]
+  },
+  {
+   "ref": "J2",
+   "value": "UART0",
+   "footprint": "Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical",
+   "description": "UART0 console / fallback flashing",
+   "block": "I/O",
+   "pins": {
+    "1": "ESP_TXD",
+    "2": "ESP_RXD",
+    "3": "GND"
+   }
+  },
+  {
+   "ref": "J3",
+   "value": "GPIO A",
+   "footprint": "Connector_PinHeader_2.54mm:PinHeader_1x15_P2.54mm_Vertical",
+   "description": "IO1, IO4, IO5, IO6, IO7, IO8, IO9, IO10, IO11, IO12, IO13, IO14, IO15",
+   "block": "I/O",
+   "pins": {
+    "1": "+3V3",
+    "2": "GND",
+    "3": "IO1",
+    "4": "IO4",
+    "5": "IO5",
+    "6": "IO6",
+    "7": "IO7",
+    "8": "IO8",
+    "9": "IO9",
+    "10": "IO10",
+    "11": "IO11",
+    "12": "IO12",
+    "13": "IO13",
+    "14": "IO14",
+    "15": "IO15"
+   }
+  },
+  {
+   "ref": "J4",
+   "value": "GPIO B",
+   "footprint": "Connector_PinHeader_2.54mm:PinHeader_1x16_P2.54mm_Vertical",
+   "description": "IO16, IO17, IO18, IO21, IO35, IO36, IO37, IO38, IO39, IO40, IO41, IO42, IO47, IO48",
+   "block": "I/O",
+   "pins": {
+    "1": "+5V",
+    "2": "GND",
+    "3": "IO16",
+    "4": "IO17",
+    "5": "IO18",
+    "6": "IO21",
+    "7": "IO35",
+    "8": "IO36",
+    "9": "IO37",
+    "10": "IO38",
+    "11": "IO39",
+    "12": "IO40",
+    "13": "IO41",
+    "14": "IO42",
+    "15": "IO47",
+    "16": "IO48"
+   }
+  }
+ ]
+}

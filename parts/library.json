@@ -253,7 +253,7 @@
       "manufacturer": "Diodes Inc",
       "category": "ic",
       "value": "AP63205WU-7",
-      "footprint": "Package_TO_SOT_SMD:SOT-23-6",
+      "footprint": "Package_TO_SOT_SMD:TSOT-23-6",
       "datasheet": "https://www.diodes.com/assets/Datasheets/AP63200-AP63201-AP63203-AP63205.pdf",
       "pins": {
         "1": "FB",
@@ -268,7 +268,7 @@
       "verified_on": "",
       "second_source": [],
       "lcsc": "",
-      "notes": "Sync buck 3.8-32 V in, fixed 5 V / 2 A, 1.1 MHz (pins per DS41326 table: 1 FB 2 EN 3 VIN 4 GND 5 SW 6 BST)"
+      "notes": "Sync buck 3.8-32 V in, fixed 5 V / 2 A, 1.1 MHz (pins per DS41326 table: 1 FB 2 EN 3 VIN 4 GND 5 SW 6 BST); package TSOT26 per the datasheet pin map"
     },
     {
       "mpn": "BOOT",

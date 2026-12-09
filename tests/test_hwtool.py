@@ -101,6 +101,34 @@ class TestPinConflicts(unittest.TestCase):
         self.assertIn("S018", ids(run_checks(d, FAB), "warning"))
 
 
+class TestPowerBudget(unittest.TestCase):
+    def _review(self, path, loads=None):
+        _, d, _ = load_spec(path)
+        d.cfg = {"loads": loads or {}}
+        return d, run_checks(d, FAB)
+
+    def test_module_load_fills_regulator_temperature_check(self):
+        d, fs = self._review(EX / "esp32_sensor" / "spec.json")
+        s035 = [f for f in fs if f.id == "S035"]
+        self.assertEqual([f.severity for f in s035], ["info"])
+        self.assertIn("500 mA of 1 A", s035[0].detail)             # ESP32 module 0.5 A on a 1 A AMS1117
+        self.assertAlmostEqual(d.rail_current["+3V3"], 0.5, places=2)
+        self.assertNotIn("rail current unknown", " ".join(f.title for f in fs if f.id == "S034"))
+
+    def test_overload_is_an_error_and_80_percent_a_warning(self):
+        _, fs = self._review(EX / "rp2040_minimal" / "spec.json", {"U1": 550, "U4": 100})   # 650 mA on 600 mA
+        self.assertIn("S035", ids(fs, "error"))
+        _, fs = self._review(EX / "rp2040_minimal" / "spec.json", {"U1": 450, "U4": 50})    # 500 mA = 83 %
+        self.assertIn("S035", ids(fs, "warning"))
+        self.assertNotIn("S035", ids(fs, "error"))
+
+    def test_buck_carries_the_load_through_the_oring_diode(self):
+        _, fs = self._review(ROOT / "designs" / "esp32_relay" / "spec.json", {"U5": 20, "U7": 20, "K*": 80})
+        detail = next(f.detail for f in fs if f.id == "S035")
+        self.assertRegex(detail, r"\+5V_BUCK from U1 AP63205WU-7: \d+ mA of 2 A")
+        self.assertNotIn("lower bound", detail.split(";")[1])     # +3V3 complete once U5 / U7 are given
+
+
 class TestRoute(unittest.TestCase):
     """Freerouting itself is external; these tests check the DSN export and the SES import around it."""
 
@@ -279,6 +307,47 @@ class TestKicadPlugin(unittest.TestCase):
             self.assertIn("opened", calls)
             self.assertIn("P001", report.read_text(encoding="utf-8"))   # planted bug in mini_pcb found
             del mod
+
+
+class TestKicadIpcPlugin(unittest.TestCase):
+    def test_manifest_follows_the_kicad_schema_and_entry_point_reviews(self):
+        import importlib.util
+        import types
+        import webbrowser
+        from hwtool.kicad_plugin import install
+        with tempfile.TemporaryDirectory() as td:
+            target = install(Path(td) / "plugins", ipc=True)
+            m = json.loads((target / "plugin.json").read_text(encoding="utf-8"))
+            for k in ("identifier", "name", "description", "runtime", "actions"):   # required by the schema
+                self.assertIn(k, m)
+            self.assertRegex(m["identifier"], r"^[a-zA-Z][-_a-zA-Z0-9.]{0,98}[a-zA-Z0-9]$")
+            self.assertIn(m["runtime"]["type"], ("python", "exec"))
+            for act in m["actions"]:
+                for k in ("identifier", "name", "description", "entrypoint"):
+                    self.assertIn(k, act)
+                self.assertRegex(act["identifier"], r"^[a-zA-Z][-_a-zA-Z0-9.]{0,48}[a-zA-Z0-9]$")
+                self.assertTrue((target / act["entrypoint"]).exists())
+                for icon in act["icons-light"] + act["icons-dark"]:
+                    self.assertTrue((target / icon).exists())
+            self.assertIn("kicad-python", (target / "requirements.txt").read_text(encoding="utf-8"))
+            proj = Path(td) / "proj"
+            proj.mkdir()
+            (proj / "mini.kicad_pcb").write_bytes((EX / "mini_pcb" / "mini.kicad_pcb").read_bytes())
+            board = types.SimpleNamespace(name="mini.kicad_pcb",
+                                          get_project=lambda: types.SimpleNamespace(path=str(proj)))
+            kicad = types.SimpleNamespace(get_board=lambda: board)   # stand-in for kipy.KiCad
+            spec = importlib.util.spec_from_file_location("hwtool_review_ipc", target / "hwtool_review_ipc.py")
+            mod = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(mod)
+            opened, saved = [], webbrowser.open
+            webbrowser.open = opened.append
+            try:
+                report, counts = mod.main(kicad)
+            finally:
+                webbrowser.open = saved
+            self.assertEqual(Path(report).name, "mini_hwtool_review.html")
+            self.assertGreater(counts["error"], 0)
+            self.assertEqual(len(opened), 1)
 
 
 class TestReportFormats(unittest.TestCase):
@@ -965,7 +1034,7 @@ class TestPackaging(unittest.TestCase):
 
 
 class TestReferenceExamples(unittest.TestCase):
-    REFERENCE = ("rp2040_minimal", "stm32f103_usb", "lipo_charger_mcp73831")
+    REFERENCE = ("rp2040_minimal", "stm32f103_usb", "lipo_charger_mcp73831", "esp32s3_usb", "can_rs485_node")
 
     def test_every_reference_design_is_clean_and_matches_its_script(self):
         import subprocess

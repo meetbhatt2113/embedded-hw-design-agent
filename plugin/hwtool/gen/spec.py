@@ -95,7 +95,7 @@ def spec_to_design(spec, source="spec"):
         comp.mpn = c.get("mpn", "")
         comp.description = c.get("description", "")
         comp.dnp = bool(c.get("dnp"))
-        comp.props = {k: str(v) for k, v in c.items() if k in ("datasheet", "lcsc", "manufacturer", "notes", "block")}
+        comp.props = {k: str(v) for k, v in c.items() if k in ("datasheet", "lcsc", "manufacturer", "notes", "block", "load_ma")}
         seen = set()
         for p in _pins(c):
             num = p["num"]

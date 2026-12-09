@@ -1,0 +1,1112 @@
+{
+ "project": "can_rs485_node",
+ "title": "Industrial CAN + RS-485 node, 12-24 V",
+ "rev": "A",
+ "fab": "jlcpcb_2layer",
+ "datasheet": "https://www.st.com/resource/en/datasheet/stm32f103c8.pdf",
+ "notes": "12-24 V terminal -> fuse -> SS34 series Schottky (reverse polarity) -> SMAJ33A -> AP63205 buck 5 V -> AP2112K 3.3 V -> STM32F103C8 (AN2586 support parts, 8 MHz HSE). CAN1 on PA11/PA12 -> SN65HVD230 with NUP2105L TVS and a solder-jumper 120 ohm terminator; USART2 PA2/PA3 + DE on PA1 -> MAX3485 with fail-safe bias and a solder-jumper terminator. IC pin numbers come from the official KiCad symbols.",
+ "components": [
+  {
+   "ref": "J1",
+   "value": "12-24V IN",
+   "footprint": "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal",
+   "description": "Supply input, 12-24 V DC",
+   "block": "Power input",
+   "pins": {
+    "1": "VIN_RAW",
+    "2": "GND"
+   }
+  },
+  {
+   "ref": "F1",
+   "value": "1A",
+   "footprint": "Fuse:Fuse_1206_3216Metric",
+   "description": "Input fuse: 1206 fast-acting, rated >= 32 V",
+   "block": "Power input",
+   "nets": [
+    "VIN_RAW",
+    "VIN_F"
+   ]
+  },
+  {
+   "ref": "D1",
+   "value": "SS34",
+   "footprint": "Diode_SMD:D_SMA",
+   "description": "Reverse-polarity protection: series Schottky, 40 V 3 A",
+   "block": "Power input",
+   "pins": [
+    {
+     "num": "1",
+     "name": "K",
+     "net": "+VIN",
+     "type": "passive"
+    },
+    {
+     "num": "2",
+     "name": "A",
+     "net": "VIN_F",
+     "type": "passive"
+    }
+   ],
+   "mpn": "SS34",
+   "datasheet": "https://www.vishay.com/docs/88751/ss32.pdf"
+  },
+  {
+   "ref": "D2",
+   "value": "SMAJ33A",
+   "footprint": "Diode_SMD:D_SMA",
+   "description": "Surge clamp: 33 V standoff (24 V + 20 % margin)",
+   "block": "Power input",
+   "pins": [
+    {
+     "num": "1",
+     "name": "K",
+     "net": "+VIN",
+     "type": "passive"
+    },
+    {
+     "num": "2",
+     "name": "A",
+     "net": "GND",
+     "type": "passive"
+    }
+   ],
+   "mpn": "SMAJ33A",
+   "datasheet": "https://www.littelfuse.com/assetdocs/littelfuse-tvs-diode-smaj-datasheet"
+  },
+  {
+   "ref": "U2",
+   "value": "AP63205WU-7",
+   "footprint": "Package_TO_SOT_SMD:TSOT-23-6",
+   "mpn": "AP63205WU-7",
+   "datasheet": "https://www.diodes.com/assets/Datasheets/AP63200-AP63201-AP63203-AP63205.pdf",
+   "description": "2 A synchronous buck, fixed 5 V output, 3.8-32 V input",
+   "block": "5 V buck",
+   "pins": [
+    {
+     "num": "1",
+     "name": "FB",
+     "net": "+5V",
+     "type": "input"
+    },
+    {
+     "num": "2",
+     "name": "EN",
+     "net": "+VIN",
+     "type": "input"
+    },
+    {
+     "num": "3",
+     "name": "IN",
+     "net": "+VIN",
+     "type": "power_in"
+    },
+    {
+     "num": "4",
+     "name": "GND",
+     "net": "GND",
+     "type": "power_in"
+    },
+    {
+     "num": "5",
+     "name": "SW",
+     "net": "BUCK_SW",
+     "type": "power_out"
+    },
+    {
+     "num": "6",
+     "name": "BST",
+     "net": "BUCK_BST",
+     "type": "passive"
+    }
+   ]
+  },
+  {
+   "ref": "C1",
+   "value": "47uF 50V",
+   "footprint": "Capacitor_SMD:CP_Elec_8x10",
+   "description": "Input bulk electrolytic, 50 V",
+   "block": "5 V buck",
+   "pins": [
+    {
+     "num": "1",
+     "name": "+",
+     "net": "+VIN",
+     "type": "passive"
+    },
+    {
+     "num": "2",
+     "name": "-",
+     "net": "GND",
+     "type": "passive"
+    }
+   ]
+  },
+  {
+   "ref": "C2",
+   "value": "10uF 50V X7R",
+   "footprint": "Capacitor_SMD:C_1210_3225Metric",
+   "description": "Buck input ceramic, at the IN pin",
+   "block": "5 V buck",
+   "nets": [
+    "+VIN",
+    "GND"
+   ]
+  },
+  {
+   "ref": "C3",
+   "value": "100nF 50V X7R",
+   "footprint": "Capacitor_SMD:C_0603_1608Metric",
+   "description": "Buck input HF decoupling",
+   "block": "5 V buck",
+   "nets": [
+    "+VIN",
+    "GND"
+   ]
+  },
+  {
+   "ref": "C4",
+   "value": "100nF 16V X7R",
+   "footprint": "Capacitor_SMD:C_0402_1005Metric",
+   "description": "Bootstrap capacitor (datasheet: 100 nF)",
+   "block": "5 V buck",
+   "nets": [
+    "BUCK_BST",
+    "BUCK_SW"
+   ]
+  },
+  {
+   "ref": "L1",
+   "value": "4.7uH",
+   "footprint": "Inductor_SMD:L_Taiyo-Yuden_NR-50xx",
+   "description": "Buck inductor, >= 3 A saturation",
+   "block": "5 V buck",
+   "nets": [
+    "BUCK_SW",
+    "+5V"
+   ],
+   "mpn": "NR5040T4R7N"
+  },
+  {
+   "ref": "C5",
+   "value": "22uF 10V X5R",
+   "footprint": "Capacitor_SMD:C_0805_2012Metric",
+   "description": "Buck output",
+   "block": "5 V buck",
+   "nets": [
+    "+5V",
+    "GND"
+   ]
+  },
+  {
+   "ref": "C6",
+   "value": "22uF 10V X5R",
+   "footprint": "Capacitor_SMD:C_0805_2012Metric",
+   "description": "Buck output",
+   "block": "5 V buck",
+   "nets": [
+    "+5V",
+    "GND"
+   ]
+  },
+  {
+   "ref": "U5",
+   "value": "AP2112K-3.3",
+   "footprint": "Package_TO_SOT_SMD:SOT-23-5",
+   "mpn": "AP2112K-3.3TRG1",
+   "datasheet": "https://www.diodes.com/assets/Datasheets/AP2112.pdf",
+   "description": "600 mA LDO, 5 V -> 3.3 V",
+   "block": "3.3 V",
+   "pins": [
+    {
+     "num": "1",
+     "name": "VIN",
+     "net": "+5V",
+     "type": "power_in"
+    },
+    {
+     "num": "2",
+     "name": "GND",
+     "net": "GND",
+     "type": "power_in"
+    },
+    {
+     "num": "3",
+     "name": "EN",
+     "net": "+5V",
+     "type": "input"
+    },
+    {
+     "num": "4",
+     "name": "NC",
+     "net": "NC",
+     "type": "passive"
+    },
+    {
+     "num": "5",
+     "name": "VOUT",
+     "net": "+3V3",
+     "type": "power_out"
+    }
+   ]
+  },
+  {
+   "ref": "C19",
+   "value": "1uF",
+   "footprint": "Capacitor_SMD:C_0402_1005Metric",
+   "description": "LDO input, 10 V X5R",
+   "block": "3.3 V",
+   "nets": [
+    "+5V",
+    "GND"
+   ]
+  },
+  {
+   "ref": "C20",
+   "value": "10uF",
+   "footprint": "Capacitor_SMD:C_0805_2012Metric",
+   "description": "LDO output / 3V3 bulk, 10 V X5R",
+   "block": "3.3 V",
+   "nets": [
+    "+3V3",
+    "GND"
+   ]
+  },
+  {
+   "ref": "U1",
+   "value": "STM32F103C8Tx",
+   "footprint": "Package_QFP:LQFP-48_7x7mm_P0.5mm",
+   "mpn": "STM32F103C8T6",
+   "datasheet": "https://www.st.com/resource/en/datasheet/stm32f103c8.pdf",
+   "description": "Cortex-M3 72 MHz with bxCAN and USART",
+   "block": "STM32",
+   "pins": [
+    {
+     "num": "1",
+     "name": "VBAT",
+     "net": "+3V3",
+     "type": "power_in"
+    },
+    {
+     "num": "2",
+     "name": "PC13",
+     "net": "LED_K",
+     "type": "bidirectional"
+    },
+    {
+     "num": "3",
+     "name": "PC14",
+     "net": "NC",
+     "type": "bidirectional"
+    },
+    {
+     "num": "4",
+     "name": "PC15",
+     "net": "NC",
+     "type": "bidirectional"
+    },
+    {
+     "num": "5",
+     "name": "PD0",
+     "net": "OSC_IN",
+     "type": "input"
+    },
+    {
+     "num": "6",
+     "name": "PD1",
+     "net": "OSC_OUT",
+     "type": "output"
+    },
+    {
+     "num": "7",
+     "name": "NRST",
+     "net": "NRST",
+     "type": "input"
+    },
+    {
+     "num": "8",
+     "name": "VSSA",
+     "net": "GND",
+     "type": "power_in"
+    },
+    {
+     "num": "9",
+     "name": "VDDA",
+     "net": "+3V3A",
+     "type": "power_in"
+    },
+    {
+     "num": "10",
+     "name": "PA0",
+     "net": "NC",
+     "type": "bidirectional"
+    },
+    {
+     "num": "11",
+     "name": "PA1",
+     "net": "RS485_DE",
+     "type": "bidirectional"
+    },
+    {
+     "num": "12",
+     "name": "PA2",
+     "net": "RS485_TX",
+     "type": "bidirectional"
+    },
+    {
+     "num": "13",
+     "name": "PA3",
+     "net": "RS485_RX",
+     "type": "bidirectional"
+    },
+    {
+     "num": "14",
+     "name": "PA4",
+     "net": "NC",
+     "type": "bidirectional"
+    },
+    {
+     "num": "15",
+     "name": "PA5",
+     "net": "NC",
+     "type": "bidirectional"
+    },
+    {
+     "num": "16",
+     "name": "PA6",
+     "net": "NC",
+     "type": "bidirectional"
+    },
+    {
+     "num": "17",
+     "name": "PA7",
+     "net": "NC",
+     "type": "bidirectional"
+    },
+    {
+     "num": "18",
+     "name": "PB0",
+     "net": "NC",
+     "type": "bidirectional"
+    },
+    {
+     "num": "19",
+     "name": "PB1",
+     "net": "NC",
+     "type": "bidirectional"
+    },
+    {
+     "num": "20",
+     "name": "PB2",
+     "net": "BOOT1",
+     "type": "bidirectional"
+    },
+    {
+     "num": "21",
+     "name": "PB10",
+     "net": "NC",
+     "type": "bidirectional"
+    },
+    {
+     "num": "22",
+     "name": "PB11",
+     "net": "NC",
+     "type": "bidirectional"
+    },
+    {
+     "num": "23",
+     "name": "VSS",
+     "net": "GND",
+     "type": "power_in"
+    },
+    {
+     "num": "24",
+     "name": "VDD",
+     "net": "+3V3",
+     "type": "power_in"
+    },
+    {
+     "num": "25",
+     "name": "PB12",
+     "net": "NC",
+     "type": "bidirectional"
+    },
+    {
+     "num": "26",
+     "name": "PB13",
+     "net": "NC",
+     "type": "bidirectional"
+    },
+    {
+     "num": "27",
+     "name": "PB14",
+     "net": "NC",
+     "type": "bidirectional"
+    },
+    {
+     "num": "28",
+     "name": "PB15",
+     "net": "NC",
+     "type": "bidirectional"
+    },
+    {
+     "num": "29",
+     "name": "PA8",
+     "net": "NC",
+     "type": "bidirectional"
+    },
+    {
+     "num": "30",
+     "name": "PA9",
+     "net": "NC",
+     "type": "bidirectional"
+    },
+    {
+     "num": "31",
+     "name": "PA10",
+     "net": "NC",
+     "type": "bidirectional"
+    },
+    {
+     "num": "32",
+     "name": "PA11",
+     "net": "CAN_RX",
+     "type": "bidirectional"
+    },
+    {
+     "num": "33",
+     "name": "PA12",
+     "net": "CAN_TX",
+     "type": "bidirectional"
+    },
+    {
+     "num": "34",
+     "name": "PA13",
+     "net": "SWDIO",
+     "type": "bidirectional"
+    },
+    {
+     "num": "35",
+     "name": "VSS",
+     "net": "GND",
+     "type": "power_in"
+    },
+    {
+     "num": "36",
+     "name": "VDD",
+     "net": "+3V3",
+     "type": "power_in"
+    },
+    {
+     "num": "37",
+     "name": "PA14",
+     "net": "SWCLK",
+     "type": "bidirectional"
+    },
+    {
+     "num": "38",
+     "name": "PA15",
+     "net": "NC",
+     "type": "bidirectional"
+    },
+    {
+     "num": "39",
+     "name": "PB3",
+     "net": "NC",
+     "type": "bidirectional"
+    },
+    {
+     "num": "40",
+     "name": "PB4",
+     "net": "NC",
+     "type": "bidirectional"
+    },
+    {
+     "num": "41",
+     "name": "PB5",
+     "net": "NC",
+     "type": "bidirectional"
+    },
+    {
+     "num": "42",
+     "name": "PB6",
+     "net": "NC",
+     "type": "bidirectional"
+    },
+    {
+     "num": "43",
+     "name": "PB7",
+     "net": "NC",
+     "type": "bidirectional"
+    },
+    {
+     "num": "44",
+     "name": "BOOT0",
+     "net": "BOOT0",
+     "type": "input"
+    },
+    {
+     "num": "45",
+     "name": "PB8",
+     "net": "NC",
+     "type": "bidirectional"
+    },
+    {
+     "num": "46",
+     "name": "PB9",
+     "net": "NC",
+     "type": "bidirectional"
+    },
+    {
+     "num": "47",
+     "name": "VSS",
+     "net": "GND",
+     "type": "power_in"
+    },
+    {
+     "num": "48",
+     "name": "VDD",
+     "net": "+3V3",
+     "type": "power_in"
+    }
+   ]
+  },
+  {
+   "ref": "C7",
+   "value": "100nF",
+   "footprint": "Capacitor_SMD:C_0402_1005Metric",
+   "description": "VDD decoupling (1 of 3)",
+   "block": "STM32",
+   "nets": [
+    "+3V3",
+    "GND"
+   ]
+  },
+  {
+   "ref": "C8",
+   "value": "100nF",
+   "footprint": "Capacitor_SMD:C_0402_1005Metric",
+   "description": "VDD decoupling (2 of 3)",
+   "block": "STM32",
+   "nets": [
+    "+3V3",
+    "GND"
+   ]
+  },
+  {
+   "ref": "C9",
+   "value": "100nF",
+   "footprint": "Capacitor_SMD:C_0402_1005Metric",
+   "description": "VDD decoupling (3 of 3)",
+   "block": "STM32",
+   "nets": [
+    "+3V3",
+    "GND"
+   ]
+  },
+  {
+   "ref": "C10",
+   "value": "4.7uF",
+   "footprint": "Capacitor_SMD:C_0805_2012Metric",
+   "description": "VDD bulk (AN2586)",
+   "block": "STM32",
+   "nets": [
+    "+3V3",
+    "GND"
+   ]
+  },
+  {
+   "ref": "C11",
+   "value": "100nF",
+   "footprint": "Capacitor_SMD:C_0402_1005Metric",
+   "description": "VBAT decoupling",
+   "block": "STM32",
+   "nets": [
+    "+3V3",
+    "GND"
+   ]
+  },
+  {
+   "ref": "FB1",
+   "value": "600R@100MHz",
+   "footprint": "Inductor_SMD:L_0603_1608Metric",
+   "description": "Ferrite bead: VDDA filter",
+   "block": "STM32",
+   "nets": [
+    "+3V3",
+    "+3V3A"
+   ],
+   "mpn": "BLM18KG601SN1D"
+  },
+  {
+   "ref": "C12",
+   "value": "10nF",
+   "footprint": "Capacitor_SMD:C_0402_1005Metric",
+   "description": "VDDA decoupling (AN2586)",
+   "block": "STM32",
+   "nets": [
+    "+3V3A",
+    "GND"
+   ]
+  },
+  {
+   "ref": "C13",
+   "value": "1uF",
+   "footprint": "Capacitor_SMD:C_0402_1005Metric",
+   "description": "VDDA decoupling (AN2586)",
+   "block": "STM32",
+   "nets": [
+    "+3V3A",
+    "GND"
+   ]
+  },
+  {
+   "ref": "R3",
+   "value": "10k",
+   "footprint": "Resistor_SMD:R_0402_1005Metric",
+   "description": "NRST pull-up",
+   "block": "STM32",
+   "nets": [
+    "+3V3",
+    "NRST"
+   ]
+  },
+  {
+   "ref": "C14",
+   "value": "100nF",
+   "footprint": "Capacitor_SMD:C_0402_1005Metric",
+   "description": "NRST filter (AN2586)",
+   "block": "STM32",
+   "nets": [
+    "NRST",
+    "GND"
+   ]
+  },
+  {
+   "ref": "SW1",
+   "value": "RESET",
+   "footprint": "Button_Switch_SMD:SW_SPST_TL3342",
+   "description": "Reset button",
+   "block": "STM32",
+   "nets": [
+    "NRST",
+    "GND"
+   ]
+  },
+  {
+   "ref": "R4",
+   "value": "10k",
+   "footprint": "Resistor_SMD:R_0402_1005Metric",
+   "description": "BOOT0 pull-down: boot from flash",
+   "block": "STM32",
+   "nets": [
+    "BOOT0",
+    "GND"
+   ]
+  },
+  {
+   "ref": "R5",
+   "value": "10k",
+   "footprint": "Resistor_SMD:R_0402_1005Metric",
+   "description": "BOOT1 (PB2) pull-down",
+   "block": "STM32",
+   "nets": [
+    "BOOT1",
+    "GND"
+   ]
+  },
+  {
+   "ref": "Y1",
+   "value": "8MHz",
+   "footprint": "Crystal:Crystal_SMD_3225-4Pin_3.2x2.5mm",
+   "description": "8 MHz, 3225, CL 10 pF (CAN needs an accurate clock)",
+   "block": "Clock",
+   "pins": [
+    {
+     "num": "1",
+     "name": "1",
+     "net": "OSC_IN",
+     "type": "passive"
+    },
+    {
+     "num": "2",
+     "name": "2",
+     "net": "GND",
+     "type": "passive"
+    },
+    {
+     "num": "3",
+     "name": "3",
+     "net": "OSC_OUT_X",
+     "type": "passive"
+    },
+    {
+     "num": "4",
+     "name": "4",
+     "net": "GND",
+     "type": "passive"
+    }
+   ]
+  },
+  {
+   "ref": "R6",
+   "value": "220R",
+   "footprint": "Resistor_SMD:R_0402_1005Metric",
+   "description": "HSE drive-level resistor (AN2867)",
+   "block": "Clock",
+   "nets": [
+    "OSC_OUT",
+    "OSC_OUT_X"
+   ]
+  },
+  {
+   "ref": "C15",
+   "value": "15pF",
+   "footprint": "Capacitor_SMD:C_0402_1005Metric",
+   "description": "Crystal load capacitor, C0G",
+   "block": "Clock",
+   "nets": [
+    "OSC_IN",
+    "GND"
+   ]
+  },
+  {
+   "ref": "C16",
+   "value": "15pF",
+   "footprint": "Capacitor_SMD:C_0402_1005Metric",
+   "description": "Crystal load capacitor, C0G",
+   "block": "Clock",
+   "nets": [
+    "OSC_OUT_X",
+    "GND"
+   ]
+  },
+  {
+   "ref": "U3",
+   "value": "SN65HVD230",
+   "footprint": "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm",
+   "mpn": "SN65HVD230DR",
+   "datasheet": "http://www.ti.com/lit/ds/symlink/sn65hvd230.pdf",
+   "description": "3.3 V CAN transceiver, 1 Mbit/s",
+   "block": "CAN",
+   "pins": [
+    {
+     "num": "1",
+     "name": "D",
+     "net": "CAN_TX",
+     "type": "input"
+    },
+    {
+     "num": "2",
+     "name": "GND",
+     "net": "GND",
+     "type": "power_in"
+    },
+    {
+     "num": "3",
+     "name": "VCC",
+     "net": "+3V3",
+     "type": "power_in"
+    },
+    {
+     "num": "4",
+     "name": "R",
+     "net": "CAN_RX",
+     "type": "output"
+    },
+    {
+     "num": "5",
+     "name": "Vref",
+     "net": "NC",
+     "type": "passive"
+    },
+    {
+     "num": "6",
+     "name": "CANL",
+     "net": "CANL",
+     "type": "bidirectional"
+    },
+    {
+     "num": "7",
+     "name": "CANH",
+     "net": "CANH",
+     "type": "bidirectional"
+    },
+    {
+     "num": "8",
+     "name": "Rs",
+     "net": "CAN_RS",
+     "type": "input"
+    }
+   ]
+  },
+  {
+   "ref": "C17",
+   "value": "100nF",
+   "footprint": "Capacitor_SMD:C_0402_1005Metric",
+   "description": "Transceiver decoupling",
+   "block": "CAN",
+   "nets": [
+    "+3V3",
+    "GND"
+   ]
+  },
+  {
+   "ref": "R7",
+   "value": "10k",
+   "footprint": "Resistor_SMD:R_0402_1005Metric",
+   "description": "Rs slope control (10k = moderate slew, lower EMI)",
+   "block": "CAN",
+   "nets": [
+    "CAN_RS",
+    "GND"
+   ]
+  },
+  {
+   "ref": "D3",
+   "value": "NUP2105L",
+   "footprint": "Package_TO_SOT_SMD:SOT-23",
+   "mpn": "NUP2105LT1G",
+   "datasheet": "https://www.onsemi.com/pub_link/Collateral/NUP2105L-D.PDF",
+   "block": "CAN",
+   "description": "CAN bus TVS, both lines to GND (pins from the KiCad NUP2105L symbol)",
+   "pins": [
+    {
+     "num": "1",
+     "name": "K",
+     "net": "CANH",
+     "type": "passive"
+    },
+    {
+     "num": "2",
+     "name": "K",
+     "net": "CANL",
+     "type": "passive"
+    },
+    {
+     "num": "3",
+     "name": "A",
+     "net": "GND",
+     "type": "passive"
+    }
+   ]
+  },
+  {
+   "ref": "R8",
+   "value": "120R",
+   "footprint": "Resistor_SMD:R_0805_2012Metric",
+   "description": "Bus termination (only at the ends)",
+   "block": "CAN",
+   "nets": [
+    "CANH",
+    "CAN_TERM"
+   ]
+  },
+  {
+   "ref": "JP1",
+   "value": "CAN term",
+   "footprint": "Jumper:SolderJumper-2_P1.3mm_Open_TrianglePad1.0x1.5mm",
+   "description": "Close to terminate the CAN bus at this node",
+   "block": "CAN",
+   "nets": [
+    "CAN_TERM",
+    "CANL"
+   ]
+  },
+  {
+   "ref": "J2",
+   "value": "CAN",
+   "footprint": "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-3-5.08_1x03_P5.08mm_Horizontal",
+   "description": "CAN bus",
+   "block": "CAN",
+   "pins": {
+    "1": "CANH",
+    "2": "CANL",
+    "3": "GND"
+   }
+  },
+  {
+   "ref": "U4",
+   "value": "MAX3485",
+   "footprint": "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm",
+   "mpn": "MAX3485ESA+",
+   "datasheet": "https://www.analog.com/media/en/technical-documentation/data-sheets/285012fe.pdf",
+   "description": "3.3 V half-duplex RS-485; DE and /RE tied: one pin turns the bus around",
+   "block": "RS-485",
+   "pins": [
+    {
+     "num": "1",
+     "name": "RO",
+     "net": "RS485_RX",
+     "type": "output"
+    },
+    {
+     "num": "2",
+     "name": "~{RE}",
+     "net": "RS485_DE",
+     "type": "input"
+    },
+    {
+     "num": "3",
+     "name": "DE",
+     "net": "RS485_DE",
+     "type": "input"
+    },
+    {
+     "num": "4",
+     "name": "DI",
+     "net": "RS485_TX",
+     "type": "input"
+    },
+    {
+     "num": "5",
+     "name": "GND",
+     "net": "GND",
+     "type": "power_in"
+    },
+    {
+     "num": "6",
+     "name": "A",
+     "net": "RS485_A",
+     "type": "bidirectional"
+    },
+    {
+     "num": "7",
+     "name": "B",
+     "net": "RS485_B",
+     "type": "bidirectional"
+    },
+    {
+     "num": "8",
+     "name": "VCC",
+     "net": "+3V3",
+     "type": "power_in"
+    }
+   ]
+  },
+  {
+   "ref": "C18",
+   "value": "100nF",
+   "footprint": "Capacitor_SMD:C_0402_1005Metric",
+   "description": "Transceiver decoupling",
+   "block": "RS-485",
+   "nets": [
+    "+3V3",
+    "GND"
+   ]
+  },
+  {
+   "ref": "R9",
+   "value": "10k",
+   "footprint": "Resistor_SMD:R_0402_1005Metric",
+   "description": "DE pull-down: receive while the MCU is in reset",
+   "block": "RS-485",
+   "nets": [
+    "RS485_DE",
+    "GND"
+   ]
+  },
+  {
+   "ref": "R10",
+   "value": "680R",
+   "footprint": "Resistor_SMD:R_0402_1005Metric",
+   "description": "Fail-safe bias: A high when the bus is idle",
+   "block": "RS-485",
+   "nets": [
+    "+3V3",
+    "RS485_A"
+   ]
+  },
+  {
+   "ref": "R11",
+   "value": "680R",
+   "footprint": "Resistor_SMD:R_0402_1005Metric",
+   "description": "Fail-safe bias: B low when the bus is idle",
+   "block": "RS-485",
+   "nets": [
+    "RS485_B",
+    "GND"
+   ]
+  },
+  {
+   "ref": "R12",
+   "value": "120R",
+   "footprint": "Resistor_SMD:R_0805_2012Metric",
+   "description": "Bus termination",
+   "block": "RS-485",
+   "nets": [
+    "RS485_A",
+    "RS485_TERM"
+   ]
+  },
+  {
+   "ref": "JP2",
+   "value": "RS485 term",
+   "footprint": "Jumper:SolderJumper-2_P1.3mm_Open_TrianglePad1.0x1.5mm",
+   "description": "Close to terminate the RS-485 bus at this node",
+   "block": "RS-485",
+   "nets": [
+    "RS485_TERM",
+    "RS485_B"
+   ]
+  },
+  {
+   "ref": "J3",
+   "value": "RS-485",
+   "footprint": "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-3-5.08_1x03_P5.08mm_Horizontal",
+   "description": "RS-485 bus",
+   "block": "RS-485",
+   "pins": {
+    "1": "RS485_A",
+    "2": "RS485_B",
+    "3": "GND"
+   }
+  },
+  {
+   "ref": "R13",
+   "value": "1k",
+   "footprint": "Resistor_SMD:R_0402_1005Metric",
+   "description": "LED current limit; PC13 sinks",
+   "block": "I/O",
+   "nets": [
+    "+3V3",
+    "LED_A"
+   ]
+  },
+  {
+   "ref": "D4",
+   "value": "LED green",
+   "footprint": "LED_SMD:LED_0603_1608Metric",
+   "description": "Status LED, on when PC13 is low",
+   "block": "I/O",
+   "pins": [
+    {
+     "num": "1",
+     "name": "K",
+     "net": "LED_K",
+     "type": "passive"
+    },
+    {
+     "num": "2",
+     "name": "A",
+     "net": "LED_A",
+     "type": "passive"
+    }
+   ]
+  },
+  {
+   "ref": "J4",
+   "value": "SWD",
+   "footprint": "Connector_PinHeader_2.54mm:PinHeader_1x05_P2.54mm_Vertical",
+   "description": "Debug: 3V3 / SWDIO / SWCLK / NRST / GND",
+   "block": "I/O",
+   "pins": {
+    "1": "+3V3",
+    "2": "SWDIO",
+    "3": "SWCLK",
+    "4": "NRST",
+    "5": "GND"
+   }
+  }
+ ]
+}

@@ -81,6 +81,14 @@ connector positions, keep-outs). After the user routes it in KiCad, `generate` w
    For Altium: import `<project>_protel.NET` into a PcbDoc (Design > Import Netlist) or use the KiCad importer;
    recreate the rules as Altium Design Rules from the same numbers.
 
+## Autorouting (after the critical nets)
+Hand-route or lock power, USB, RF, crystal and mains first, then let Freerouting finish the rest:
+`hwtool route <board>.kicad_pcb --fab <profile>` exports the board (DSN), runs Freerouting headless in offline
+mode, imports the routes into `<board>_routed.kicad_pcb` and reviews it (exit 1 while nets are unrouted). It needs
+the `freerouting-cli` executable or `freerouting.jar` + Java (HWTOOL_FREEROUTING = its path). Without it:
+`--dsn-only`, route in Freerouting's GUI, then `hwtool route <board> --import <file.ses>`. Always open the result in
+KiCad, refill zones (B) and run DRC: the autorouter knows the DSN rules, not every KiCad rule.
+
 ## Fabrication output (only for a routed board)
 `hwtool gerber <board>.kicad_pcb --spec designs/<p>/spec.json` gives the JLCPCB zip (Gerber + drill) and
 the assembly BOM/CPL. It refuses unrouted boards; never hand the user a `_UNROUTED_PREVIEW` zip to order. Before

@@ -591,8 +591,125 @@ def flag_nets(d):
     return out
 
 
-def build_block(d, title, refs, syms, extra=None):
-    """One functional block as a Canvas (local coords), framed and titled."""
+# ------------------------------------------------------------------ drawn wires inside a block
+def _seg_box(a, b, pad=0.0):
+    return (min(a[0], b[0]) - pad, min(a[1], b[1]) - pad, max(a[0], b[0]) + pad, max(a[1], b[1]) + pad)
+
+
+def _overlap(r, o):
+    return r[0] < o[2] and r[2] > o[0] and r[1] < o[3] and r[3] > o[1]
+
+
+def _on_segment(p, a, b, eps=1e-6):
+    (x, y), (x1, y1), (x2, y2) = p, a, b
+    if abs((x2 - x1) * (y - y1) - (y2 - y1) * (x - x1)) > eps:
+        return False
+    return min(x1, x2) - eps <= x <= max(x1, x2) + eps and min(y1, y2) - eps <= y <= max(y1, y2) + eps
+
+
+def _segments_touch(a, b, c, d):
+    """Do two axis-parallel segments share any point?"""
+    return (_on_segment(c, a, b) or _on_segment(d, a, b) or _on_segment(a, c, d) or _on_segment(b, c, d)
+            or _overlap(_seg_box(a, b, 1e-6), _seg_box(c, d, 1e-6)))
+
+
+def _label_box(it):
+    _, net, x, y, angle = it[:5]
+    L = _lw(net)
+    if angle == 0:
+        return (x, y - 1.5, x + L, y + 0.5)
+    if angle == 180:
+        return (x - L, y - 1.5, x, y + 0.5)
+    return (x - 1.5, y - L, x + 0.5, y + L)
+
+
+def _wire_local_labels(cv, outside):
+    """Replace pairs of net labels inside a block with a drawn wire where an orthogonal path is clear.
+
+    One label stays on the wire, so every net keeps its name (reviews, diffs and other sheets rely on net names).
+    A path is used only if it crosses no symbol, label, power port or no-connect, and touches no other wire or pin
+    except the two label points: a wire never merges nets by accident."""
+    labels = defaultdict(list)
+    for it in cv.items:
+        if it[0] == "label":
+            labels[it[1]].append(it)
+    pins, sym_boxes = [], []
+    for it in cv.items:
+        if it[0] == "sym":
+            b = it[1]["bbox"]
+            sym_boxes.append((b[0] - 0.4, b[1] - 0.4, b[2] + 0.4, b[3] + 0.4))
+            pins += [(x, y) for (x, y, _ux, _uy) in it[1]["pins_abs"].values()]
+    removed, added = set(), []
+    for net in sorted(labels):
+        pair = labels[net]
+        if len(pair) != 2:
+            continue
+        la, lb = pair
+        a, b = (la[2], la[3]), (lb[2], lb[3])
+        if a == b:
+            continue
+        keep = la          # always keep one label: the net keeps its name
+        others = [it for it in cv.items if it not in (la, lb) and id(it) not in removed]
+        blocked_boxes = list(sym_boxes)
+        points = list(pins)
+        wires = []
+        for it in others + [("wire",) + w for w in added]:
+            t = it[0]
+            if t == "label":
+                blocked_boxes.append(_label_box(it))
+                points.append((it[2], it[3]))
+            elif t == "power":
+                x, y, (tx, ty, _j) = it[2], it[3], it[5]
+                blocked_boxes.append((min(x, tx) - 1.8, min(y, ty) - 1.8, max(x, tx) + 1.8, max(y, ty) + 1.8))
+                points.append((x, y))
+            elif t in ("nc", "junction", "flag"):
+                points.append((it[1], it[2]))
+                blocked_boxes.append((it[1] - 1.0, it[2] - 1.0, it[1] + 1.0, it[2] + 1.0))
+            elif t == "wire":
+                wires.append((it[1], it[2]))
+        if keep is not None:
+            blocked_boxes.append(_label_box(keep))
+        own = [w for w in wires if a in w or b in w]          # the two stubs ending at the label points
+        foreign = [w for w in wires if w not in own]
+        for path in ([a, b] if a[0] == b[0] or a[1] == b[1] else None,
+                     [a, (b[0], a[1]), b], [a, (a[0], b[1]), b]):
+            if not path:
+                continue
+            segs = list(zip(path, path[1:]))
+            ok = True
+            for p, q in segs:
+                inner = _seg_box(p, q, 0.0)
+                if any(_overlap(_seg_box(p, q, 0.05), bx) for bx in blocked_boxes):
+                    ok = False
+                elif any(_segments_touch(p, q, c, e) for c, e in foreign):
+                    ok = False
+                elif any(_on_segment(pt, p, q) and pt not in (a, b) for pt in points):
+                    ok = False
+                elif any(_on_segment(c, p, q) and c not in (a, b) or _on_segment(e, p, q) and e not in (a, b)
+                         for c, e in own):
+                    ok = False   # the new wire would run back along a stub: messy, skip
+                del inner
+                if not ok:
+                    break
+            if ok:
+                for p, q in segs:
+                    added.append((p, q))
+                removed.add(id(lb))
+                break
+    if not added:
+        return cv
+    out = Canvas()
+    out.items = [it for it in cv.items if id(it) not in removed]
+    for p, q in added:
+        out.items.append(("wire", p, q))
+    out.bb = list(cv.bb)
+    return out
+
+
+def build_block(d, title, refs, syms, extra=None, outside=None):
+    """One functional block as a Canvas (local coords), framed and titled.
+
+    outside: nets that other blocks also use (they keep a label when wires are drawn inside this block)."""
     anchor_cv, cells = None, []
     banks = defaultdict(list)
     for r in refs:
@@ -646,6 +763,8 @@ def build_block(d, title, refs, syms, extra=None):
             out.extend(cv.shifted(ox, oy))
             x += cv.w + 5.08
             row_h = max(row_h, cv.h)
+    if outside is not None:
+        out = _wire_local_labels(out, outside)
     # frame + title
     framed = Canvas()
     x1, y1, x2, y2 = out.bb
@@ -926,12 +1045,15 @@ def plan(d, paper=None):
                 if ls is not None:
                     syms[r] = ls
     blocks = []
-    for t, refs in _blocks(d):
+    groups = list(_blocks(d))
+    nets_of = [{p.net for r in refs for p in d.components[r].pins.values() if p.net} for _, refs in groups]
+    for i, (t, refs) in enumerate(groups):
+        outside = set().union(*(n for j, n in enumerate(nets_of) if j != i)) if len(groups) > 1 else set()
         anchor = refs[0]
         refs = sorted(refs, key=lambda r: (r != anchor, _cell_rank(d.components[r], kind(d.components[r])),
                                            natural_key(r)))
         fl = flag_nets(d) if not blocks else []
-        blocks.append((t, build_block(d, t, refs, syms, _flags_cell(fl) if fl else None)))
+        blocks.append((t, build_block(d, t, refs, syms, _flags_cell(fl) if fl else None, outside=outside)))
     if paper:
         return _pack_pages(blocks, paper)
     for p in ("A4", "A3"):

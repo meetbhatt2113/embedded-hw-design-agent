@@ -9,9 +9,11 @@ AI-assisted embedded hardware design: KiCad schematic generation, PCB layout pla
 review for KiCad and Altium.
 
 - **Review** any schematic, board or BOM (KiCad, Altium, OrCAD/Allegro, PADS, EAGLE) against
-  [61 rules](docs/RULES.md): missing decoupling, floating enables, USB-C CC mistakes, I2C pull-ups, regulator
-  overheating, missing reverse-polarity protection, no debug access, fab limits, HV creepage and more. Every finding says what is wrong, why it matters and how to fix it.
-- **Generate** a KiCad schematic, placed board, netlists, BOM and PDF drawing set from a JSON spec.
+  [62 rules](docs/RULES.md): missing decoupling, floating enables, USB-C CC mistakes, I2C pull-ups, regulator
+  overheating, overloaded regulators (power budget), missing reverse-polarity protection, no debug access, fab limits,
+  HV creepage and more. Every finding says what is wrong, why it matters and how to fix it.
+- **Generate** a KiCad schematic, placed board, netlists, BOM and PDF drawing set from a JSON spec, then
+  **autoroute** the board with Freerouting ([`hwtool route`](#autorouting)).
 - **Use it your way:** as a plain command-line tool (Python standard library only, no AI needed), inside KiCad with
   the [KiCad plugin](#kicad-plugin), in CI with the [GitHub Action](#github-action), before every commit with
   [pre-commit](#pre-commit), or with the Claude Code agents that design, review and fix boards for you.
@@ -36,6 +38,7 @@ one file with filters by severity and a search box. Accept a finding you have ch
 **Reference designs** in [`examples/`](examples), each reviewing at 0 errors / 0 warnings, with IC pin numbers read
 from the official KiCad symbols by its `make_spec.py`:
 [RP2040 minimal](examples/rp2040_minimal) · [STM32F103 USB](examples/stm32f103_usb) ·
+[ESP32-S3 native USB](examples/esp32s3_usb) · [CAN + RS-485 industrial node](examples/can_rs485_node) ·
 [Li-Po charger MCP73831](examples/lipo_charger_mcp73831) · [ESP32 sensor](examples/esp32_sensor).
 
 **More review options**
@@ -45,16 +48,31 @@ from the official KiCad symbols by its `make_spec.py`:
 | `hwtool review <design> --baseline old.json` | Only findings that are new compared with an earlier `--json` review |
 | `hwtool review <files...> --per-folder` | Reviews each project folder on its own (many changed files, pre-commit) |
 | `hwtool review <design> --github` | Findings as GitHub Actions annotations |
+| `"load_ma": 120` on a spec component, or `"loads": {"U1": 120}` in hwtool.json | Power budget (S035): load per rail, carried through each regulator, checked against its rating; complete rails also feed the regulator temperature check (S034) |
 | `hwtool bom-check <design> --jlc-parts parts.csv --boards 10` | JLCPCB assembly: in stock? Basic or Extended (loading fee)? LCSC numbers to add. Uses the parts list you download from JLCPCB and save as CSV; nothing is sent anywhere |
 
 ## KiCad plugin
-A **Review with hwtool** button in KiCad's PCB editor (KiCad 6-9):
+A **Review with hwtool** button in KiCad's PCB editor:
 ```bash
-hwtool kicad-plugin             # installs into the newest KiCad version found (or --dest <plugin folder>)
+hwtool kicad-plugin             # KiCad 6-10 action plugin, into the newest KiCad version found (or --dest <folder>)
+hwtool kicad-plugin --ipc       # KiCad 9+ IPC API plugin (the default for KiCad 11, which drops action plugins)
 ```
+The IPC plugin needs *Preferences > Plugins > Enable KiCad API*; KiCad then installs its Python dependency
+(`kicad-python`) by itself.
 In the PCB editor: *Tools > External Plugins > Refresh Plugins*, then click the green check button. It reviews the
 saved schematic and board, writes `<board>_hwtool_review.html` next to the board, opens it in your browser and
 shows the error / warning count. Save your edits first: it reviews the files on disk.
+
+## Autorouting
+```bash
+hwtool route board.kicad_pcb --fab jlcpcb_2layer      # -> board_routed.kicad_pcb, reviewed
+```
+hwtool writes the board as a Specctra DSN (KiCad not needed), runs [Freerouting](https://github.com/freerouting/freerouting)
+headless in offline mode (no telemetry, no network), reads the routes back into a copy of the board and reviews
+it. Install Freerouting's `freerouting-cli` (no Java needed) or `freerouting.jar` + Java and set `HWTOOL_FREEROUTING`
+to its path. Without it: `--dsn-only`, route in Freerouting's window, then `hwtool route board.kicad_pcb --import
+board.ses`. Route power, USB, RF and crystal by hand first; afterwards refill the zones (B) and run DRC in KiCad,
+then `hwtool gerber`.
 
 ## GitHub Action
 Review the hardware in any repository on every push and pull request:
@@ -70,7 +88,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: meetbhatt2113/embedded-hw-design-agent@v0.7.0
+      - uses: meetbhatt2113/embedded-hw-design-agent@v0.8.0
         with:
           path: hardware/               # files or folders, space-separated
           fab: jlcpcb_2layer            # or oshpark_2layer, eurocircuits_6B, ... (`hwtool formats`)
@@ -89,7 +107,7 @@ Block commits that add design errors, with [pre-commit](https://pre-commit.com).
 ```yaml
 repos:
   - repo: https://github.com/meetbhatt2113/embedded-hw-design-agent
-    rev: v0.7.0
+    rev: v0.8.0
     hooks:
       - id: hwtool-review
 ```
@@ -261,6 +279,10 @@ CHANGELOG.md            what changed per version
 - Altium: harnesses, repeated (multi-channel) sheets, bus-only cross-sheet nets and variants are not traced;
   pours and planes are treated as fully poured.
 - Heuristic checks depend on sensible net names. The reviewer agent confirms each finding.
+
+## Documentation site
+The `docs/` folder is a GitHub Pages site (rules reference, contributing, data handling): *Settings > Pages >
+Deploy from a branch > main, /docs*.
 
 ## Contributing
 Design rules, fab profiles, proven circuit blocks, reference boards and bug reports are all welcome. Start with

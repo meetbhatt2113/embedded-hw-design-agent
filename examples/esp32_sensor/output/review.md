@@ -1,6 +1,6 @@
 # Hardware Design Review - esp32_sensor
 
-_Generated 2026-12-08 17:31 by hwtool 0.4.0 | fab profile: `jlcpcb_2layer`_
+_Generated 2026-12-09 12:23 by hwtool 0.8.0 | fab profile: `jlcpcb_2layer`_
 
 | Source | Format | Contents |
 |---|---|---|
@@ -20,7 +20,7 @@ _Generated 2026-12-08 17:31 by hwtool 0.4.0 | fab profile: `jlcpcb_2layer`_
 | 2 | INFO | S009 | Connector J1: 2 signal(s) without ESD protection | J1, CC1, CC2 |
 | 3 | INFO | S009 | Connector J2: 2 signal(s) without ESD protection | J2, I2C_SCL, I2C_SDA |
 | 4 | INFO | S009 | Connector J3: 2 signal(s) without ESD protection | J3, ESP_RXD, ESP_TXD |
-| 5 | INFO | S034 | Regulator temperature not checked: rail current unknown | U2 |
+| 5 | INFO | S035 | Power budget | U2 |
 | 6 | INFO | S042 | No test points | - |
 
 ## Details and fixes
@@ -48,14 +48,18 @@ _Generated 2026-12-08 17:31 by hwtool 0.4.0 | fab profile: `jlcpcb_2layer`_
 - **Problem:** Nets: ESP_RXD, ESP_TXD. Fine for internal board-to-board links; not for external user-facing connectors.
 - **Fix:** For external connectors add TVS/ESD diodes at the connector and/or series resistors (22-100 ohm) on I/O lines.
 
-### 5. [INFO] S034 - Regulator temperature not checked: rail current unknown
+### 5. [INFO] S035 - Power budget
 - **Parts:** U2
-- **Problem:** U2 (+3V3)
-- **Fix:** Add "rails": {"<net>": {"current_a": ...}} to hwtool.json or spec.json.
+- **Problem:** +3V3 from U2 AMS1117-3.3: 500 mA of 1 A (datasheet rating).
+- **Fix:** Give the missing figures as "load_ma" on the spec component or "loads": {"U1": 120} (mA) in hwtool.json; use each datasheet's maximum active current.
 
 ### 6. [INFO] S042 - No test points
 - **Problem:** 22 parts, rails +3V3, +5V, VBUS
 - **Fix:** Add a test point on every rail, GND and key signals (reset, UART, enable) for bring-up and production test.
+
+## Team knowledge that applies (read before signing off)
+
+- `knowledge/esp32-module.md`: ESP32 module (ESP32-WROOM-32 / -32E / WROVER) (14 rules)
 
 ## Manual review checklist (not machine-checkable - the reviewer agent covers these)
 - Pin numbers / pin functions of every IC match the datasheet (and the footprint pad numbering)

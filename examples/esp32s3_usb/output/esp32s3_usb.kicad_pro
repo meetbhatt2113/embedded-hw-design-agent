@@ -1,0 +1,15 @@
+{
+  "meta": {
+    "filename": "esp32s3_usb.kicad_pro",
+    "version": 1
+  },
+  "boards": [],
+  "libraries": {},
+  "sheets": [
+    [
+      "6fd84ee0-52d8-5228-89f3-8c957cfaf764",
+      "Root"
+    ]
+  ],
+  "text_variables": {}
+}

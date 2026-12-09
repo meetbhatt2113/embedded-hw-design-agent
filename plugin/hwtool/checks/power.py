@@ -176,6 +176,8 @@ def run(c, lib=None):
         out.append(_f("S033", "warning", f"{len(part_warn)} diode/transistor(s) with < 20 % voltage margin",
                       "; ".join(part_warn), "Derate semiconductors to <= 80 % of their voltage rating.",
                       [x.split()[0] for x in part_warn]))
+    from . import budget
+    out += budget.run(c)          # power budget; fills rail currents for S034 where it can
     out += _regulator_thermal(c)
     return out
 

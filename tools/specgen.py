@@ -86,15 +86,15 @@ class Spec:
         self.two("F1", "PTC 500mA", "Fuse:Fuse_1206_3216Metric", "VBUS", "+5V", "Resettable fuse on VBUS", block,
                  mpn="1206L050YR")
 
-    def ldo_3v3(self, block="USB-C and power"):
+    def ldo_3v3(self, block="USB-C and power", ref="U2", cin="C1", cout="C2"):
         """AP2112K-3.3 (600 mA) from +5V, enable tied to the input, 1 uF in / 10 uF out."""
-        self.ic("U2", "AP2112K-3.3", "Regulator_Linear", "AP2112K-3.3", "Package_TO_SOT_SMD:SOT-23-5",
+        self.ic(ref, "AP2112K-3.3", "Regulator_Linear", "AP2112K-3.3", "Package_TO_SOT_SMD:SOT-23-5",
                 "AP2112K-3.3TRG1", "https://www.diodes.com/assets/Datasheets/AP2112.pdf",
                 {"VIN": "+5V", "GND": "GND", "EN": "+5V", "NC": "NC", "VOUT": "+3V3"},
                 {"VIN": "power_in", "GND": "power_in", "EN": "input", "VOUT": "power_out"}, block,
                 "600 mA LDO, 5 V -> 3.3 V")
-        self.two("C1", "1uF", C0402, "+5V", "GND", "LDO input, 10 V X5R", block)
-        self.two("C2", "10uF", C0805, "+3V3", "GND", "LDO output / 3V3 bulk, 10 V X5R", block)
+        self.two(cin, "1uF", C0402, "+5V", "GND", "LDO input, 10 V X5R", block)
+        self.two(cout, "10uF", C0805, "+3V3", "GND", "LDO output / 3V3 bulk, 10 V X5R", block)
 
     def write(self, spec, here, argv):
         spec["components"] = self.comps

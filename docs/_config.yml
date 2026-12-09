@@ -1,0 +1,4 @@
+# GitHub Pages (Settings > Pages > Deploy from a branch > main, /docs)
+title: Embedded HW Design Agent
+description: Review KiCad and Altium hardware designs against 62 rules - CLI, KiCad plugin, GitHub Action, pre-commit
+theme: jekyll-theme-cayman

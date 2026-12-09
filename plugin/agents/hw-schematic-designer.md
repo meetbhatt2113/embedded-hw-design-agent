@@ -63,8 +63,9 @@ Learn from sources, not from memory, and leave a trail another engineer can chec
      first appearance. Without it hwtool groups parts automatically (good, but named blocks read better).
    - Title-block fields at the top level: `title`, `rev`, `company`, `drawn_by`, `checked_by`, `doc_number`,
      optional `paper` (A4/A3/A2; default: A4 or A3 if it fits on one sheet, else a cover sheet + A3 sheets).
-   - Review inputs at the top level: `"rails": {"+3V3": {"current_a": 0.5}}` for every regulated rail (from your
-     power budget) and `"hv_nets"` for any mains / > 60 V net (`{"AC_*": {"v": 250, "insulation":
+   - Review inputs: give each IC its datasheet maximum current as `"load_ma"` (on the component) so the power
+     budget (S035) can sum every rail through its regulators and check them against their rating; or set
+     `"rails": {"+3V3": {"current_a": 0.5}}` at the top level for a rail you budget by hand. Also `"hv_nets"` for any mains / > 60 V net (`{"AC_*": {"v": 250, "insulation":
      "reinforced"}}`), so the derating, thermal and creepage checks run.
    - `"library_symbols": true` draws ICs with the official KiCad symbol when it matches the pinout exactly.
 6. **Generate**: `hwtool generate designs/<project>/spec.json`. This writes `output/` with
