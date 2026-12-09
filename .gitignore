@@ -21,3 +21,6 @@ _autosave-*
 
 # Claude Code personal settings (shared team settings go in .claude/settings.json)
 .claude/settings.local.json
+
+# CI output (regenerated on every run by tools/review_changed.py)
+reviews/ci/

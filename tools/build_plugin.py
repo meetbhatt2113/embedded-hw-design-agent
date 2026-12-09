@@ -72,9 +72,9 @@ def _files():
     out[".claude-plugin/plugin.json"] = (json.dumps(manifest, indent=2) + "\n").encode("utf-8")
     out["README.md"] = (
         f"# {PLUGIN} (generated - do not edit)\n\n"
-        "Built from the AI_Embedded repository by `python tools/build_plugin.py`. Edit the sources there:\n"
+        "Built from https://github.com/meetbhatt2113/embedded-hw-design-agent by `python tools/build_plugin.py`. Edit the sources there:\n"
         "`hwtool/`, `hw.py`, `.claude/agents/`, `.claude/skills/`.\n\n"
-        f"Install: `/plugin marketplace add <repo path or git URL>`, then `/plugin install {PLUGIN}@{MARKETPLACE}`.\n"
+        f"Install: `/plugin marketplace add meetbhatt2113/embedded-hw-design-agent`, then `/plugin install {PLUGIN}@{MARKETPLACE}`.\n"
         "Optional, for a plain `hwtool` command: `pip install <repo path>`.\n").encode("utf-8")
     return out
 

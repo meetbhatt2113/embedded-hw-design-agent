@@ -680,6 +680,79 @@ class TestPackaging(unittest.TestCase):
             self.assertIn("<!-- engine -->", text, f)
             self.assertNotIn("python -m hwtool", text, f)
 
+    def test_rules_reference_is_up_to_date(self):
+        sys.path.insert(0, str(ROOT / "tools"))
+        import gen_rules_doc
+        self.assertEqual((ROOT / "docs" / "RULES.md").read_text(encoding="utf-8"), gen_rules_doc.build(),
+                         "docs/RULES.md is out of date: run  python tools/gen_rules_doc.py")
+        documented = set(gen_rules_doc.collect())
+        for rid in ("S001", "S002", "P001", "X001", "B001"):
+            self.assertIn(rid, documented)
+
+
+class TestReferenceExamples(unittest.TestCase):
+    def test_rp2040_minimal_is_clean(self):
+        _, d, errors = load_spec(EX / "rp2040_minimal" / "spec.json")
+        self.assertEqual(errors, [])
+        fs = run_checks(d, FAB)
+        self.assertEqual(ids(fs, "error"), set(), [f.title for f in fs if f.severity == "error"])
+        self.assertEqual(ids(fs, "warning"), set(), [f.title for f in fs if f.severity == "warning"])
+        rp = d.components["U1"]
+        self.assertEqual(rp.pins["57"].net, "GND")          # exposed pad
+        self.assertEqual(rp.pins["45"].net, "+1V1")         # VREG_VOUT feeds DVDD
+        self.assertEqual({rp.pins[n].net for n in ("23", "50")}, {"+1V1"})
+
+
+class TestFabProfiles(unittest.TestCase):
+    def test_packaged_profiles_load_with_source(self):
+        from hwtool.fab import all_profiles
+        profiles = all_profiles()
+        for name in ("oshpark_2layer", "oshpark_4layer", "eurocircuits_6B"):
+            self.assertIn(name, profiles)
+            p = get_profile(name)
+            self.assertTrue(p["source_url"].startswith("https://"), name)
+            for k in ("min_track", "min_clearance", "min_drill", "min_annular", "edge_clearance"):
+                self.assertGreater(p[k], 0, (name, k))
+
+
+class TestReportPaths(unittest.TestCase):
+    """Reports get committed and shared: they must not contain the user's absolute folder paths."""
+
+    def test_display_path_is_relative_or_bare_name(self):
+        from hwtool.report import display_path
+        inside = Path.cwd() / "designs" / "x" / "x.kicad_sch"
+        self.assertEqual(display_path(str(inside)), "designs/x/x.kicad_sch")
+        outside = Path(tempfile.gettempdir()).resolve().anchor + "Somebody/Company Ltd/board.kicad_pcb"
+        if not str(Path(outside).resolve()).startswith(str(Path.cwd().resolve())):
+            self.assertEqual(display_path(outside), "board.kicad_pcb")
+
+    def test_review_report_has_no_absolute_paths(self):
+        from hwtool.report import to_markdown
+        d = load(str(EX / "bad_stm32" / "bad_stm32_protel.NET"))
+        old = os.getcwd()
+        try:
+            os.chdir(tempfile.gettempdir())
+            md = to_markdown([d], run_checks(d, FAB), FAB)
+        finally:
+            os.chdir(old)
+        self.assertNotIn(str(ROOT), md)
+        self.assertNotIn(str(EX), md)
+        self.assertIn("bad_stm32_protel.NET", md)
+
+    def test_json_report_has_no_absolute_paths(self):
+        from hwtool.report import to_json
+        d = load(str(EX / "bad_stm32" / "bad_stm32_protel.NET"))
+        fab = get_profile("oshpark_2layer")
+        old = os.getcwd()
+        try:
+            os.chdir(tempfile.gettempdir())
+            text = to_json([d], run_checks(d, fab), fab)
+        finally:
+            os.chdir(old)
+        self.assertNotIn(str(ROOT).replace("\\", "\\\\"), text)
+        self.assertNotIn(str(ROOT), json.loads(text)["fab"]["source"])
+        self.assertNotIn(str(ROOT), json.loads(text)["sources"][0]["source"])
+
 
 if __name__ == "__main__":
     unittest.main()

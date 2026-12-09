@@ -1,0 +1,23 @@
+{
+  "meta": {
+    "filename": "rp2040_minimal.kicad_pro",
+    "version": 1
+  },
+  "boards": [],
+  "libraries": {},
+  "sheets": [
+    [
+      "3fd1f7c2-1c46-5c9e-ada5-a914988a427b",
+      "Root"
+    ],
+    [
+      "16fe3356-8aaf-577d-86fc-7c46cd3793a3",
+      "2. USB-C and power, RP2040, Clock ..."
+    ],
+    [
+      "0ccfc82a-b10e-5a40-a3a6-24044a949d8a",
+      "3. I-O"
+    ]
+  ],
+  "text_variables": {}
+}

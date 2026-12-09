@@ -5,6 +5,22 @@ from dataclasses import asdict
 
 LABEL = {"error": "ERROR", "warning": "WARNING", "info": "INFO"}
 
+
+def display_path(path):
+    """Path for reports: relative to the current folder when inside it, else just the file name.
+
+    Keeps user names, company folders and drive layouts out of reports that get committed or shared."""
+    import os
+    from pathlib import Path
+    if not path:
+        return path
+    try:
+        p = Path(str(path)).resolve()
+        rel = os.path.relpath(p, Path.cwd())
+    except (ValueError, OSError):
+        return Path(str(path)).name
+    return Path(str(path)).name if rel.startswith("..") else Path(rel).as_posix()
+
 MANUAL_CHECKLIST = """\
 ## Manual review checklist (not machine-checkable - the reviewer agent covers these)
 - Pin numbers / pin functions of every IC match the datasheet (and the footprint pad numbering)
@@ -35,7 +51,7 @@ def to_markdown(designs, findings, fab, title=None, waived=None, signoff=None):
 
          "| Source | Format | Contents |", "|---|---|---|"]
     for d in designs:
-        o.append(f"| `{d.source}` | {d.fmt} | {d.summary()} |")
+        o.append(f"| `{display_path(d.source)}` | {d.fmt} | {d.summary()} |")
     verdict = "NOT READY - fix errors first" if c["error"] else (
         "Review warnings before release" if c["warning"] else "No automated issues found")
     nw = len(waived or [])
@@ -54,7 +70,7 @@ def to_markdown(designs, findings, fab, title=None, waived=None, signoff=None):
             if f.nets:
                 o.append(f"- **Nets:** {', '.join(f.nets[:30])}")
             if len(designs) > 1 and f.source:
-                o.append(f"- **Source:** {f.source}")
+                o.append(f"- **Source:** {display_path(f.source)}")
             o.append(f"- **Problem:** {f.detail}")
             o.append(f"- **Fix:** {f.fix}")
             o.append("")
@@ -83,7 +99,11 @@ def to_markdown(designs, findings, fab, title=None, waived=None, signoff=None):
 
 
 def to_json(designs, findings, fab, waived=None, signoff=None):
-    return json.dumps({"fab": fab, "sources": [{"source": d.source, "format": d.fmt, "summary": d.summary()}
+    fab = dict(fab)
+    if fab.get("source") and fab["source"] != "built-in":
+        fab["source"] = display_path(fab["source"])
+    return json.dumps({"fab": fab, "sources": [{"source": display_path(d.source), "format": d.fmt,
+                                                "summary": d.summary()}
                                                for d in designs],
                        "findings": [asdict(f) for f in findings],
                        "waived": [dict(asdict(f), waiver=w) for f, w in (waived or [])],

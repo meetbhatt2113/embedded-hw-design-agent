@@ -14,10 +14,11 @@ KEYS = ("min_track", "min_clearance", "min_drill", "min_annular", "edge_clearanc
 
 
 def profile_dirs():
-    """Folders with custom fab profiles (*.json): HWTOOL_FAB_DIR, the repo's fab_profiles/, ~/.hwtool/fab_profiles."""
+    """Folders with fab profiles (*.json), later ones override earlier: the packaged profiles (hwtool/data),
+    HWTOOL_FAB_DIR, the repo's fab_profiles/, ~/.hwtool/fab_profiles."""
     import os
     from pathlib import Path
-    dirs = []
+    dirs = [Path(__file__).resolve().parent / "data" / "fab_profiles"]
     if os.environ.get("HWTOOL_FAB_DIR"):
         dirs.append(Path(os.environ["HWTOOL_FAB_DIR"]))
     dirs += [Path(__file__).resolve().parents[1] / "fab_profiles", Path.home() / ".hwtool" / "fab_profiles"]

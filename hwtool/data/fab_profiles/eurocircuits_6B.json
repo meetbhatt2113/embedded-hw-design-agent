@@ -1,0 +1,14 @@
+{
+  "name": "eurocircuits_6B",
+  "description": "Eurocircuits pattern class 6 (all services) + drill class B (PCB proto / STANDARD pool). Edge clearance is not in the classification table: 0.3 mm is a conservative default, check the order's rules.",
+  "source_url": "https://www.eurocircuits.com/pcb-design-guidelines-classification/",
+  "verified_on": "2026-12-09",
+  "min_track": 0.15,
+  "min_clearance": 0.15,
+  "min_drill": 0.35,
+  "min_annular": 0.125,
+  "edge_clearance": 0.3,
+  "power_min_track": 0.3,
+  "decap_max_mm": 3.0,
+  "crystal_max_mm": 10.0
+}

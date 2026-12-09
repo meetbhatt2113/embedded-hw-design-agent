@@ -1,7 +1,22 @@
-# Contributing to the hardware agent
+# Contributing
 
-Anyone on the team can improve the checks, the generators or the agents. Keep these rules so everyone's setup
+Contributions from any embedded developer are welcome: a design rule you learned the hard way, a fab house's
+limits, a proven circuit, a reference board, a new check or a bug report. Keep the rules below so everyone's setup
 keeps working.
+
+## Easy first contributions
+None of these need you to understand the engine. Open a pull request with:
+
+| Contribution | Where | What it needs |
+|---|---|---|
+| **A fab house profile** | `hwtool/data/fab_profiles/<fab>_<variant>.json` (copy `fab_profiles/_TEMPLATE_my_fab.json`) | Numbers from the fab's own capability page, its URL in `source_url`, the date in `verified_on` |
+| **A design rule** | `knowledge/<topic>.md` | The rule, and the datasheet / app-note section it comes from (see "The knowledge base" below) |
+| **A lesson from a real board** | `hwtool lesson add ...` | What failed, why, the fix; ideally a `bench/` case that reproduces it |
+| **A datasheet pin map** | `datasheets/pinmaps/<mpn>.json` | Pins copied from the datasheet table, with page number and revision |
+| **A reference design** | `examples/<board>/` | A spec whose IC pins come from datasheets or KiCad symbols (see `examples/rp2040_minimal/make_spec.py`), reviewing at 0 errors / 0 warnings, and a test |
+| **A false positive or missed bug** | GitHub issue ("Tool bug" template) | The smallest design file that shows it |
+
+Issues labelled `good first issue` are a good place to start.
 
 ## Ground rules
 1. **Sources only.** Edit `hwtool/`, `hw.py`, `.claude/agents/`, `.claude/skills/`. Never edit `plugin/`: it is
@@ -19,6 +34,8 @@ keeps working.
 - Add a test in `tests/test_hwtool.py`: a design where it must fire, and one where it must not.
 - Run it on the examples to make sure it doesn't add noise to clean designs:
   `hwtool review examples/esp32_sensor/output` should stay at 0 errors.
+- Regenerate the rule reference: `python tools/gen_rules_doc.py` (writes `docs/RULES.md` from the code; a test
+  fails when it is out of date).
 
 ## The parts library (`parts/library.json`)
 - `hwtool parts import <spec.json>` adds a design's parts as **unverified**.
@@ -46,8 +63,8 @@ keeps working.
   `hwtool kb lint` (run in tests and CI) refuses rules without a source and unmarked rules from unverified
   sources. Fix unverified rules by reading the document, then remove the marker.
 - Datasheets and standards come first, vendor app notes and reference designs second, forums never count as a
-  source. Paywalled standards: cite the clause and keep the rule `(unverified)` until checked against the
-  company copy.
+  source. Paywalled standards: cite the clause and keep the rule `(unverified)` until checked against a
+  copy of the standard.
 
 ## Lessons learned
 Every bug found on a built board: `hwtool lesson add ...` (title, board + rev, symptom, cause, fix, keywords,
@@ -103,5 +120,19 @@ agree to commit it as `.claude/settings.json`:
 1. Bump `__version__` in `hwtool/__init__.py` (semantic versioning: new checks/features = minor, fixes = patch).
 2. Add an entry to `CHANGELOG.md`.
 3. `python tools/build_plugin.py` (copies the version into the plugin and marketplace manifests).
-4. Run the tests, then commit and push. Engineers update with `git pull` (Option A) or
+4. `python tools/gen_rules_doc.py` if checks changed.
+5. Run the tests, then commit and push. Users update with `git pull` (Option A) or
    `/plugin marketplace update hw-tools` (Option B).
+6. Tag the release and push the tag: `git tag v<version> && git push origin v<version>`. The `release` workflow
+   builds the package, runs the tests, publishes it to PyPI and creates the GitHub release with the CHANGELOG
+   entry. (One-time setup: see "Publishing to PyPI" below.)
+
+## Publishing to PyPI (one-time setup)
+The `release` workflow (`.github/workflows/release.yml`) uses PyPI *trusted publishing*, so no API token is
+stored in the repository:
+1. Create an account on pypi.org and enable two-factor authentication.
+2. Under *Your projects > Publishing*, add a pending publisher: project `hwtool`, owner `meetbhatt2113`,
+   repository `embedded-hw-design-agent`, workflow `release.yml`, environment `pypi`.
+3. In the GitHub repository settings, create the environment `pypi` (optionally with required reviewers).
+4. Add the repository variable `PUBLISH_PYPI` = `true` (Settings > Secrets and variables > Actions > Variables).
+After that, every pushed `v*` tag publishes that version. Until then, tags only create the GitHub release.

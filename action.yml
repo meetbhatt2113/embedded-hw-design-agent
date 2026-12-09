@@ -1,0 +1,109 @@
+name: hwtool design review
+description: Review KiCad / Altium / netlist / BOM files with hwtool and report the findings on the run and the pull request.
+author: meetbhatt2113
+branding:
+  icon: cpu
+  color: green
+
+inputs:
+  path:
+    description: Files or folders to review (space-separated), e.g. "hardware/" or "board.kicad_sch board.kicad_pcb".
+    default: "."
+  fab:
+    description: Fab profile (jlcpcb_2layer, jlcpcb_4layer, pcbway_standard, oshpark_2layer, oshpark_4layer, eurocircuits_6B, ipc_class2_generic, or one of your fab_profiles/*.json).
+    default: ""
+  fail-on:
+    description: Fail the step on "error" findings, on "warning" (errors or warnings), or "never".
+    default: error
+  comment:
+    description: Post (and keep updating) one review comment on the pull request. Needs `permissions: pull-requests: write`.
+    default: "false"
+  python-version:
+    description: Python used to run hwtool (3.10 or newer).
+    default: "3.12"
+
+outputs:
+  errors:
+    description: Number of error findings.
+    value: ${{ steps.review.outputs.errors }}
+  warnings:
+    description: Number of warning findings.
+    value: ${{ steps.review.outputs.warnings }}
+  report:
+    description: Path of the Markdown report.
+    value: hwtool-review.md
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v5
+      with:
+        python-version: ${{ inputs.python-version }}
+
+    - name: Install hwtool
+      shell: bash
+      run: python -m pip install --quiet "${{ github.action_path }}"
+
+    - name: Review
+      id: review
+      shell: bash
+      env:
+        HW_PATHS: ${{ inputs.path }}
+        HW_FAB: ${{ inputs.fab }}
+      run: |
+        set -f                                 # no globbing; paths are split on spaces only
+        args=($HW_PATHS)
+        fab=()
+        [ -n "$HW_FAB" ] && fab=(--fab "$HW_FAB")
+        hwtool review "${args[@]}" "${fab[@]}" -o hwtool-review.md
+        hwtool review "${args[@]}" "${fab[@]}" --json > hwtool-review.json
+        python - <<'EOF' >> "$GITHUB_OUTPUT"
+        import json
+        f = json.load(open("hwtool-review.json", encoding="utf-8"))["findings"]
+        print("errors=%d" % sum(x["severity"] == "error" for x in f))
+        print("warnings=%d" % sum(x["severity"] == "warning" for x in f))
+        EOF
+        cat hwtool-review.md >> "$GITHUB_STEP_SUMMARY"
+
+    - name: Comment on the pull request
+      if: inputs.comment == 'true' && github.event_name == 'pull_request'
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        PR: ${{ github.event.pull_request.number }}
+        REPO: ${{ github.repository }}
+      run: |
+        marker='<!-- hwtool-review -->'
+        { echo "$marker"; head -c 60000 hwtool-review.md; } > hwtool-comment.md
+        id=$(gh api "repos/$REPO/issues/$PR/comments" --paginate \
+             --jq ".[] | select(.body | startswith(\"$marker\")) | .id" | head -n1)
+        if [ -n "$id" ]; then
+          gh api -X PATCH "repos/$REPO/issues/comments/$id" -F body=@hwtool-comment.md > /dev/null
+        else
+          gh api "repos/$REPO/issues/$PR/comments" -F body=@hwtool-comment.md > /dev/null
+        fi
+
+    - name: Upload report
+      if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: hwtool-review
+        path: |
+          hwtool-review.md
+          hwtool-review.json
+        if-no-files-found: ignore
+
+    - name: Apply fail-on
+      shell: bash
+      env:
+        FAIL_ON: ${{ inputs.fail-on }}
+        ERRORS: ${{ steps.review.outputs.errors }}
+        WARNINGS: ${{ steps.review.outputs.warnings }}
+      run: |
+        echo "hwtool: $ERRORS error(s), $WARNINGS warning(s)"
+        case "$FAIL_ON" in
+          error)   [ "$ERRORS" -eq 0 ] ;;
+          warning) [ "$ERRORS" -eq 0 ] && [ "$WARNINGS" -eq 0 ] ;;
+          never)   true ;;
+          *)       echo "fail-on must be error, warning or never"; exit 2 ;;
+        esac

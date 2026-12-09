@@ -33,3 +33,23 @@ jobs:
       - name: Post summary
         if: always()
         run: cat reviews/ci/SUMMARY.md >> "$GITHUB_STEP_SUMMARY" || true
+
+  action-selftest:
+    # Runs this repository's reusable GitHub Action (action.yml) the way another repository would.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Clean design passes with fail-on warning
+        uses: ./
+        with:
+          path: examples/rp2040_minimal/spec.json
+          fab: oshpark_2layer
+          fail-on: warning
+      - name: Design with planted bugs is reported but not failed (fail-on never)
+        id: bad
+        uses: ./
+        with:
+          path: examples/bad_stm32
+          fail-on: never
+      - name: The planted errors were found
+        run: test "${{ steps.bad.outputs.errors }}" -gt 0

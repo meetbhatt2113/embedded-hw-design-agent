@@ -90,8 +90,9 @@ def compare(old, new):
 
 
 def to_markdown(old, new, df):
-    o = [f"# Revision comparison", "", f"- **Old:** `{old.source}` ({old.summary()})",
-         f"- **New:** `{new.source}` ({new.summary()})", ""]
+    from .report import display_path
+    o = [f"# Revision comparison", "", f"- **Old:** `{display_path(old.source)}` ({old.summary()})",
+         f"- **New:** `{display_path(new.source)}` ({new.summary()})", ""]
     if df.empty():
         return "\n".join(o + ["No differences in parts or connectivity."])
     o += ["| Change | Count |", "|---|---|", f"| Parts added | {len(df.added)} |",

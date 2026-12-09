@@ -1,0 +1,14 @@
+{
+  "name": "oshpark_2layer",
+  "description": "OSH Park 2-layer service (6/6 mil, 10 mil drill, 5 mil annular ring, 15 mil edge keepout).",
+  "source_url": "https://docs.oshpark.com/services/two-layer/",
+  "verified_on": "2026-12-09",
+  "min_track": 0.1524,
+  "min_clearance": 0.1524,
+  "min_drill": 0.254,
+  "min_annular": 0.127,
+  "edge_clearance": 0.381,
+  "power_min_track": 0.3,
+  "decap_max_mm": 3.0,
+  "crystal_max_mm": 10.0
+}

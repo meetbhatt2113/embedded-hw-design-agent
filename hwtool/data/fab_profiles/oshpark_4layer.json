@@ -1,0 +1,14 @@
+{
+  "name": "oshpark_4layer",
+  "description": "OSH Park 4-layer service (5/5 mil, 10 mil drill, 4 mil annular ring, 15 mil edge keepout).",
+  "source_url": "https://docs.oshpark.com/services/four-layer/",
+  "verified_on": "2026-12-09",
+  "min_track": 0.127,
+  "min_clearance": 0.127,
+  "min_drill": 0.254,
+  "min_annular": 0.1016,
+  "edge_clearance": 0.381,
+  "power_min_track": 0.3,
+  "decap_max_mm": 3.0,
+  "crystal_max_mm": 10.0
+}

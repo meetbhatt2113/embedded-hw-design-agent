@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.6.0 - 2026-12-09
+### Added
+- MIT license; PyPI package metadata (`pip install hwtool` once published) and a `release` workflow that tests,
+  builds, publishes to PyPI (trusted publishing, opt-in via the `PUBLISH_PYPI` variable) and creates the GitHub
+  release from this changelog when a `v*` tag is pushed.
+- Reusable GitHub Action (`action.yml`): review hardware in any repository, job summary, artifact, optional
+  pull-request comment, `fail-on` error / warning / never. CI runs it on the examples.
+- `docs/RULES.md`: reference of every review rule, generated from the check code by `tools/gen_rules_doc.py`; a
+  test keeps it in sync.
+- Fab profiles shipped with the package (`hwtool/data/fab_profiles/`): `oshpark_2layer`, `oshpark_4layer`,
+  `eurocircuits_6B`, each with its capability-page URL and check date.
+- Example `examples/rp2040_minimal`: RP2040 + QSPI flash + USB-C board after Raspberry Pi's minimal design; IC pin
+  numbers are read from the official KiCad symbols by `make_spec.py`. Reviews at 0 errors / 0 warnings (tested).
+- README: quick start, screenshots, GitHub Action usage; CONTRIBUTING: easy first contributions, release steps.
+### Changed
+- Reports no longer contain absolute paths: sources (Markdown, JSON and `hwtool diff`) and custom fab-profile
+  paths are shown relative to the current folder, or as the file name when outside it.
+- `reviews/ci/` (CI output) is no longer committed.
+
 ## 0.5.0 - 2026-12-08
 ### Added
 - Knowledge base `knowledge/` with sourced rules: ESP32 module (Espressif schematic checklist and PCB layout
