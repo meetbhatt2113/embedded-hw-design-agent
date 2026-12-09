@@ -430,15 +430,19 @@ class TestPCBGen(unittest.TestCase):
         self.assertNotIn("T", "".join("T" for x, y in _ring_place(box, [(0, -3.5, "V")], [("C", 1, 1, {"V"})],
                                                                     forbid="T").values() if y < box[1]))
 
-    def test_crystal_is_placed_with_its_mcu(self):
-        from hwtool.gen.kicad_pcb import write_kicad_pcb
+    def test_crystal_and_decoupling_are_grouped_with_their_mcu(self):
+        # grouping is independent of footprint sizes (offline runs use placeholder footprints)
+        from hwtool.classify import kind
+        from hwtool.gen.kicad_pcb import _groups
         _, d, _ = load_spec(EX / "rp2040_minimal" / "spec.json")
-        with tempfile.TemporaryDirectory() as td:
-            pcb = Path(td) / "t.kicad_pcb"
-            write_kicad_pcb(d, pcb, download=False)
-            b = load(pcb)
-            u1, y1 = b.components["U1"], b.components["Y1"]
-            self.assertLess(math.hypot(u1.x - y1.x, u1.y - y1.y), 15.0)
+        groups = _groups(d, {r: kind(c) for r, c in d.components.items()})
+        self.assertNotIn("Y1", groups)                     # no longer a block of its own
+        self.assertIn("Y1", groups["U1"])
+        # caps on a shared rail are shared by supply-pin count: the RP2040 (11 supply pins) gets most of C3-C15,
+        # the flash on the same 3V3 rail gets its share
+        rp_caps = {f"C{i}" for i in range(3, 16)}
+        self.assertGreaterEqual(len(rp_caps & set(groups["U1"])), 9)
+        self.assertTrue(any(kind(d.components[m]) == "capacitor" for m in groups["U4"]))
 
 
 class TestGerber(unittest.TestCase):
