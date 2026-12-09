@@ -101,6 +101,60 @@ class TestPinConflicts(unittest.TestCase):
         self.assertIn("S018", ids(run_checks(d, FAB), "warning"))
 
 
+class TestRoute(unittest.TestCase):
+    """Freerouting itself is external; these tests check the DSN export and the SES import around it."""
+
+    def test_dsn_session_round_trip_keeps_every_track(self):
+        from hwtool import route, sexpr
+        src = EX / "mini_pcb" / "mini.kicad_pcb"
+        orig = load(str(src))
+        self.assertTrue(orig.tracks)
+        with tempfile.TemporaryDirectory() as td:
+            dsn, summary = route.export_dsn(src, FAB, Path(td) / "mini.dsn")
+            root = sexpr.parse(dsn.read_text(encoding="utf-8"))
+            # pins sit at board coordinates with Y negated (um)
+            pad = orig.pads[0]
+            img = next(i for i in sexpr.findall(sexpr.find(root, "library"), "image") if i[1] == f"IMG_{pad.ref}")
+            pin = next(p for p in sexpr.findall(img, "pin") if p[2] == pad.num)
+            self.assertAlmostEqual(float(pin[3]), pad.x * 1000, delta=0.2)
+            self.assertAlmostEqual(float(pin[4]), -pad.y * 1000, delta=0.2)
+            # build the session Freerouting would write from the DSN wiring, import it, compare
+            by_net = {}
+            for w in sexpr.findall(sexpr.find(root, "wiring"), "wire"):
+                path, net = sexpr.find(w, "path"), sexpr.val(w, "net")
+                by_net.setdefault(net, []).append("(wire (path " + " ".join(str(x) for x in path[1:]) + "))")
+            ses = Path(td) / "mini.ses"
+            ses.write_text("(session mini (routes (resolution um 1) (network_out " + " ".join(
+                f'(net "{n}" {" ".join(ws)})' for n, ws in by_net.items()) + ")))", encoding="utf-8")
+            out = Path(td) / "routed.kicad_pcb"
+            counts = route.import_ses(src, ses, out)
+            back = load(str(out))
+        key = lambda t: (t.net, t.layer, round(t.width, 3), tuple(sorted([(round(t.x1, 3), round(t.y1, 3)),
+                                                                           (round(t.x2, 3), round(t.y2, 3))])))
+        routed = [t for t in orig.tracks if t.net]
+        self.assertEqual(counts["segments"], len(routed))
+        self.assertEqual(sorted(map(key, back.tracks)), sorted(map(key, routed)))
+        self.assertEqual(len(back.components), len(orig.components))   # footprints untouched
+
+    def test_session_units_and_vias(self):
+        from hwtool import route
+        with tempfile.TemporaryDirectory() as td:
+            ses = Path(td) / "x.ses"
+            ses.write_text('(session x (routes (resolution um 10) (library_out (padstack "Via[0-1]_600:300_um" '
+                           '(shape (circle F.Cu 6000 0 0)))) (network_out (net GND (wire (path B.Cu 2500 100000 '
+                           '-200000 120000 -200000)) (via "Via[0-1]_600:300_um" 120000 -200000)))))', encoding="utf-8")
+            wires, vias = route.read_ses(ses)
+        self.assertEqual(wires, [("GND", "B.Cu", 0.25, [(10.0, 20.0), (12.0, 20.0)])])
+        self.assertEqual(vias, [("GND", 12.0, 20.0, 0.6, 0.3)])
+
+    def test_freerouting_is_run_offline(self):
+        from hwtool.route import freerouting_args
+        args = freerouting_args("b.dsn", "b.ses", "b.kicad_pcb", 20)
+        self.assertIn("--feature_flags.offline_mode=true", args)
+        self.assertIn("--gui.enabled=false", args)
+        self.assertEqual(args[:4], ["-de", "b.dsn+b.kicad_pcb", "-do", "b.ses"])
+
+
 class TestNewRules(unittest.TestCase):
     """S043 reverse polarity and S044 debug access: fire on the bench cases, stay quiet on fixed variants."""
 

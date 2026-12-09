@@ -55,3 +55,47 @@ jobs:
           artifact-name: hwtool-review-planted-bugs
       - name: The planted errors were found
         run: test "${{ steps.bad.outputs.errors }}" -gt 0
+
+  route-selftest:
+    # Routes the RP2040 example with the official Freerouting CLI (checksum-verified, offline mode) via `hwtool route`.
+    runs-on: ubuntu-latest
+    env:
+      FR_VERSION: "2.6.0"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Install Freerouting CLI (verified)
+        run: |
+          base="https://github.com/freerouting/freerouting/releases/download/v$FR_VERSION"
+          pkg="freerouting-cli-$FR_VERSION-linux-x64.tar.gz"
+          curl -sSL -o "$pkg" "$base/$pkg"
+          curl -sSL -o sums.txt "$base/freerouting-cli-$FR_VERSION-checksums.txt"
+          grep "$pkg" sums.txt | sha256sum -c -
+          mkdir fr && tar -xzf "$pkg" -C fr
+          exe=$(find fr -type f -name 'freerouting*' -perm -u+x | head -n1)
+          test -n "$exe" || { echo "no executable in $pkg:"; find fr | head -50; exit 1; }
+          echo "HWTOOL_FREEROUTING=$PWD/$exe" >> "$GITHUB_ENV"
+      - name: Route the RP2040 example
+        run: |
+          set +e
+          python hw.py route examples/rp2040_minimal/output/rp2040_minimal.kicad_pcb -o routed.kicad_pcb \
+            --passes 30 > route.log 2>&1
+          rc=$?
+          cat route.log
+          summary=$(grep -E "Routed board|Review of the routed" route.log | tr '\n' ' ')
+          echo "::notice title=hwtool route (exit $rc)::${summary:-no result - see log}"
+          test -f routed.kicad_pcb
+      - name: Routed board is valid
+        run: python hw.py review routed.kicad_pcb > /dev/null
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: routed-rp2040
+          path: |
+            routed.kicad_pcb
+            examples/rp2040_minimal/output/rp2040_minimal.dsn
+            examples/rp2040_minimal/output/rp2040_minimal.ses
+            route.log
+          if-no-files-found: ignore

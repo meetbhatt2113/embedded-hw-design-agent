@@ -403,6 +403,34 @@ def cmd_bomcheck(a):
     return 0
 
 
+def cmd_route(a):
+    from . import config as cfgmod
+    from . import route
+    board = Path(a.board)
+    cfg = cfgmod.load([str(board)])
+    fab = get_profile(a.fab or cfg.get("fab"))
+    out = Path(a.output) if a.output else board.with_name(board.stem + "_routed.kicad_pcb")
+    if a.dsn_only:
+        dsn, s = route.export_dsn(board, fab)
+        print(f"Wrote {dsn} ({s['components']} parts, {s['nets']} nets, layers {', '.join(s['layers'])}). Route it "
+              f"in Freerouting, save the session (.ses), then: hwtool route {board} --import <file.ses>")
+        return 0
+    if a.ses:
+        counts = route.import_ses(board, a.ses, out)
+    else:
+        res = route.run(board, fab, out, passes=a.passes, freerouting=a.freerouting)
+        counts = {k: res[k] for k in ("segments", "vias")}
+    print(f"Routed board: {out} ({counts['segments']} track segments, {counts['vias']} vias)")
+    d = load(str(out))
+    findings = run_checks([d], fab)
+    unrouted = [f for f in findings if f.id == "P006"]
+    c = Counter(f.severity for f in findings)
+    print(f"Review of the routed board: {c['error']} error(s), {c['warning']} warning(s)"
+          + (f" - {unrouted[0].title}" if unrouted else " - all nets routed"), file=sys.stderr)
+    print("Open it in KiCad, refill the zones (B), run DRC, then: hwtool gerber " + str(out), file=sys.stderr)
+    return 1 if unrouted else 0
+
+
 def cmd_bench(a):
     from . import bench
     folder = Path(a.folder) if a.folder else Path(__file__).resolve().parents[1] / "bench"
@@ -661,6 +689,16 @@ def main(argv=None):
     gb.add_argument("--force", action="store_true", help="allow an unrouted board (preview only - do not order)")
     gb.add_argument("--no-cli", action="store_true")
     gb.set_defaults(fn=cmd_gerber)
+    rt = sub.add_parser("route", help="autoroute a board with Freerouting (DSN export, route, SES import, review)")
+    rt.add_argument("board", help=".kicad_pcb (placed)")
+    rt.add_argument("-o", "--output", help="routed board (default: <board>_routed.kicad_pcb)")
+    rt.add_argument("--fab", help="fab profile for track width / clearance / via (default: hwtool.json or jlcpcb_2layer)")
+    rt.add_argument("--passes", type=int, default=100, help="maximum autorouter passes (default 100)")
+    rt.add_argument("--freerouting", help="freerouting-cli executable or freerouting.jar (default: HWTOOL_FREEROUTING "
+                                          "or PATH)")
+    rt.add_argument("--dsn-only", action="store_true", help="only write <board>.dsn (route it in Freerouting's GUI)")
+    rt.add_argument("--import", dest="ses", help="import a Freerouting .ses into a copy of the board, no routing")
+    rt.set_defaults(fn=cmd_route)
     f = sub.add_parser("formats", help="list supported file formats")
     f.set_defaults(fn=cmd_formats)
     pa = sub.add_parser("parts", help="parts library: list | show MPN | import spec.json/design | approve MPN")
